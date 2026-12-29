@@ -3,3 +3,7 @@ node_modules/
 Thumbs.db
 results.json
 bastion-*.json
+replay-notes-*.json
+*.mov
+*.mp4
+*.webm

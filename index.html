@@ -2,87 +2,96 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f2f5f5">
-  <title>Bastion Lab · 攻防推演台</title>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="icons.js"></script>
-  <script defer src="engine.js"></script>
-  <script defer src="planner.js"></script>
-  <script defer src="research/benchmark.js"></script>
-  <script defer src="field.js"></script>
-  <script defer src="app.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f0">
+  <title>皇室战争防守训练室 · Defense Lab</title>
+  <link rel="stylesheet" href="coach/main.css">
+  <link rel="stylesheet" href="coach/cycle.css">
+  <link rel="stylesheet" href="coach/replay.css">
+  <script defer src="coach/lessons.js"></script>
+  <script defer src="coach/cycle.js"></script>
+  <script defer src="coach/replay.js"></script>
+  <script defer src="coach/app.js"></script>
 </head>
 <body>
-<header><div class="wrap bar">
-  <div class="brand"><i data-glyph="mark"></i>Bastion Lab<span class="version">v0.1</span></div>
-  <div class="subtitle">攻防推演台</div>
-  <nav>
-    <button id="guide"><i data-icon="book"></i>卡牌图鉴</button>
-    <button id="study"><i data-icon="graph"></i>策略实验</button>
-    <button id="save" class="outline"><i data-icon="download"></i>导出推演</button>
-  </nav>
-</div></header>
-<main class="wrap">
-  <aside class="left">
-    <section class="box setup">
-      <div class="heading"><h2><i data-icon="swords"></i>进攻剧本</h2><button id="editAttack" class="link"><i data-icon="edit"></i>自定义</button></div>
-      <div id="presets"></div>
-      <div class="subhead"><strong>对手出牌</strong><button id="flip" class="subtle"><i data-icon="swap"></i>左右互换</button></div>
-      <div id="attackList"></div>
-    </section>
-    <section class="box config">
-      <div class="heading"><h2><i data-icon="sliders"></i>我方配置</h2><button id="reset" class="subtle"><i data-icon="undo"></i>还原</button></div>
-      <div class="subhead"><strong>起始费用</strong>
-        <div class="counter"><button id="less" aria-label="减少起始费用">−</button><b id="budget"></b><button id="more" aria-label="增加起始费用">+</button></div>
+<header class="top">
+  <div class="frame topbar">
+    <div class="brand">
+      <svg width="35" height="37" viewBox="0 0 36 38" role="img" aria-label="Defense Lab">
+        <path d="M18 1 34 7V19Q33 30 18 37Q3 30 2 19V7Z" fill="#116951"/>
+        <path d="M9 19 16 25 27 12M9 11H17" fill="none" stroke="#e8f5d1" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+      <div>皇室战争防守训练室<small>DEFENSE LAB　/　02</small></div>
+    </div>
+    <nav aria-label="训练模式" id="nav">
+      <button data-tab="drill" aria-pressed="true">实战判断</button>
+      <button data-tab="cycle" aria-pressed="false">记牌盲练</button>
+      <button data-tab="replay" aria-pressed="false">录像复盘</button>
+    </nav>
+    <button id="help" class="ghost">训练说明 <span aria-hidden="true">?</span></button>
+  </div>
+</header>
+<main class="frame">
+  <section id="drillPanel" class="trainer">
+    <div class="work">
+      <article class="exercise">
+        <div id="case"></div>
+        <div class="answerArea" id="answerArea">
+          <div class="promptRow"><h2 id="prompt"></h2></div>
+          <div id="recall" hidden><p>先说出第一张牌、准备放的位置，以及什么情况才需要补牌。</p><button class="primary" id="reveal">我想好了，查看选项</button></div>
+          <div id="options"></div>
+          <div id="feedback" aria-live="polite"></div>
+        </div>
+        <div class="caseFoot">
+          <button class="plain" id="previous">← 上一题</button>
+          <button class="plain" id="retry" hidden>重做这题</button>
+          <button class="primary" id="next">下一题 →</button>
+        </div>
+      </article>
+      <div class="caption">默认使用经典 2.6 速猪、同等级普通卡和公主塔。特殊卡等及进化形态会在题中标明。</div>
+    </div>
+    <aside class="rail">
+      <div class="progressBox">
+        <div class="railHead"><strong>我的进度</strong><span id="progressNum"></span></div>
+        <div class="meter"><div id="meterValue"></div></div>
+        <div class="subRow" id="summary"></div>
+        <p id="memory" hidden>当前浏览器无法保留进度，关闭页面后记录会丢失。</p>
       </div>
-      <div class="energy" id="energy"></div>
-      <div class="subhead"><strong>可用手牌</strong><button id="editDeck" class="link">调整<i data-icon="right"></i></button></div>
-      <div id="deck"></div>
-    </section>
-  </aside>
-  <section class="box arena">
-    <div class="arenaTop">
-      <h2 id="title">战局推演</h2>
-      <div class="legend"><span>进攻</span><span>防守</span></div>
-      <button id="paths" aria-pressed="true" class="subtle"><i data-icon="route"></i>路径</button>
-    </div>
-    <div id="stage">
-      <div id="field" role="img" aria-label="战场回放。上方进攻，底部双塔防守"></div>
-      <div id="loading" hidden><span>正在推演…</span></div>
-    </div>
-    <div class="controls">
-      <button id="play" aria-label="播放"></button>
-      <button id="restart" aria-label="回到起点" title="回到起点"><i data-icon="undo"></i></button>
-      <output id="clock">0.0 / 0.0 s</output>
-      <input id="scrub" aria-label="回放进度" type="range" min="0" max="1" step="1" value="0">
-      <button id="speed" class="outline">1×</button>
-    </div>
-    <div class="arenaFoot">
-      <div id="readout"></div>
-      <button id="log" class="subtle"><i data-icon="list"></i>事件记录</button>
-    </div>
+      <div class="topics">
+        <div class="railHead"><strong>训练目录</strong><button class="plain" id="mix">随机未练</button></div>
+        <div id="syllabus"></div>
+        <button class="mistakes" id="mistakes">重练错题</button>
+        <label class="blind"><input id="blind" type="checkbox"> 先口述，再看选项</label>
+      </div>
+      <div id="practiceNote"></div>
+    </aside>
   </section>
-  <aside class="right">
-    <section class="box advice">
-      <div class="heading"><h2><i data-icon="shield"></i><span id="resultTitle">防守推荐</span></h2><span id="status"></span></div>
-      <div id="stats" aria-live="polite"></div>
-      <div class="subhead"><strong>下牌顺序</strong><button id="editDefense" class="link"><i data-icon="edit"></i>手动下牌</button></div>
-      <div id="steps"></div>
-      <div id="insight"></div>
-    </section>
-    <section class="box compare">
-      <div class="heading"><h2><i data-icon="compare"></i>方案对比</h2><span id="trials"></span></div>
-      <div class="labels"><span>防守组合</span><span>塔伤</span><span>费差</span></div>
-      <div id="alternatives"></div>
-    </section>
-  </aside>
+  <section id="cyclePanel" hidden></section>
+  <section id="replayPanel" hidden></section>
 </main>
-<footer class="wrap"><span>原创简化模型 · 已知整波进攻 · 实验参数仅供推演</span>
-  <button class="subtle" id="rules"><i data-icon="info"></i>模拟规则</button>
-  <a href="https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation" target="_blank" rel="noopener">GitHub ↗</a>
+<footer class="frame foot">
+  <span>非官方训练笔记 · 题目是教学情境，实战结果以录像为准。</span>
+  <a href="https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 </footer>
-<dialog id="modal" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="dialogBody"></div></dialog>
-<noscript>请启用 JavaScript 运行模拟器。</noscript>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="modalHead"><h2 id="guideTitle">怎么练这套题</h2><button id="close" aria-label="关闭">×</button></div>
+  <div class="info">
+    <h3>先做决定，再找证据</h3>
+    <p>第一遍先看局面和四张手牌。选定后，比较三种方案各自的代价。第二遍勾选“先口述”，说出第一张牌、落点、时机和追加防守的条件，再展开选项。</p>
+    <p>电脑上可以按 1、2、3 选择，按 N 跳到下一题。错题重做时选项会重新排列。首次判断和最近一次表现分别统计。</p>
+    <h3>用真实回放检验判断</h3>
+    <p>在「录像复盘」选择自己的录屏，在对手刚下牌时定格。先写方案，再看后续。只统计这一波的实际费用、我方塔的主攻伤害、法术伤害和其他伤害。气球亡语等记入其他，别重复计入主攻。</p>
+    <p>成功化解、总塔伤为零、对方出费高于我方，三个条件都满足才是无伤赚费。对手打出法术蹭塔时，建议把“主攻零命中”单列为训练目标。</p>
+    <h3>题目与资料的边界</h3>
+    <p>经典 2.6 的八张牌为野猪骑士、火枪手、加农炮、火球、复仇滚木、戈仑冰人、冰雪精灵和骷髅兵。题面只显示当时手里四张。训练题没有连接游戏，也不预测真实伤害。</p>
+    <p>数值题采用 crtool 2026 年 12 月 3 日的等级表快照。部分摆位来自较早的社区攻略，影片链接定位到 Ian77 在 2022 年发布的对应对局章节，题目是另行编写的练习。版本、塔兵、卡等、挤位与对方补牌都可能改变结论。</p>
+    <div id="references"></div>
+    <h3>本地记录</h3>
+    <p>本页不上传视频和作答。浏览器若允许，会在本地保存判断题进度和复盘笔记。更换浏览器、移动离线文件或清除网站数据后，记录可能不可用。记牌计分只保留本次练习。</p>
+    <button class="ghost" id="clear">清除判断题进度</button>
+    <div id="confirmBox" hidden>将清除判断题成绩，保留录像复盘笔记。<button id="yes">确认清除</button><button id="no">取消</button></div>
+  </div>
+</dialog>
+<noscript>请开启 JavaScript 后使用本地训练室。</noscript>
 </body>
 </html>

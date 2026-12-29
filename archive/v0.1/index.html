@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f2f5f5">
+  <title>Bastion Lab · 攻防推演台</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="icons.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="planner.js"></script>
+  <script defer src="research/benchmark.js"></script>
+  <script defer src="field.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><i data-glyph="mark"></i>Bastion Lab<span class="version">v0.1</span></div>
+  <div class="subtitle">攻防推演台</div>
+  <nav>
+    <button id="guide"><i data-icon="book"></i>卡牌图鉴</button>
+    <button id="study"><i data-icon="graph"></i>策略实验</button>
+    <button id="save" class="outline"><i data-icon="download"></i>导出推演</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <aside class="left">
+    <section class="box setup">
+      <div class="heading"><h2><i data-icon="swords"></i>进攻剧本</h2><button id="editAttack" class="link"><i data-icon="edit"></i>自定义</button></div>
+      <div id="presets"></div>
+      <div class="subhead"><strong>对手出牌</strong><button id="flip" class="subtle"><i data-icon="swap"></i>左右互换</button></div>
+      <div id="attackList"></div>
+    </section>
+    <section class="box config">
+      <div class="heading"><h2><i data-icon="sliders"></i>我方配置</h2><button id="reset" class="subtle"><i data-icon="undo"></i>还原</button></div>
+      <div class="subhead"><strong>起始费用</strong>
+        <div class="counter"><button id="less" aria-label="减少起始费用">−</button><b id="budget"></b><button id="more" aria-label="增加起始费用">+</button></div>
+      </div>
+      <div class="energy" id="energy"></div>
+      <div class="subhead"><strong>可用手牌</strong><button id="editDeck" class="link">调整<i data-icon="right"></i></button></div>
+      <div id="deck"></div>
+    </section>
+  </aside>
+  <section class="box arena">
+    <div class="arenaTop">
+      <h2 id="title">战局推演</h2>
+      <div class="legend"><span>进攻</span><span>防守</span></div>
+      <button id="paths" aria-pressed="true" class="subtle"><i data-icon="route"></i>路径</button>
+    </div>
+    <div id="stage">
+      <div id="field" role="img" aria-label="战场回放。上方进攻，底部双塔防守"></div>
+      <div id="loading" hidden><span>正在推演…</span></div>
+    </div>
+    <div class="controls">
+      <button id="play" aria-label="播放"></button>
+      <button id="restart" aria-label="回到起点" title="回到起点"><i data-icon="undo"></i></button>
+      <output id="clock">0.0 / 0.0 s</output>
+      <input id="scrub" aria-label="回放进度" type="range" min="0" max="1" step="1" value="0">
+      <button id="speed" class="outline">1×</button>
+    </div>
+    <div class="arenaFoot">
+      <div id="readout"></div>
+      <button id="log" class="subtle"><i data-icon="list"></i>事件记录</button>
+    </div>
+  </section>
+  <aside class="right">
+    <section class="box advice">
+      <div class="heading"><h2><i data-icon="shield"></i><span id="resultTitle">防守推荐</span></h2><span id="status"></span></div>
+      <div id="stats" aria-live="polite"></div>
+      <div class="subhead"><strong>下牌顺序</strong><button id="editDefense" class="link"><i data-icon="edit"></i>手动下牌</button></div>
+      <div id="steps"></div>
+      <div id="insight"></div>
+    </section>
+    <section class="box compare">
+      <div class="heading"><h2><i data-icon="compare"></i>方案对比</h2><span id="trials"></span></div>
+      <div class="labels"><span>防守组合</span><span>塔伤</span><span>费差</span></div>
+      <div id="alternatives"></div>
+    </section>
+  </aside>
+</main>
+<footer class="wrap"><span>原创简化模型 · 已知整波进攻 · 实验参数仅供推演</span>
+  <button class="subtle" id="rules"><i data-icon="info"></i>模拟规则</button>
+  <a href="https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation" target="_blank" rel="noopener">GitHub ↗</a>
+</footer>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="dialogBody"></div></dialog>
+<noscript>请启用 JavaScript 运行模拟器。</noscript>
+</body>
+</html>

@@ -1,0 +1,70 @@
+#cyclePanel { color: var(--ink); }
+#cyclePanel :is(h2,h3,h4,p,ol) { margin: 0; }
+#cyclePanel p { font-size: 14px; line-height: 1.8; color: var(--muted); }
+#cyclePanel h2 { font-size: 24px; margin-bottom: 5px; }
+#cyclePanel h3 { font-size: 15px; }
+#cyclePanel button {
+  min-height: 42px; border-radius: 9px; background: var(--paper); color: var(--ink);
+  border: 1px solid var(--line); cursor: pointer; font-size: 14px; padding: 8px 12px;
+}
+#cyclePanel button:disabled { opacity: .7; cursor: default; }
+#cyclePanel button:enabled:hover, #cyclePanel button[aria-pressed=true] {
+  border-color: var(--green); background: var(--pale); color: var(--green);
+}
+#cyclePanel .cy-header, #cyclePanel .cy-label {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+#cyclePanel .cy-header { margin-bottom: 20px; }
+#cyclePanel .cy-stat { color: var(--muted); font-size: 13px; white-space: nowrap; }
+#cyclePanel .cy-stat strong { padding-left: 6px; font-size: 20px; color: var(--green); }
+#cyclePanel .cy-grid { display: grid; grid-template-columns: minmax(320px, 35%) minmax(0, 1fr); gap: 20px; }
+#cyclePanel .cy-setup, #cyclePanel .cy-main {
+  background: var(--paper); border-radius: 18px; border: 1px solid var(--line); padding: 24px;
+}
+#cyclePanel .cy-picks { margin: 10px 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+#cyclePanel .cy-tempo { grid-template-columns: 1.3fr 1fr 1fr; }
+#cyclePanel .cy-picks button { padding-inline: 8px; }
+#cyclePanel .cy-cards button { display: flex; justify-content: space-between; align-items: center; gap: 3px; }
+#cyclePanel .cy-cards small { color: var(--muted); white-space: nowrap; }
+#cyclePanel .cy-setup p { font-size: 12px; margin-bottom: 8px; }
+#cyclePanel .cy-setup a { font-size: 13px; color: var(--green); text-underline-offset: 3px; }
+#cyclePanel .cy-main, #cyclePanel .cy-body { display: flex; flex-direction: column; gap: 20px; }
+#cyclePanel .cy-label { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#cyclePanel .cy-label span:first-child { color: var(--green); font-weight: 650; }
+#cyclePanel .cy-body { flex: 1; }
+#cyclePanel .cy-stage {
+  flex: 1; min-height: 230px; display: flex; flex-direction: column; gap: 18px; text-align: center;
+  align-items: center; justify-content: center; padding: 18px; background: var(--bg); border-radius: 12px;
+}
+#cyclePanel .cy-stage span { font-size: 14px; color: var(--muted); }
+#cyclePanel .cy-stage strong { font-size: clamp(32px, 4vw, 50px); line-height: 1.35; color: var(--green); }
+#cyclePanel .cy-stage h3 { font-size: 22px; }
+#cyclePanel .cy-answers, #cyclePanel .cy-controls {
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px;
+}
+#cyclePanel .cy-answers button { min-width: 62px; padding: 12px; font-weight: 600; }
+#cyclePanel .cy-action { background: var(--green); color: #fff; border-color: var(--green); min-width: 142px; font-weight: 650; }
+#cyclePanel .cy-action:enabled:hover { color: #fff; background: #084735; }
+#cyclePanel .cy-review { flex: 1; margin-top: 4px; }
+#cyclePanel .cy-review h3 { font-size: 20px; color: var(--green); margin-bottom: 10px; }
+#cyclePanel .cy-review .cy-miss { color: var(--red); }
+#cyclePanel .cy-review h4 { margin: 22px 0 12px; font-size: 13px; }
+#cyclePanel .cy-review ol { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; }
+#cyclePanel .cy-review li { padding: 7px 9px; border-radius: 7px; font-size: 13px; background: var(--bg); }
+#cyclePanel .cy-review li small { margin-right: 6px; opacity: .8; }
+#cyclePanel .cy-review .cy-last { background: var(--green); color: #fff; }
+#cyclePanel .cy-review .cy-earlier { background: var(--pale); color: var(--green); }
+#cyclePanel .cy-review details { margin-top: 20px; padding: 13px; border-radius: 10px; background: var(--pale); }
+#cyclePanel .cy-review summary { color: var(--green); font-size: 14px; font-weight: 600; cursor: pointer; }
+#cyclePanel .cy-review details p { color: var(--ink); margin-top: 8px; }
+@media (max-width: 780px) {
+  #cyclePanel .cy-header { align-items: flex-start; }
+  #cyclePanel .cy-grid { grid-template-columns: 1fr; gap: 12px; }
+  #cyclePanel .cy-setup, #cyclePanel .cy-main { padding: 16px; }
+  #cyclePanel .cy-picks { margin: 7px 0 14px; }
+  #cyclePanel .cy-stat strong { display: block; padding: 0; text-align: right; }
+  #cyclePanel .cy-stage { padding: 12px; }
+  #cyclePanel .cy-stage h3, #cyclePanel .cy-review h3 { font-size: 18px; }
+  #cyclePanel .cy-stage strong { font-size: 32px; }
+  #cyclePanel .cy-answers button { min-width: 56px; }
+}

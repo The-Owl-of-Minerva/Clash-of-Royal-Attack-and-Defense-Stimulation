@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f2f5f5">
+  <title>Bastion Lab · 攻防推演台</title>
+  <style>
+:root {
+  color-scheme: light;
+  --fg: #192e33; --dim: #667b7d; --line: #e3e9e9;
+  --green: #087866; --mint: #e6f6f0; --red: #c95042; --blue: #2465bc; --purple: #8550c9;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--fg); background: #f2f5f5; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+.wrap { width: min(1420px, 95%); margin: auto; }
+header { background: white; border-bottom: 1px solid var(--line); }
+.bar,.heading,.subhead,.arenaTop,.controls,.arenaFoot,.dialogHead,footer,nav,h2,.brand,.legend,.legend span,.counter,#readout,.piece,.toolRow { display: flex; align-items: center; }
+.bar { min-height: 72px; gap: 20px; }
+.brand { gap: 10px; font: 750 23px/1 Arial,sans-serif; letter-spacing: -.9px; }
+.brand i { color: #fff; background: var(--green); width: 38px; height: 38px; border-radius: 12px; }
+.version { font: 600 11px/1.5 Arial,sans-serif; color: var(--green); background: var(--mint); padding: 1px 6px; letter-spacing: .1px; border-radius: 5px; }
+.subtitle { font-size: 15px; color: var(--dim); border-left: 1px solid #d7dfdf; padding-left: 20px; }
+nav { margin-left: auto; gap: 18px; }
+button, input, select { font: inherit; color: inherit; }
+button,a { -webkit-tap-highlight-color: transparent; }
+button,i { display: inline-flex; align-items: center; justify-content: center; }
+button { border: 0; background: none; padding: 4px; border-radius: 8px; cursor: pointer; gap: 6px; font-weight: 500; transition: background .15s, color .15s, border-color .15s; }
+button:hover:not(:disabled) { color: var(--green); background: var(--mint); }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .38; cursor: not-allowed; }
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible { outline: 3px solid #38bfa9; outline-offset: 2px; }
+svg { display: block; }
+i { font-style: normal; flex-shrink: 0; }
+a { text-decoration: none; color: var(--dim); }
+a:hover { text-decoration: underline; }
+.outline { border: 1px solid #d5dede; padding: 8px 13px; }
+main.wrap { display: grid; grid-template-columns: minmax(254px,.89fr) minmax(410px,1.85fr) minmax(310px,1.08fr); gap: clamp(14px,1.4vw,22px); margin-top: 24px; align-items: start; }
+.left,.right { display: grid; gap: 16px; min-width: 0; }
+.box { background: white; border: 1px solid #e2e8e7; border-radius: 17px; box-shadow: 0 3px 6px #23454104, 0 1px 1px #23454104; min-width: 0; }
+aside .box { padding: clamp(16px,1.45vw,23px); }
+.heading,.subhead,.dialogHead,.arenaFoot { justify-content: space-between; }
+h2 { font-size: 17px; font-weight: 700; margin: 0; gap: 8px; line-height: 1.45; }
+h2 i { color: var(--green); }
+.link,.subtle { font-size: 13px; padding: 3px; gap: 4px; }
+.link { color: var(--green); font-weight: 550; }
+.subtle { color: var(--dim); }
+.subhead { margin: 16px 0 10px; font-size: 13px; }
+.subhead strong { font-weight: 600; }
+#presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+#presets button { border: 1px solid var(--line); height: 44px; font-size: 13px; gap: 8px; }
+#presets svg { color: #627b7e; }
+#presets [aria-pressed=true], .deckGrid [aria-pressed=true] { background: var(--mint); color: var(--green); font-weight: 650; border-color: #25917e; }
+#presets [aria-pressed=true] svg { color: var(--green); }
+.piece { gap: 10px; font-size: 14px; padding: 6px 0; }
+.badge,.tile { position: relative; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; width: 38px; height: 38px; background: #eaf3ff; color: var(--blue); flex-shrink: 0; }
+.badge.red { color: var(--red); background: #fff0e9; }
+.piece b { font-weight: 600; }
+.piece small { margin-left: auto; color: var(--dim); font: 13px/1.5 ui-monospace,Consolas,monospace; }
+.fee { font: bold 13px/1.5 Arial,sans-serif; color: var(--purple); display: inline-flex; align-items: center; gap: 2px; }
+.fee::before { content: ''; width: 8px; height: 8px; background: currentColor; border-radius: 1px 7px 7px 7px; transform: rotate(45deg); }
+.counter { gap: 12px; font: 16px/1.2 Arial,sans-serif; }
+.counter b { min-width: 20px; text-align: center; color: var(--purple); }
+.counter button { width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 6px; font-size: 17px; }
+.energy,#deck { display: flex; gap: 4px; }
+.energy span { height: 9px; border-radius: 3px; background: #ebe9f1; flex: 1; }
+.energy .filled { background: linear-gradient(#ad81e8,#9362d6); }
+#deck { justify-content: flex-start; gap: 5px; }
+#deck button { width: calc((100% - 30px) / 7); aspect-ratio: 1; min-height: 29px; height: auto; padding: 3px; border-radius: 7px; background: #edf3f6; color: #406170; }
+#deck .off { filter: grayscale(1); opacity: .3; }
+#deck svg { width: 100%; max-width: 25px; }
+.arena { padding: 0 15px; }
+.arenaTop { min-height: 62px; gap: 18px; padding: 0 6px; }
+.legend { margin-left: auto; gap: 14px; color: var(--dim); font-size: 12px; }
+.legend span { gap: 6px; }
+.legend span::before { content:''; width: 8px; height: 8px; border-radius: 50%; background: #ec6d53; }
+.legend span+span::before { background: #458af1; }
+#paths { border: 1px solid var(--line); padding: 4px 8px; }
+#paths[aria-pressed=true] { color: var(--green); background: #f2fbf7; border-color: #cbe6de; }
+#stage { position: relative; border-radius: 12px; overflow: hidden; background: #315f50; aspect-ratio: 1; }
+#field,#field>svg,.miniMap>svg { width: 100%; height: 100%; }
+#field,.miniMap { user-select: none; }
+#loading { position: absolute; inset: 0; background: #15392d70; display: grid; place-items: center; color: white; }
+#loading span { padding: 10px 20px; border-radius: 10px; background: #123e38e6; }
+.controls { gap: 13px; padding: 16px 5px; }
+#play { width: 40px; height: 40px; border-radius: 50%; background: var(--green); color:white; flex-shrink: 0; }
+#play:hover,.primary:hover:not(:disabled) { background: #075b50; color: white; }
+#clock,#speed { font: 600 13px/1.5 ui-monospace,Consolas,monospace; white-space: nowrap; }
+#speed { min-width: 46px; padding: 5px 7px; }
+#scrub { min-width: 26px; flex: 1; margin: 0; height: 6px; appearance: none; background: linear-gradient(90deg,var(--green) var(--pct,0%),#e2ebea var(--pct,0%)); border-radius: 6px; cursor: pointer; }
+#scrub::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; background: var(--green); border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 1px var(--green); }
+#scrub::-moz-range-thumb { width: 12px; height: 12px; background: var(--green); border-radius: 50%; border: 2px solid white; }
+.arenaFoot { border-top: 1px solid var(--line); min-height: 50px; font-size: 13px; color: var(--dim); padding: 0 5px; }
+#readout { gap: 8px; }
+#readout b { font: 600 14px Arial,sans-serif; color: var(--fg); }
+#readout svg { color: var(--blue); }
+#status { font-size: 12px; padding: 4px 9px; font-weight: 600; border-radius: 6px; background: #fff3e9; color: #b2521b; }
+#status.clean { color: var(--green); background: var(--mint); }
+#stats { display: grid; grid-template-columns: repeat(3,1fr); padding: 20px 0 17px; border-bottom: 1px solid var(--line); }
+#stats div { display: grid; gap: 5px; text-align: center; color: var(--dim); font-size: 12px; }
+#stats div+div { border-left: 1px solid var(--line); }
+#stats b { font: 650 28px/1.05 Arial,sans-serif; color: var(--fg); letter-spacing: -.7px; }
+#stats .positive,.positive { color: var(--green); }
+#stats .negative,.negative { color: var(--red); }
+#stats small { font-size: 14px; }
+.step { width: 100%; justify-content: flex-start; gap: 10px; padding: 6px 0; text-align: left; }
+.step .at { font: 600 13px/1.3 ui-monospace,Consolas,monospace; min-width: 44px; }
+.step .pos { margin-left: auto; color: #3e6068; padding: 3px 7px; font: 600 13px/1.4 ui-monospace,Consolas,monospace; background: #f1f5f5; border-radius: 5px; }
+#steps p { font-size: 13px; color: var(--dim); }
+#insight { margin-top: 14px; font-size: 13px; color: #45605d; background: #f0f7f4; padding: 12px 14px; line-height: 1.72; border-radius: 10px; }
+#insight b { color: var(--green); }
+#trials { font-size: 12px; color: var(--dim); }
+.labels,.row { display: grid; grid-template-columns: minmax(0,1fr) 48px 42px; text-align: right; gap: 4px; align-items: center; padding: 6px 10px; }
+.labels { font-size: 12px; color: var(--dim); margin: 10px 0 4px; }
+.labels span:first-child,.row span:first-child { text-align: left; }
+.row { width: 100%; font-size: 13px; min-height: 38px; font-weight: 450; border-radius: 7px; }
+.row b { font: 600 14px/1.4 Arial,sans-serif; }
+.row[aria-pressed=true] { background: var(--mint); color: var(--green); font-weight: 650; }
+.row span:first-child { display: flex; align-items: center; gap: 8px; }
+.row span:first-child::before { content:''; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1.3px #c4d0d0; flex-shrink: 0; }
+.row[aria-pressed=true] span:first-child::before { background: var(--green); box-shadow: 0 0 0 2px white, 0 0 0 3px var(--green); }
+footer.wrap { color: var(--dim); font-size: 12px; gap: 18px; margin-top: 16px; margin-bottom: 18px; }
+footer span { margin-right: auto; }
+footer button.subtle { font-size: 12px; }
+dialog { width: min(620px,96vw); border: 0; border-radius: 18px; padding: 0; color: inherit; max-height: 92dvh; box-shadow: 0 26px 80px #071e3144; }
+dialog.wide { width: min(870px,96vw); }
+dialog::backdrop { background: #1229347d; }
+.dialogHead { position: sticky; top: 0; background: white; border-bottom: 1px solid var(--line); padding: 15px 22px; z-index: 1; }
+#dialogBody { padding: 20px 24px 24px; }
+#dialogBody p { margin: 0 0 14px; color: #506565; line-height: 1.8; }
+#dialogBody h3 { margin: 12px 0 10px; font-size: 15px; }
+#dialogBody ul { padding-left: 20px; line-height: 1.9; }
+.toolRow { gap: 10px; flex-wrap: wrap; justify-content: end; margin-top: 15px; }
+.primary { background: var(--green); color: white; padding: 9px 17px; }
+.deckGrid { display:grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.deckGrid button { padding: 10px; justify-content: flex-start; border: 1px solid var(--line); }
+.deckGrid small { margin-left: auto; }
+.guideUnit { margin: 8px 0; display: flex; gap: 14px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.guideUnit small { display: block; color: var(--dim); margin: 5px 0 0; font-size: 13px; }
+.editor { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; }
+.miniMap { cursor: crosshair; aspect-ratio: 1; border-radius: 10px; overflow: hidden; }
+.entry { padding: 9px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 10px; display: flex; align-items: center; gap: 6px; }
+.entry.active { border-color: #25917e; background: var(--mint); }
+.entry button { padding: 4px; }
+.entry input,.entry select { background: white; border: 1px solid #d0dedd; padding: 5px 2px; border-radius: 5px; font-size: 13px; min-width: 0; }
+.entry input { width: 60px; }
+.entry select:first-of-type { flex: 1; }
+#editError { font-size: 13px; color: var(--red); }
+table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+td,th { padding: 8px 4px; text-align: right; border-bottom: 1px solid var(--line); }
+td:first-child,th:first-child { text-align: left; }
+th { color: var(--dim); font-size: 13px; }
+@media(min-width: 1450px) {
+  #presets button { height: 49px; font-size: 14px; }
+  .left,.right { gap: 20px; }
+  .subhead { margin: 21px 0 12px; }
+  .row { min-height: 42px; font-size: 14px; }
+  .step { padding: 9px 0; }
+  #insight { font-size: 14px; }
+}
+@media(max-width: 1180px) {
+  .wrap { width: 97%; }
+  main.wrap { grid-template-columns: 240px minmax(370px,1fr) 290px; gap: 12px; }
+  .arena { padding: 0 10px; }
+  aside .box { padding: 14px; }
+  .controls { gap: 8px; }
+  #presets button { height: 39px; gap: 5px; }
+  .arenaTop { gap: 10px; min-height: 55px; }
+  .row { font-size: 12px; }
+  .piece,.step { font-size: 13px; gap: 7px; }
+  .badge { width: 33px; height: 33px; }
+}
+@media(max-width: 980px) {
+  .wrap { width: 95%; }
+  main.wrap { grid-template-columns: minmax(0,1fr) 300px; }
+  .arena { grid-area: 1 / 1; }
+  .right { grid-area: 1 / 2 / 3 / 3; }
+  .left { grid-area: 2 / 1; }
+  .subtitle { display: none; }
+  #presets { grid-template-columns: repeat(4,1fr); }
+  .bar { gap: 9px; }
+  nav { gap: 8px; }
+  #deck button { max-width: 44px; }
+}
+@media(max-width: 760px) {
+  .wrap { width: min(94%,560px); }
+  main.wrap { display: flex; flex-direction: column; margin-top: 12px; }
+  .bar { min-height: 58px; }
+  .brand { font-size: 18px; gap: 7px; }
+  .brand i { width: 32px; height: 32px; }
+  .version { display: none; }
+  nav button { font-size: 11px; flex-direction: column; gap: 2px; padding: 3px; }
+  nav .outline { border: none; padding: 3px; }
+  .arena,.left,.right { width: 100%; }
+  .left,.right { display: contents; }
+  .arena { order: 0; }
+  .advice { order: 1; }
+  .setup { order: 2; }
+  .compare { order: 3; }
+  .config { order: 4; }
+  aside .box { width: 100%; padding: 16px; }
+  .controls { padding: 13px 0; }
+  .arenaFoot { min-height: 44px; font-size: 12px; }
+  .arenaTop { padding: 0 2px; gap: 9px; }
+  .legend { gap: 8px; }
+  .legend span { gap: 3px; }
+  #clock { font-size: 11px; }
+  #play { width: 34px; height: 34px; }
+  #presets { grid-template-columns: 1fr 1fr; }
+  .editor { grid-template-columns: 1fr; }
+  .miniMap { max-width: 345px; width: 100%; margin: 0 auto; }
+  #dialogBody { padding: 14px; font-size: 13px; }
+  .entry { gap: 4px; padding: 6px; }
+  .entry input { width: 49px; }
+  .deckGrid { grid-template-columns: 1fr; }
+  footer.wrap { flex-wrap: wrap; gap: 8px 12px; }
+  footer span { width: 100%; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><i data-glyph="mark"></i>Bastion Lab<span class="version">v0.1</span></div>
+  <div class="subtitle">攻防推演台</div>
+  <nav>
+    <button id="guide"><i data-icon="book"></i>卡牌图鉴</button>
+    <button id="study"><i data-icon="graph"></i>策略实验</button>
+    <button id="save" class="outline"><i data-icon="download"></i>导出推演</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <aside class="left">
+    <section class="box setup">
+      <div class="heading"><h2><i data-icon="swords"></i>进攻剧本</h2><button id="editAttack" class="link"><i data-icon="edit"></i>自定义</button></div>
+      <div id="presets"></div>
+      <div class="subhead"><strong>对手出牌</strong><button id="flip" class="subtle"><i data-icon="swap"></i>左右互换</button></div>
+      <div id="attackList"></div>
+    </section>
+    <section class="box config">
+      <div class="heading"><h2><i data-icon="sliders"></i>我方配置</h2><button id="reset" class="subtle"><i data-icon="undo"></i>还原</button></div>
+      <div class="subhead"><strong>起始费用</strong>
+        <div class="counter"><button id="less" aria-label="减少起始费用">−</button><b id="budget"></b><button id="more" aria-label="增加起始费用">+</button></div>
+      </div>
+      <div class="energy" id="energy"></div>
+      <div class="subhead"><strong>可用手牌</strong><button id="editDeck" class="link">调整<i data-icon="right"></i></button></div>
+      <div id="deck"></div>
+    </section>
+  </aside>
+  <section class="box arena">
+    <div class="arenaTop">
+      <h2 id="title">战局推演</h2>
+      <div class="legend"><span>进攻</span><span>防守</span></div>
+      <button id="paths" aria-pressed="true" class="subtle"><i data-icon="route"></i>路径</button>
+    </div>
+    <div id="stage">
+      <div id="field" role="img" aria-label="战场回放。上方进攻，底部双塔防守"></div>
+      <div id="loading" hidden><span>正在推演…</span></div>
+    </div>
+    <div class="controls">
+      <button id="play" aria-label="播放"></button>
+      <button id="restart" aria-label="回到起点" title="回到起点"><i data-icon="undo"></i></button>
+      <output id="clock">0.0 / 0.0 s</output>
+      <input id="scrub" aria-label="回放进度" type="range" min="0" max="1" step="1" value="0">
+      <button id="speed" class="outline">1×</button>
+    </div>
+    <div class="arenaFoot">
+      <div id="readout"></div>
+      <button id="log" class="subtle"><i data-icon="list"></i>事件记录</button>
+    </div>
+  </section>
+  <aside class="right">
+    <section class="box advice">
+      <div class="heading"><h2><i data-icon="shield"></i><span id="resultTitle">防守推荐</span></h2><span id="status"></span></div>
+      <div id="stats" aria-live="polite"></div>
+      <div class="subhead"><strong>下牌顺序</strong><button id="editDefense" class="link"><i data-icon="edit"></i>手动下牌</button></div>
+      <div id="steps"></div>
+      <div id="insight"></div>
+    </section>
+    <section class="box compare">
+      <div class="heading"><h2><i data-icon="compare"></i>方案对比</h2><span id="trials"></span></div>
+      <div class="labels"><span>防守组合</span><span>塔伤</span><span>费差</span></div>
+      <div id="alternatives"></div>
+    </section>
+  </aside>
+</main>
+<footer class="wrap"><span>原创简化模型 · 已知整波进攻 · 实验参数仅供推演</span>
+  <button class="subtle" id="rules"><i data-icon="info"></i>模拟规则</button>
+  <a href="https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation" target="_blank" rel="noopener">GitHub ↗</a>
+</footer>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="dialogBody"></div></dialog>
+<noscript>请启用 JavaScript 运行模拟器。</noscript>
+<script>
+/* Original unit insignia. Each glyph inherits the surrounding text color. */
+(() => {
+  'use strict';
+  const solid = d => `<path fill="currentColor" stroke="none" fill-rule="evenodd" d="${d}"/>`;
+  const shade = d => `<path fill="currentColor" fill-opacity=".22" stroke="none" d="${d}"/>`;
+  const ink = d => `<path d="${d}"/>`;
+  const plate = d => shade(d) + ink(d);
+  const tilt = (angle, shape) => `<g transform="rotate(${angle} 16 16)">${shape}</g>`;
+  const shapes = {
+    ram: tilt(40,
+      plate('M6 5H26V15H6Z') + solid('M3 3H8V17H3ZM24 3H29V17H24ZM13 15H19V28L16 30L13 28Z') +
+      ink('M13 10H19')),
+    brute: plate('M10 4Q16 10 22 4L25 12L23 23L16 28L9 23L7 12Z') +
+      solid('M8 3L2 8V14L6 12ZM24 3L30 8V14L26 12ZM10 18L16 21L22 18V22L16 26L10 22Z') +
+      ink('M9 11L16 15L23 11M16 15V20'),
+    dart: tilt(35,
+      solid('M16 1L21 9L17.5 8V21H14.5V8L11 9ZM13 21H19V29L16 31L13 29Z') +
+      ink('M3 10Q8 14 16 14T29 10M3 10L16 22L29 10')),
+    flock: solid('M7 3L16 7L25 3L16 16ZM1 14L9 18L16 15L9 27ZM16 15L23 18L31 14L23 27Z'),
+    pack: tilt(45,
+      plate('M14 4L16 1L18 4V22H14Z') + solid('M10 21H22V24H18V30H14V24H10Z')) +
+      tilt(-45, plate('M14 4L16 1L18 4V11H14ZM14 20H18V22H14Z') +
+        solid('M10 21H22V24H18V30H14V24H10Z')),
+    airship: plate('M3 13C3 7 8 4 14 4S25 8 28 13C25 18 20 21 14 21S3 19 3 13Z') +
+      ink('M4 13Q11 7 27 13M11 21L12 25M20 21L19 25') +
+      solid('M24 8L30 6V12H27ZM24 18L30 20V14H27ZM10 24H21L19 28H12Z'),
+    lure: solid('M16 4L21 10L16 16L11 10ZM14 15H18V24H14ZM10 22H22L26 28H6Z') +
+      ink('M8 5Q4 10 8 15M24 5Q28 10 24 15M8 19C-2 22 2 29 16 29S34 22 24 19'),
+    guard: plate('M16 3L28 8C27 20 23 25 16 29C9 25 5 20 4 8Z') +
+      solid('M16 7V25Q23 20 24 10Z'),
+    bow: tilt(45, ink('M3 19C8 18 6 10 16 10S24 18 29 19L16 27L3 19M16 6V27') +
+      solid('M16 1L21 9L16 7L11 9ZM12 20L16 23L20 20V25L16 29L12 25Z')),
+    coil: solid('M16 2H24L18 10H25L12 24L15 14H8Z') +
+      ink('M8 16L7 24M23 16L25 24') + plate('M5 24H27L29 29H3Z'),
+    bomb: tilt(35, plate('M12 10V7H20V10A10 10 0 1 1 12 10Z') +
+      ink('M10 19Q10 16 14 15M16 7V6Q16 2 21 3M24 3L27 1M24 6L27 8')),
+    blade: tilt(45, plate('M12 7L16 0L20 7V20H12Z') +
+      solid('M16 2L20 8V20H16ZM7 18L12 19H20L25 18L24 22H18V28H19V31H13V28H14V22H8Z')),
+    pulse: solid('M16 10L21 16L16 22L11 16Z') +
+      ink('M10 9A9 9 0 0 0 10 23M22 9A9 9 0 0 1 22 23M7 5A14 14 0 0 0 7 27M25 5A14 14 0 0 1 25 27'),
+    tower: plate('M8 12H24L26 28H6Z') +
+      solid('M4 3H9V7H13V3H19V7H23V3H28V11L24 15H8L4 11ZM13 28V21A3 3 0 0 1 19 21V28Z') +
+      ink('M4 28H28'),
+    mark: solid('M2 3H9V8L13 10V3H19V10L23 8V3H30V15Q30 23 16 31Q2 23 2 15ZM8 13V16Q8 20 13 23V16ZM24 13L19 16V23Q24 20 24 16Z')
+  };
+
+  window.glyph = (id, size = 24) => {
+    const px = Number(size) > 0 ? Number(size) : 24;
+    const body = Object.hasOwn(shapes, id) ? shapes[id] : shapes.mark;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">${body}</svg>`;
+  };
+})();
+
+</script>
+<script>
+// Bastion Lab · deterministic single-wave simulator. All balance values are experimental.
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.Bastion = api;
+})(globalThis, function () {
+  'use strict';
+  const TOWER_HP = 1800, HZ = 10, LIMIT = 32, REGEN = 2.5;
+  // Movement is in cells / second. Hit intervals and delays are in seconds.
+  function unit(name, cost, hp, hit, interval, range, speed, tags, note, extra = {}) {
+    return { name, cost, hp, hit, interval, range, speed, tags, note, count: 1, sight: 4.5, ...extra };
+  }
+  const CARDS = {
+    ram: unit('攻城冲车', 4, 1010, 235, 1.3, 0.8, 1.95, '突进 · 锁建筑', '只攻击建筑，可用中置建筑改变路径。', { structures: true }),
+    brute: unit('重甲前锋', 5, 1870, 214, 1.4, 0.9, 0.99, '重甲 · 锁建筑', '高耐久、低移速，适合用高单伤单位拦截。', { structures: true }),
+    dart: unit('飞矢手', 3, 335, 90, 0.9, 4.2, 1.32, '远程 · 对空', '隔着前排输出，会优先攻击近处目标。', { antiAir: true, sight: 5.4 }),
+    flock: unit('飞行群', 3, 174, 55, 0.8, 0.9, 1.7, '空中 · 三体', '三只飞翼，只能被对空攻击或震荡波命中。', { air: true, count: 3 }),
+    pack: unit('突击群', 3, 177, 76, 0.8, 0.8, 1.82, '近战 · 四体', '四名近战单位，密集时容易被范围伤害清除。', { count: 4 }),
+    airship: unit('浮空艇', 5, 1280, 381, 1.8, 1.0, 1.23, '空中 · 锁建筑', '只攻击建筑。对空输出或中置牵引能拖延它。', { air: true, structures: true }),
+    lure: unit('引力桩', 2, 655, 0, 0, 0, 0, '建筑 · 牵引', '八格内吸引锁定建筑的单位，自身不攻击。', { building: true }),
+    guard: unit('盾卫', 3, 1180, 116, 1.0, 0.9, 1.36, '地面 · 承伤', '吸收近战和远程伤害，无法拦住只攻击建筑的单位。'),
+    bow: unit('长弓手', 3, 340, 110, 0.8, 5.1, 1.26, '远程 · 对空', '在安全位置持续攻击地面或空中目标。', { antiAir: true, sight: 6 }),
+    coil: unit('电磁塔', 4, 830, 126, 0.8, 5.0, 0, '建筑 · 对空', '固定火力点，可吸引攻城单位并对空射击。', { building: true, antiAir: true, sight: 5 }),
+    bomb: unit('爆弹手', 2, 300, 154, 1.3, 3.9, 1.35, '远程 · 溅射', '对目标周围 1.7 格内的地面单位造成等额伤害。', { splash: 1.7, sight: 5 }),
+    blade: unit('破甲手', 4, 745, 322, 1.2, 0.94, 1.68, '近战 · 单体', '近身单次伤害高，优先处理地面重甲。'),
+    pulse: { name: '震荡波', cost: 2, hit: 205, range: 2.3, spell: true, antiAir: true, tags: '法术 · 对空', note: '立即命中半径 2.3 格内的敌人，眩晕 1 秒。' },
+    tower: unit('守卫塔', 0, TOWER_HP, 82, 0.9, 5.6, 0, '建筑 · 对空', '射程 5.6 格，自动攻击最近的敌人。', { antiAir: true, building: true, sight: 5.6 })
+  };
+  const DEFENSE = ['lure', 'guard', 'bow', 'coil', 'bomb', 'blade', 'pulse'];
+  const OFFENSE = ['ram', 'brute', 'dart', 'flock', 'pack', 'airship'];
+  const action = (id, at, x, y) => ({ id, at, x, y });
+  const SCENARIOS = [
+    { id: 'rush', name: '冲车掩护', type: '单路突进', attack: [action('ram', 0, 4, 4), action('dart', 0.5, 4, 2)] },
+    { id: 'tank', name: '重甲推进', type: '前排掩护', attack: [action('brute', 0, 4, 4), action('dart', 1, 4, 2)] },
+    { id: 'air', name: '空中突袭', type: '空中集群', attack: [action('airship', 0, 4, 4), action('flock', 1.5, 4, 2)] },
+    { id: 'swarm', name: '人海快攻', type: '密集近战', attack: [action('pack', 0, 4, 4), action('dart', 1, 4, 2)] },
+    { id: 'pincer', name: '双路夹击', type: '两路分推', attack: [action('ram', 0, 4, 4), action('pack', 0.5, 12, 4)] },
+    { id: 'mixed', name: '地空协同', type: '混合推进', attack: [action('brute', 0, 4, 4), action('flock', 1, 4, 3)] },
+    { id: 'relay', name: '错峰强攻', type: '连续施压', attack: [action('ram', 0, 4, 4), action('airship', 3, 12, 3)] },
+    { id: 'solo', name: '单车试探', type: '单体突进', attack: [action('ram', 0, 4, 4)] }
+  ];
+  const cost = list => list.reduce((n, a) => n + CARDS[a.id].cost, 0);
+  const tick = seconds => Math.round(seconds * HZ);
+  const sq = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+  const onTower = (x, y) => (x === 4 || x === 12) && y === 14;
+  function validate({ attack, plan = [], budget = 6 }) {
+    if (!Number.isInteger(budget) || budget < 1 || budget > 10) return '初始费用应为 1 到 10 的整数';
+    for (const [list, defending] of [[attack, false], [plan, true]]) {
+      if (!Array.isArray(list) || (!defending && !list.length)) return '至少需要一张进攻牌';
+      const used = new Set(), buildings = new Set();
+      let balance = defending ? budget : 10, prev = 0;
+      for (const a of list) {
+        if (!a || !(defending ? DEFENSE : OFFENSE).includes(a.id)) return '卡牌类型不合法';
+        if (used.has(a.id)) return '同一张牌每波只能使用一次';
+        if (!Number.isFinite(a.at) || a.at < 0 || a.at > 16 || Math.abs(a.at * HZ - tick(a.at)) > 1e-7) return '时间范围 0 到 16 秒，精度 0.1 秒';
+        if (used.size && tick(a.at) - prev < 5) return '请按时间排列，同方下牌间隔至少 0.5 秒';
+        if (!Number.isInteger(a.x) || !Number.isInteger(a.y) || a.x < 1 || a.x > 15 ||
+          (defending ? a.y < 7 || a.y > 14 || onTower(a.x, a.y) : a.y < 0 || a.y > 5)) return '落点超出可部署区域或与守卫塔重叠';
+        if (CARDS[a.id].building) {
+          const cell = a.y * 16 + a.x;
+          if (buildings.has(cell)) return '两座建筑不能叠放';
+          buildings.add(cell);
+        }
+        balance = Math.min(10, balance + (tick(a.at) - prev) / (REGEN * HZ)) - CARDS[a.id].cost;
+        if (balance < -1e-8) return a.at.toFixed(1) + ' 秒时' + (defending ? '我方' : '对手') + '费用不足';
+        used.add(a.id);
+        prev = tick(a.at);
+      }
+    }
+    return null;
+  }
+
+  function simulate({ attack, plan = [], budget = 6, record = false }) {
+    const error = validate({ attack, plan, budget });
+    if (error) throw new RangeError(error);
+    let now = 0, uid = 0, ai = 0, di = 0, spent = 0;
+    let units = [];
+    const events = [], frames = [], moves = [], hits = [];
+    function spawn(id, team, x, y) {
+      const c = CARDS[id];
+      // Four-point diamond for groups. Spawn position denotes the formation centre.
+      const offsets = c.count === 4 ? [[-.6, 0], [.6, 0], [0, .55], [0, -.55]] :
+        c.count === 3 ? [[-.6, 0], [.6, 0], [0, .65]] : [[0, 0]];
+      for (const [dx, dy] of offsets) units.push({
+        uid: ++uid, id, team, c, x: x + dx, y: Math.max(0, y + dy), hp: c.hp,
+        ready: now + (team === 'blue' && id !== 'tower' ? 5 : 0), stun: 0,
+        next: now, target: 0
+      });
+    }
+    spawn('tower', 'blue', 4, 14);
+    spawn('tower', 'blue', 12, 14);
+    const towers = units.slice();
+    function deploy(a, team) {
+      if (record) events.push({ ...a, type: 'deploy', team });
+      const c = CARDS[a.id];
+      if (!c.spell) return spawn(a.id, team, a.x, a.y);
+      for (const u of units) if (u.team !== team && sq(u, a) <= c.range ** 2) {
+        u.hp = Math.max(0, u.hp - c.hit);
+        u.stun = now + HZ;
+      }
+    }
+    function targetFor(u) {
+      let best, score = Infinity;
+      for (const v of units) {
+        if (v.team === u.team || v.hp <= 0 || now < v.ready) continue;
+        if (v.c.air && !u.c.antiAir || u.c.structures && !v.c.building) continue;
+        let d = sq(u, v);
+        if (u.c.structures) {
+          if (v.id === 'lure' && d <= 64) d *= 0.25;
+          else if (v.id !== 'tower' && d > 36) continue;
+        } else if (v.id !== 'tower' && d > u.c.sight ** 2) continue;
+        if (d < score) { score = d; best = v; }
+      }
+      return best;
+    }
+    function logDeaths() {
+      if (record) for (const u of units) if (u.hp <= 0) {
+        events.push({ at: now / HZ, type: 'down', id: u.id, team: u.team, x: u.x, y: u.y });
+      }
+      units = units.filter(u => u.hp > 0);
+    }
+    let cleared = false;
+    for (now = 0; now <= LIMIT * HZ; now++) {
+      while (ai < attack.length && tick(attack[ai].at) === now) deploy(attack[ai++], 'red');
+      while (di < plan.length && tick(plan[di].at) === now) {
+        spent += CARDS[plan[di].id].cost;
+        deploy(plan[di++], 'blue');
+      }
+      if (units.some(u => u.hp <= 0)) logDeaths();
+      moves.length = hits.length = 0;
+      // Select targets from one common snapshot, then resolve hits simultaneously.
+      for (const u of units) {
+        u.target = 0;
+        if (u.ready > now || u.stun > now || !u.c.hit) continue;
+        const v = targetFor(u);
+        if (!v) continue;
+        u.target = v.uid;
+        const d = Math.sqrt(sq(u, v));
+        if (d <= u.c.range + 1e-7) {
+          if (u.next <= now) {
+            hits.push({ u, v });
+            u.next = now + tick(u.c.interval);
+          }
+        } else if (u.c.speed) {
+          const ratio = Math.min(u.c.speed / HZ, d - u.c.range) / d;
+          moves.push({ u, dx: (v.x - u.x) * ratio, dy: (v.y - u.y) * ratio });
+        }
+      }
+      const shots = record ? [] : null;
+      for (const { u, v } of hits) {
+        if (record) shots.push({ x1: u.x, y1: u.y, x2: v.x, y2: v.y, team: u.team, id: u.id });
+        if (record && v.id === 'tower' && v.hp > 0) events.push({
+          type: 'damage', at: now / HZ, id: u.id, x: v.x, amount: Math.min(v.hp, u.c.hit)
+        });
+        v.hp = Math.max(0, v.hp - u.c.hit);
+        if (u.c.splash) for (const w of units) {
+          if (w !== v && w.team !== u.team && !w.c.air && sq(v, w) <= u.c.splash ** 2) w.hp = Math.max(0, w.hp - u.c.hit);
+        }
+      }
+      if (units.some(u => u.hp <= 0)) logDeaths();
+      if (record) frames.push({
+        time: now / HZ, shots, spent, towers: towers.map(t => t.hp),
+        units: units.map(u => ({
+          uid: u.uid, id: u.id, team: u.team, x: u.x, y: u.y, hp: u.hp,
+          ready: now >= u.ready, stunned: now < u.stun, target: u.target
+        }))
+      });
+      cleared = ai === attack.length && !units.some(u => u.team === 'red');
+      if (cleared || !towers.some(t => t.hp > 0) || now === LIMIT * HZ) break;
+      for (const { u, dx, dy } of moves) { u.x += dx; u.y += dy; }
+    }
+    const damage = 2 * TOWER_HP - towers[0].hp - towers[1].hp;
+    const enemySpent = cost(attack.slice(0, ai));
+    return { damage, spent, enemySpent, trade: enemySpent - spent, duration: now / HZ, cleared,
+      played: di, towers: towers.map(t => t.hp), frames, events };
+  }
+  return { TOWER_HP, HZ, LIMIT, REGEN, SCENARIOS, CARDS, OFFENSE, DEFENSE, action, cost, validate, simulate };
+});
+
+</script>
+<script>
+// Bounded planning over a known enemy script. No tables of hard-coded answers.
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('./engine.js'));
+  else root.BastionPlanner = factory(root.Bastion);
+})(globalThis, function (engine) {
+  'use strict';
+  const { DEFENSE, CARDS, action, validate, simulate, cost } = engine;
+  function compare(a, b) {
+    return Number(b.cleared) - Number(a.cleared) || a.damage - b.damage ||
+      b.trade - a.trade || a.duration - b.duration || a.plan.length - b.plan.length;
+  }
+  const compact = ({ damage, spent, trade, cleared, duration, played, enemySpent, towers }) =>
+    ({ damage, spent, trade, cleared, duration, played, enemySpent, towers });
+
+  function classify(attack) {
+    const ids = attack.map(a => a.id);
+    const split = attack.some(a => a.x < 8) && attack.some(a => a.x > 8);
+    const air = ids.filter(id => CARDS[id].air).length;
+    const siege = ids.some(id => CARDS[id].structures);
+    const group = ids.some(id => CARDS[id].count > 1);
+    const late = attack.at(-1).at - attack[0].at >= 2.5;
+    const type = split ? (late ? '错峰分推' : '双路压制') : air ?
+      (air === ids.length ? '空中进攻' : '地空协同') : siege ?
+      (ids.includes('dart') ? '前排掩护' : '建筑突袭') : group ? '集群突进' : '远程消耗';
+    const reasoning = [];
+    if (split) reasoning.push(late ? '两路有时间差，可以复用中区火力。' : '两路同时受压，注意另一座塔的防线。');
+    if (air) reasoning.push('飞行单位会越过地面近战，需要对空火力。');
+    if (siege) reasoning.push('攻城单位只追建筑，中置建筑可以改变行进路线。');
+    if (group && !air) reasoning.push('密集近战适合用溅射或范围法术处理。');
+    if (ids.includes('dart')) reasoning.push(siege ? '后排射手会持续输出，留意其射程。' : '远程单位接近时，用前排吸收伤害。');
+    return { type, reasoning: reasoning.join(''), split, siege, air };
+  }
+
+  // Build time/position anchors for each lane. Spells follow an undefended trajectory.
+  function anchors(attack, deck, baseline) {
+    const choices = new Map();
+    function add(id, at, x, y) {
+      if (at > 16 || at < 0) return;
+      at = Math.round(at * 10) / 10;
+      const a = action(id, at, Math.min(15, Math.max(1, x)), Math.min(13, Math.max(7, y)));
+      choices.set([id, at, a.x, a.y].join(':'), a);
+    }
+    const fronts = new Map();
+    for (const a of attack) {
+      const lane = a.x <= 8 ? 4 : 12;
+      if (!fronts.has(lane) || a.at - fronts.get(lane) >= 2.5) {
+        fronts.set(lane, a.at);
+        const sign = lane === 4 ? 1 : -1;
+        const x = Math.round((lane + a.x) / 2);
+        const reach = a.at + (7 - a.y) / CARDS[a.id].speed;
+        for (const id of deck) {
+          if (id === 'pulse') continue;
+          const sites = CARDS[id].building ?
+            [[8, 12], [lane + 2 * sign, 9], [8, 10], [x, 9]] :
+            CARDS[id].range > 2 ?
+            [[lane + 1 * sign, 12], [8, 12], [lane - sign, 10], [x, 8]] :
+            [[x, 7], [lane, 10], [lane + 2 * sign, 9], [lane, 12]];
+          for (const [cx, cy] of sites) {
+            for (const t of [a.at, Math.max(0.5, Math.round(reach * 2) / 2), Math.round(reach) + 1.5]) add(id, t, cx, cy);
+          }
+        }
+      }
+    }
+    if (deck.includes('pulse')) for (let i = 5; i < baseline.frames.length && i <= 160; i += 10) {
+      const seen = new Set();
+      for (const u of baseline.frames[i].units) {
+        if (u.team !== 'red' || u.y < 4.8 || seen.has(u.id)) continue;
+        seen.add(u.id);
+        add('pulse', i / 10, Math.round(u.x), Math.round(u.y));
+      }
+    }
+    return Array.from(choices.values());
+  }
+
+  function search({ attack, budget = 6, deck = DEFENSE, width = 9, depth = 3 }) {
+    const base = simulate({ attack, budget, record: true });
+    if (deck.some(id => !DEFENSE.includes(id))) throw new RangeError('存在未知防守牌');
+    const options = anchors(attack, deck, base);
+    const baseline = { plan: [], ...compact(base) };
+    let beam = [baseline];
+    const all = [baseline], visited = new Set();
+    for (let d = 1; d <= depth; d++) {
+      const next = [];
+      for (const prefix of beam) {
+        if (prefix.cleared && prefix.damage === 0) continue;
+        for (const a of options) {
+          if (prefix.plan.some(b => b.id === a.id || Math.abs(b.at - a.at) < 0.4999)) continue;
+          // Insert, rather than only append, so a prefix can get earlier support.
+          const plan = prefix.plan.concat(a).sort((a, b) => a.at - b.at);
+          if (validate({ attack, plan, budget })) continue;
+          const key = plan.map(p => [p.id, p.at, p.x, p.y].join('.')).join('/');
+          if (visited.has(key)) continue;
+          visited.add(key);
+          const outcome = simulate({ attack, budget, plan });
+          if (outcome.played !== plan.length) continue;
+          const entry = { plan, ...compact(outcome) };
+          all.push(entry);
+          next.push(entry);
+        }
+      }
+      // Preserve diversity of card sets before filling the remaining beam by score.
+      next.sort(compare);
+      const distinct = new Map();
+      for (const item of next) {
+        const key = composition(item.plan);
+        if (!distinct.has(key)) distinct.set(key, item);
+        if (distinct.size === width) break;
+      }
+      beam = Array.from(distinct.values());
+      for (const item of next) {
+        if (beam.length >= width) break;
+        if (!beam.includes(item)) beam.push(item);
+      }
+      if (!beam.length || all.some(o => o.cleared && !o.damage && o.spent <= (d + 1) * 2)) break;
+    }
+    all.sort(compare);
+    const distinct = new Set(), results = [];
+    for (const entry of all) {
+      const key = composition(entry.plan);
+      if (entry.plan.length && !distinct.has(key)) {
+        distinct.add(key);
+        results.push(entry);
+      }
+      if (results.length >= 4) break;
+    }
+    results.push(baseline);
+    results.sort(compare);
+    return { results, baseline, tested: visited.size + 1, analysis: classify(attack), enemyCost: cost(attack) };
+  }
+  const composition = plan => plan.map(p => p.id).sort().join(',');
+  return { search, compare, classify };
+});
+
+</script>
+<script>
+'use strict';
+
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports = factory(require('../engine.js'));
+  else root.BastionResearch = factory(root.Bastion);
+})(globalThis, function (engine) {
+  const { SCENARIOS, CARDS, TOWER_HP, simulate, DEFENSE } = engine;
+
+  const BUDGETS = [3, 5, 8];
+  const SLOTS = [0.5, 2.0];
+  const EPSILON = 0.30;
+
+  // One position per card on each lane. Index 0 always means "pass this slot".
+  const positions = {
+    lure: [6, 9], guard: [4, 9], bow: [5, 12], coil: [6, 11],
+    bomb: [3, 11], blade: [4, 10], pulse: [4, 8],
+  };
+  const actions = [null, ...Object.entries(positions).flatMap(([id, [x, y]]) =>
+    [x, 16 - x].map(col => ({ id, x: col, y }))
+  )];
+
+  // Integer HP loss in [0, 2*TOWER_HP], total spend in [0,10].
+  // Within one fixed attack, minimizing spend maximizes the elixir trade.
+  function reward({ cleared, damage, spent }) {
+    const remaining = 2 * TOWER_HP - damage;
+    const clearBonus = cleared ? 2 * TOWER_HP + 1 : 0;
+    return 11 * (remaining + clearBonus) + (10 - spent);
+  }
+
+  function makeTask({ id, attack }, budget, deck = DEFENSE) {
+    const cost = a => a ? CARDS[a.id].cost : 0;
+    const first = actions.filter(a => !a || (deck.includes(a.id) && cost(a) <= budget));
+    const second = first.map(a => first.filter(b =>
+      !b || (a?.id !== b.id && cost(a) + cost(b) <= budget)
+    ));
+    const cache = new Map();
+
+    function rollout(i, j) {
+      const key = i + '/' + j;
+      if (!cache.has(key)) {
+        const plan = [first[i], second[i][j]]
+          .flatMap((a, slot) => a ? [{ ...a, at: SLOTS[slot] }] : []);
+        const { damage, spent, trade, cleared } = simulate({ attack, plan, budget, record: false });
+        const outcome = { plan, damage, spent, trade, cleared };
+        cache.set(key, { ...outcome, reward: reward(outcome) });
+      }
+      return cache.get(key);
+    }
+    return { id, budget, second, rollout, calls: () => cache.size };
+  }
+
+  function randomStream(seed) {
+    let state = seed >>> 0;
+    return () => {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  }
+
+  function best(q) {
+    return q.indexOf(Math.max(...q));
+  }
+
+  // Each task is a separate block of the table. Transitions are deterministic.
+  // Q starts at 0 (lower bound). Forward TD updates use alpha=gamma=1.
+  function train(task, episodes, seed) {
+    const rng = randomStream(seed);
+    const q0 = task.second.map(() => 0);
+    const q1 = task.second.map(row => row.map(() => 0));
+    function choose(q) {
+      if (rng() < EPSILON) return Math.floor(rng() * q.length);
+      const max = Math.max(...q);
+      const ties = q.flatMap((v, i) => v === max ? [i] : []);
+      return ties[Math.floor(rng() * ties.length)];
+    }
+    for (let k = 0; k < episodes; k++) {
+      const i = choose(q0);
+      q0[i] = Math.max(...q1[i]); // first transition has zero immediate reward
+      const j = choose(q1[i]);
+      q1[i][j] = task.rollout(i, j).reward;
+    }
+    const i = best(q0);
+    return { i, j: best(q1[i]), trainCalls: task.calls() };
+  }
+
+  function metrics(r, optimum) {
+    const clean = r.cleared && r.damage === 0;
+    return {
+      clean: Number(clean), cleanProfit: Number(clean && r.trade > 0),
+      damage: r.damage, trade: r.trade, optimal: Number(r.reward === optimum),
+    };
+  }
+
+  function mean(rows) {
+    return Object.fromEntries(Object.keys(rows[0]).map(key =>
+      [key, rows.reduce((s, row) => s + row[key], 0) / rows.length]
+    ));
+  }
+
+  function evaluate(task, episodes, seed) {
+    // No enumeration or baseline calls before training.
+    const { i, j, trainCalls } = train(task, episodes, seed);
+    const learned = task.rollout(i, j);
+    const rows = task.second.map((row, a) => row.map((_, b) => task.rollout(a, b)));
+    const greedyFirst = best(rows.map(row => row[0].reward));
+    const pick = arr => arr[best(arr.map(r => r.reward))];
+    const oracle = pick(rows.flat());
+    const score = r => metrics(r, oracle.reward);
+    const policies = {
+      pass: rows[0][0], greedy: pick(rows[greedyFirst]), q: learned, oracle,
+    };
+    // Exact expectation for uniform sampling among legal actions at each slot.
+    const uniform = mean(rows.map(row => mean(row.map(score))));
+    return {
+      scenario: task.id, budget: task.budget, seed, trainCalls,
+      greedyCalls: rows.length + rows[greedyFirst].length - 1, candidates: task.calls(),
+      policies, scores: {
+        pass: score(policies.pass), uniform, greedy: score(policies.greedy),
+        q: score(learned), oracle: score(oracle),
+      },
+    };
+  }
+
+  function run({ episodes = 128, seed = 42 } = {}) {
+    if (!Number.isSafeInteger(episodes) || episodes < 1)
+      throw new Error('--episodes must be a positive integer');
+    if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
+      throw new Error('--seed must be an unsigned 32-bit integer');
+    const tasks = SCENARIOS.flatMap((s, k) => BUDGETS.map((budget, b) =>
+      evaluate(makeTask(s, budget), episodes, (seed + k * BUDGETS.length + b) >>> 0)
+    ));
+    const scores = Object.fromEntries(Object.keys(tasks[0].scores).map(name =>
+      [name, mean(tasks.map(t => t.scores[name]))]
+    ));
+    return { episodes, seed, epsilon: EPSILON, slots: SLOTS, scores, tasks };
+  }
+
+  return { makeTask, reward, train, evaluate, run };
+});
+
+if (typeof module !== 'undefined' && require.main === module) {
+  const { parseArgs } = require('node:util');
+  const { run } = module.exports;
+  const { values } = parseArgs({ options: {
+    episodes: { type: 'string', default: '128' },
+    seed: { type: 'string', default: '42' },
+    json: { type: 'boolean' },
+  } });
+  const result = run({ episodes: Number(values.episodes), seed: Number(values.seed) });
+  if (values.json) {
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    const { tasks, scores, episodes, seed } = result;
+    const total = k => tasks.reduce((sum, t) => sum + t[k], 0);
+    console.log(`${tasks.length} tasks · ${episodes} episodes/task · seed ${seed}`);
+    console.log(`Distinct plans · Q training ${total('trainCalls')} · greedy ${total('greedyCalls')} · exhaustive ${total('candidates')}`);
+    const pct = v => (100 * v).toFixed(1) + '%';
+    console.table(Object.fromEntries(Object.entries(scores).map(([name, s]) =>
+      [name, { clean: pct(s.clean), 'clean+profit': pct(s.cleanProfit),
+        damage: s.damage.toFixed(2), trade: s.trade.toFixed(2), optimal: pct(s.optimal) }]
+    )));
+  }
+}
+
+</script>
+<script>
+// Vector terrain is decorative. Only the unit coordinates affect movement.
+(() => {
+  'use strict';
+  const { CARDS, TOWER_HP } = window.Bastion;
+  const X = x => x * 40 + 20, Y = y => y * 40 + 60;
+  const text = (x, y, value, size, color = '#fff', extra = '') =>
+    `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" text-anchor="middle" font-weight="600" ${extra}>${value}</text>`;
+  const pos = (x, y, content) => `<g transform="translate(${x} ${y})">${content}</g>`;
+  const column = x => String.fromCharCode(64 + x);
+  function terrain(id) {
+    let seed = 3188;
+    const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    let out = `<defs>
+      <radialGradient id="${id}grass" r="73%"><stop stop-color="#83b47e"/><stop offset=".73" stop-color="#558e69"/><stop offset="1" stop-color="#315e4d"/></radialGradient>
+      <linearGradient id="${id}red" x2="0" y2="1"><stop stop-color="#ff8e63"/><stop offset="1" stop-color="#d33d36"/></linearGradient>
+      <linearGradient id="${id}blue" x2="0" y2="1"><stop stop-color="#64bdff"/><stop offset="1" stop-color="#2359c1"/></linearGradient>
+      <pattern id="${id}grid" width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M40 0H0V40" fill="none" stroke="#e7ffdc" opacity=".32" stroke-width="1.4"/>
+        <path d="M3 0H0V3" fill="none" stroke="#f5ffdb" opacity=".56" stroke-width="2"/>
+      </pattern>
+      <g id="${id}fir">
+        <ellipse cx="3" cy="8" rx="17" ry="10" fill="#163d34" opacity=".4"/>
+        <path d="M0 -15L-17 7 -10 12 0 16 13 12 18 6Z" fill="#215443"/>
+        <path d="M0 -20L-15 3 0 9 15 3Z" fill="#35775a"/>
+        <path d="M0 -20L-15 3 0 9Z" fill="#469161"/>
+        <path d="M0 -25L-11 -6 0 -2 11 -6Z" fill="#3e895c"/>
+        <path d="M0 -25L-11 -6 0 -2Z" fill="#69aa6b"/>
+        <path d="M0 -25L-6 -15 0 -13 5 -15Z" fill="#8aba72"/>
+      </g>
+      <g id="${id}stone"><path d="M-10 1 -5 -6 4 -7 10 -1 8 6 -4 7Z" fill="#476757"/>
+        <path d="M-10 1 -5 -6 4 -7 10 -1 1 3Z" fill="#9eac8a"/><path d="M-10 1 1 3 -4 7Z" fill="#778b73"/></g>
+    </defs>
+    <rect width="680" height="680" fill="url(#${id}grass)"/>`;
+    for (let i = 0; i < 250; i++) {
+      const x = rand() * 680, y = rand() * 680;
+      out += `<ellipse cx="${x|0}" cy="${y|0}" rx="${15+rand()*37|0}" ry="${9+rand()*20|0}" fill="${rand()>.5?'#dde790':'#275d40'}" opacity=".055"/>`;
+    }
+    // Broken stone tracks and a central inlaid compass.
+    for (const x of [180, 500]) {
+      out += `<rect x="${x-58}" width="116" height="680" fill="#c9cc8c" opacity=".19"/>`;
+      for (let i = 0; i < 34; i++) {
+        for (let j = 0; j < 4; j++) {
+          const px = x - 49 + 27 * j + (i%2 ? 8 : 0);
+          out += `<rect x="${px|0}" y="${i*20}" rx="4" width="25" height="18" opacity="${(.09+rand()*.25).toFixed(2)}" fill="#ecdca8"/>`;
+        }
+      }
+      for (const y of [86, 123]) out += pos(x,y,'<path d="M-17 -8L0 1 17 -8V0L0 10 -17 0Z" fill="#fff2ca" opacity=".58"/>');
+    }
+    for (let i=0; i<285; i++) {
+      const x = rand()*680|0, y = rand()*680|0;
+      if (Math.abs(x-180)<53 || Math.abs(x-500)<53) continue;
+      out += pos(x,y,rand()>.23?'<path d="M-4 -3L-1 1 0 -6 2 1 5 -3" fill="none" stroke="#264d32" opacity=".22" stroke-width="2"/>':'<circle r="2.2" fill="#ffe79b" opacity=".75"/><circle cx="4" cy="3" r="1.5" fill="#f7ca73"/>');
+    }
+    out += `<path d="M0 300H680" stroke="#305d45" stroke-width="23" opacity=".22"/><path d="M0 300H680" stroke="#f8ffe2" opacity=".8" stroke-dasharray="10 9" stroke-width="2"/>
+      <g transform="translate(340 300)" fill="#427b5b" stroke="#ddedbb" opacity=".85">
+        <circle r="37" stroke-width="2"/><circle r="31" fill="none"/><path d="M0 -26L6 -6 26 0 6 6 0 26 -6 6 -26 0 -6 -6Z" fill="#bed59d"/>
+        <path d="M0 -17V17M-17 0H17" stroke="#508463" stroke-width="2"/>
+      </g>`;
+    for (const [cx,cy,n,r] of [[40,60,18,65],[631,67,18,59],[338,49,16,63],[35,197,10,45],[651,214,9,43],
+      [20,429,15,53],[661,447,16,56],[68,610,14,53],[619,620,14,56],[333,661,13,52],[290,129,3,24],
+      [386,116,3,27],[90,505,3,22],[583,513,3,20],[74,318,3,22],[602,285,3,22]]) {
+      const cluster = [];
+      for (let j = 0; j < n; j++) {
+        const a = rand()*6.283, d = rand()*r, scale = .65+rand()*.77;
+        const x = cx+d*Math.cos(a)|0, y = cy+d*Math.sin(a)|0;
+        cluster.push({ x,y,scale,kind:rand()>.23?'fir':'stone' });
+      }
+      for (const p of cluster.sort((a,b)=>a.y-b.y)) out += `<use href="#${id}${p.kind}" transform="translate(${p.x} ${p.y}) scale(${p.scale.toFixed(2)})"/>`;
+    }
+    out += `<rect width="680" height="680" fill="url(#${id}grid)"/>
+      <path d="M0 0H680V680H0ZM34 34V646H646V34Z" fill-rule="evenodd" fill="#183f37" opacity=".7"/>`;
+    for (let i=0; i<15; i++) {
+      out += text(X(i+1),23,column(i+1),15,'#e3eedf') + text(17,Y(i)+5,i,15,'#e3eedf');
+    }
+    return out;
+  }
+  const cache = {};
+  function init(container, id) {
+    cache[id] ||= terrain(id);
+    container.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 680" font-family="Arial, Microsoft YaHei, Noto Sans CJK SC, sans-serif">${cache[id]}<g class="routes"></g><g class="actors"></g></svg>`;
+  }
+
+  function tower(x, hp) {
+    if (!hp) return pos(X(x),Y(14),'<ellipse rx="39" ry="18" fill="#283929" opacity=".75"/><path d="M-16 -13L16 13M-16 13L16 -13" stroke="#e6e6c8" stroke-width="6"/>');
+    return pos(X(x),Y(14), `
+      <ellipse rx="54" ry="23" cy="7" fill="#142e26" opacity=".45"/>
+      <path d="M-39 -10L0 -23 39 -10V10L0 23 -39 10Z" fill="#233d54" stroke="#c3dbdb" stroke-width="2"/>
+      <path d="M-32 -41L0 -32V13L-32 3Z" fill="#e8f4f7"/><path d="M32 -41L0 -32V13L32 3Z" fill="#93b5cb"/>
+      <path d="M-30 -10L0 -1 30 -10V-2L0 8 -30 -2Z" fill="#3477d2"/>
+      <path d="M-9 12V-5Q0 -18 9 -5V12L0 16Z" fill="#203e54"/>
+      <path d="M-36 -45L0 -58 36 -45 36 -29 0 -18 -36 -29Z" fill="#28589d" stroke="#183c5a" stroke-width="2"/>
+      <path d="M-36 -45L0 -58 36 -45 0 -33Z" fill="#88cdff"/>
+      <path d="M-36 -45L0 -33V-19L-36 -30Z" fill="#4289ea"/>
+      <path d="M-34 -51V-39L-23 -35V-46M-7 -42V-30L6 -30V-42M23 -46V-35L34 -39V-51" fill="#ddeefb" stroke="#d7f0ff" stroke-width="2"/>
+      <path d="M0 -45V-85" stroke="#243d4a" stroke-width="4"/><path d="M2 -84L29 -77 21 -72 29 -65 2 -68Z" stroke="#e1f3ff" stroke-width="1.5" fill="#3283e8"/>
+      <rect x="-42" y="27" width="84" height="18" rx="7" fill="#193343"/>
+      <rect x="-39" y="30" width="${78*hp/TOWER_HP}" height="12" rx="4" fill="#3273ce"/>
+      ${text(0,41,hp,14)}`);
+  }
+  function marker(id, a, team, future = false, count = 1, label = '', selected = false, offset = 0) {
+    const c = CARDS[a.id], r = 25, edge = team === 'red' ? '#87332a' : '#204c87';
+    const lx = a.x > 10 ? -1 : 1;
+    const w = [...label].reduce((w,c)=>w+(c.charCodeAt(0)>127?16:9),18);
+    const name = label ? pos(0,offset,`<rect x="${lx>0?32:-32-w}" y="-14" width="${w}" height="28" rx="8" fill="#142e29" opacity=".84"/>${text(lx*(32+w/2),6,label,16)}`) : '';
+    return pos(X(a.x), Y(a.y), `<title>${c.name} · ${a.hp === undefined ? a.at.toFixed(1)+' s' : a.hp+' HP'}</title>
+      ${selected ? '<circle r="33" stroke="#fff8a0" stroke-width="5" fill="none"/>' : ''}
+      <ellipse rx="27" ry="21" cy="10" fill="#163127" opacity=".34"/>
+      <circle r="${r}" cy="4" fill="${edge}" stroke="${edge}" stroke-width="2.5"/>
+      <circle r="${r}" fill="url(#${id}${team})" stroke="#fff" stroke-width="3.2" ${future?'stroke-dasharray="7 4"':''}/>
+      <g transform="translate(-17 -17)" color="#fff">${window.glyph(a.id,34)}</g>
+      ${a.hp !== undefined && !future ? `<rect x="-22" y="-37" width="44" height="7" rx="3" fill="#263c32"/><rect x="-20" y="-35.5" width="${40*a.hp/(c.hp*count)}" height="4" rx="2" fill="${team==='red'?'#ff9c78':'#84ceff'}"/>` : ''}
+      ${count>1 ? '<circle cx="20" cy="18" r="11" fill="'+edge+'" stroke="#fff" stroke-width="1.5"/>'+text(20,23,count,15) : ''}
+      ${a.stunned ? text(-20,-16,'✦',28,'#fff39b') : ''}${name}`);
+  }
+
+  function routes(container, replay, visible) {
+    let out = '';
+    if (visible) {
+      const paths = new Map();
+      for (const frame of replay.frames) {
+        for (const {a:u} of groupUnits(frame)) {
+          if (!paths.has(u.id)) paths.set(u.id, { team: u.team, points: [] });
+          const list = paths.get(u.id).points;
+          const prev = list.at(-1);
+          if (!prev || Math.hypot(prev.x-u.x,prev.y-u.y)>.1) list.push(u);
+        }
+      }
+      for (const { team, points } of paths.values()) {
+        if (points.length < 4) continue;
+        const d = points.map(u=>[X(u.x).toFixed(1),Y(u.y).toFixed(1)].join(',')).join(' ');
+        const color = team === 'red' ? '#ffdd8f' : '#caedff';
+        out += `<g fill="none" stroke-linejoin="round" stroke-linecap="round"><polyline points="${d}" stroke="#203e36" stroke-width="8" opacity=".42"/>
+          <polyline points="${d}" stroke="${color}" stroke-width="4.5" stroke-dasharray="10 10"/></g>`;
+        for (let i = 9; i < points.length; i += 15) {
+          const u = points[i], v = points[i-1], angle = Math.atan2(u.y-v.y,u.x-v.x)*180/Math.PI;
+          out += pos(X(u.x),Y(u.y),`<path transform="rotate(${angle})" d="M-8 -8L10 0 -8 8 -4 0Z" fill="${color}" stroke="#665843" stroke-width="1"/>`);
+        }
+      }
+    }
+    container.querySelector('.routes').innerHTML = out;
+  }
+  // Display the centroid and summed HP of surviving members, including on the path.
+  function groupUnits(frame) {
+    const groups = new Map();
+    for (const u of frame.units) if (u.id!=='tower') {
+      if (!groups.has(u.id)) groups.set(u.id, []);
+      groups.get(u.id).push(u);
+    }
+    return Array.from(groups.values(),group=>{
+      const a = { ...group[0], hp: 0, x: 0, y: 0 };
+      for (const u of group) { a.x += u.x/group.length; a.y += u.y/group.length; a.hp += u.hp; }
+      return {a,count:group.length};
+    });
+  }
+  function render(container, replay, index, showPlan) {
+    const frame = replay.frames[index];
+    let out = tower(4,frame.towers[0]) + tower(12,frame.towers[1]);
+    for (const f of replay.frames.slice(Math.max(0,index-2), index+1)) {
+      for (const s of f.shots) {
+        const color = s.team === 'red' ? '#ffc885' : '#d6f8ff';
+        out += `<path d="M${X(s.x1)} ${Y(s.y1)}L${X(s.x2)} ${Y(s.y2)}" stroke="${color}" stroke-width="4" stroke-linecap="round"/><circle cx="${X(s.x2)}" cy="${Y(s.y2)}" r="12" stroke="${color}" stroke-width="3" fill="none"/>`;
+      }
+    }
+    const occupied = new Map(frame.units.map(u=>[u.x+','+u.y,1]));
+    for (const e of replay.events) {
+      if (e.type !== 'deploy') continue;
+      if (e.at>frame.time && showPlan) {
+        const key=e.x+','+e.y, used=occupied.get(key)||0;
+        occupied.set(key,used+1);
+        out += marker('main',e,e.team,true,CARDS[e.id].count,CARDS[e.id].name+' '+e.at.toFixed(1)+'s',false,(e.y>10?-1:1)*31*used);
+      }
+      if (e.id==='pulse' && e.at<=frame.time && frame.time-e.at<.6) out += pos(X(e.x),Y(e.y),'<circle r="92" fill="#b4f5ff" fill-opacity=".3" stroke="#caffff" stroke-width="4"/>');
+    }
+    for (const {a,count} of groupUnits(frame)) {
+      out += marker('main', a, a.team, !a.ready, count, showPlan ? CARDS[a.id].name : '');
+    }
+    container.querySelector('.actors').innerHTML = out;
+  }
+  function edit(container, list, active, team) {
+    let out = tower(4,TOWER_HP)+tower(12,TOWER_HP);
+    out += `<rect x="40" width="600" y="${team==='red'?40:320}" height="${team==='red'?240:320}" fill="#eeffee" fill-opacity=".13" stroke="#fafba2" stroke-width="3" stroke-dasharray="10 6"/>`;
+    list.forEach((a,i) => { out += marker('edit',a,team,false,1,'',i===active); });
+    container.querySelector('.actors').innerHTML = out;
+  }
+  function cell(container, event) {
+    const box = container.getBoundingClientRect();
+    return { x: Math.floor((event.clientX-box.left)/box.width*17), y: Math.floor((event.clientY-box.top)/box.height*17)-1 };
+  }
+  window.BastionField = { init, routes, render, edit, cell, column };
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const { SCENARIOS, CARDS, DEFENSE, OFFENSE, HZ, REGEN, simulate, validate, cost } = window.Bastion;
+  const { search } = window.BastionPlanner;
+  const { makeTask, evaluate } = window.BastionResearch;
+  const field = window.BastionField;
+  const $ = id => document.getElementById(id);
+  const glyph = window.glyph;
+  const paths = {
+    book: 'M12 6Q6 3 2 5V19Q6 17 12 20Q18 17 22 19V5Q18 3 12 6V20',
+    graph: 'M3 3V21H21M7 16V12M12 16V6M17 16V9',
+    download: 'M12 3V15M7 10L12 15 17 10M4 16V20H20V16',
+    swords: 'M4 4L8 5 19 16 16 19 5 8ZM14 21L21 14M17.5 17.5L21 21M4 20L10 14M3 14L10 21M14 10L19 5 21 4 20 8 16 12',
+    edit: 'M4 20L9 19 21 7 17 3 5 15ZM14 6L18 10M12 20H21',
+    swap: 'M3 8H20L16 4M21 16H4L8 20',
+    sliders: 'M3 7H8M12 7H21M3 17H13M17 17H21M8 5H12V9H8ZM13 15H17V19H13Z',
+    undo: 'M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17',
+    right: 'M9 5L16 12 9 19',
+    route: 'M3 6A3 3 0 1 0 9 6A3 3 0 1 0 3 6M9 6H17Q22 6 22 10Q22 13 17 13H6Q2 13 2 16Q2 19 6 19H18M16 16L19 19 16 22',
+    list: 'M3 6H4M8 6H21M3 12H4M8 12H21M3 18H4M8 18H21',
+    shield: 'M12 2Q16 5 21 5V11Q21 18 12 22Q3 18 3 11V5Q8 5 12 2ZM8 12L11 15 16 9',
+    compare: 'M4 3V21M9 5H20V9H9ZM9 14H16V18H9Z',
+    info: 'M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2M12 7V8M12 11V17',
+    x: 'M5 5L19 19M19 5L5 19', play: 'M7 4L20 12 7 20Z', pause: 'M6 5H9V19H6ZM15 5H18V19H15Z'
+  };
+  const icon = (id, size = 17) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="${['play','pause'].includes(id)?'currentColor':'none'}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]}"/></svg>`;
+  document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon,el.closest('h2') ? 20 : 16); });
+  document.querySelectorAll('[data-glyph]').forEach(el => { el.innerHTML = glyph(el.dataset.glyph,27); });
+  const badge = (id, side = 'blue') => `<i class="badge ${side}">${glyph(id,25)}</i>`;
+  const fee = n => `<span class="fee" aria-label="${n}费">${n}</span>`;
+  const coord = a => field.column(a.x) + a.y;
+  const signed = value => (value>0?'+':'') + value;
+  const tone = v => v>0?'positive':v<0?'negative':'';
+  const fix = t => t.toFixed(1) + 's';
+  const sceneByID = id => SCENARIOS.find(s=>s.id===id);
+  const namePlan = list => list.map(a=>CARDS[a.id].name).join(' + ') || '不下牌';
+  const state = { id:'pincer', attack:sceneByID('pincer').attack, budget:6, deck:DEFENSE.slice(),
+    showRoutes:true, speed:1, frame:0, playing:false, selected:0, extra:null };
+  const sceneName = () => sceneByID(state.id)?.name || '自定义进攻';
+  const scenarioIcons = ['ram','brute','airship','pack','blade','flock','dart','ram'];
+  const memo = new Map();
+  let timer, animation, previous = 0, elapsed = 0;
+  field.init($('field'),'main');
+
+  function configuration() {
+    $('title').textContent = sceneName();
+    $('presets').innerHTML = SCENARIOS.map((s,i)=>
+      `<button data-scene="${s.id}" aria-pressed="${state.id===s.id}">${glyph(scenarioIcons[i],21)}${s.name}</button>`).join('');
+    $('attackList').innerHTML = state.attack.map(a=>
+      `<div class="piece">${badge(a.id,'red')}<b>${CARDS[a.id].name}</b>${fee(CARDS[a.id].cost)}<small>${coord(a)} · ${fix(a.at)}</small></div>`).join('');
+    $('budget').textContent = state.budget;
+    $('less').disabled = state.budget === 1;
+    $('more').disabled = state.budget === 10;
+    $('energy').innerHTML = Array.from({length:10},(_,i)=>`<span class="${i<state.budget?'filled':''}"></span>`).join('');
+    $('deck').innerHTML = DEFENSE.map(id=>
+      `<button class="tile ${state.deck.includes(id)?'':'off'}" aria-label="调整手牌，${CARDS[id].name}" title="${CARDS[id].name} · ${CARDS[id].cost}费">${glyph(id,23)}</button>`).join('');
+  }
+  function update() {
+    pause();
+    clearTimeout(timer);
+    configuration();
+    state.extra = null;
+    $('loading').hidden = false;
+    // Keep scenario & budget changes responsive while coalescing rapid clicks.
+    document.querySelectorAll('.right,.arena .controls,.arenaFoot,#save,#study,#paths').forEach(el=>{el.inert=true;});
+    timer = setTimeout(()=>{
+      const { attack, budget, deck } = state;
+      const key = JSON.stringify({attack,budget,deck});
+      if (!memo.has(key)) {
+        if (memo.size>=24) memo.delete(memo.keys().next().value);
+        memo.set(key, search({attack,budget,deck}));
+      }
+      state.summary=memo.get(key);
+      choose(0);
+      $('loading').hidden=true;
+      document.querySelectorAll('[inert]').forEach(el=>{el.inert=false;});
+    },55);
+  }
+
+  function choose(index) {
+    pause();
+    state.selected=index;
+    const {results,analysis,tested} = state.summary;
+    const entries=state.extra ? [...results,state.extra] : results;
+    const current=entries[index], {plan}=current;
+    state.plan=plan;
+    const r=state.replay=simulate({attack:state.attack,plan,budget:state.budget,record:true});
+    $('resultTitle').textContent = current.label || (index===0?'防守推荐':'当前方案');
+    $('status').textContent = !r.cleared?'未清场':r.damage?'有塔伤':r.trade>0?'无伤赚费':r.trade<0?'无伤亏费':'无伤平费';
+    $('status').className = r.cleared && !r.damage?'clean':'';
+    $('stats').innerHTML = `<div><b class="${r.damage?'negative':''}">${r.damage}</b>双塔总伤</div><div title="对手 ${r.enemySpent} 费，我方 ${r.spent} 费"><b class="${tone(r.trade)}">${signed(r.trade)}</b>费用差</div><div><b>${r.duration.toFixed(1)}<small> s</small></b>${r.cleared?'清场用时':'推演时长'}</div>`;
+    $('steps').innerHTML = plan.map((a,i)=>
+      `<button class="step" data-jump="${a.at}" title="跳转到下牌时刻" ${i>=r.played?'disabled':''}><span class="at">${fix(a.at)}</span>${badge(a.id)}<b>${CARDS[a.id].name}</b>${fee(CARDS[a.id].cost)}<span class="pos">${i>=r.played?'未出牌':coord(a)}</span></button>`).join('') || '<p>只用守卫塔自动攻击，保留全部手牌。</p>';
+    const notes = [];
+    if (!r.cleared) notes.push('敌军尚未清空，正费差不代表防守成功。');
+    else if (plan.length) {
+      const deltas=plan.slice(0,r.played).map((a,i)=>({
+        a, delta:simulate({attack:state.attack,plan:plan.filter((_,j)=>j!==i),budget:state.budget}).damage-r.damage
+      })).sort((a,b)=>b.delta-a.delta);
+      if (deltas[0]?.delta>0) notes.push(`保持其他操作不变，少下${CARDS[deltas[0].a.id].name}会多受 ${deltas[0].delta} 点塔伤。`);
+    }
+    $('insight').innerHTML = `<b>${analysis.type}</b> · ${analysis.reasoning.split('。')[0]}。${notes.join('')}`;
+    $('trials').textContent = '推演 '+tested.toLocaleString()+' 次';
+    $('alternatives').innerHTML = entries.map((p,i)=>
+      `<button class="row" aria-pressed="${i===index}" data-choose="${i}"><span>${p.label ? p.label+' · ' : ''}${namePlan(p.plan)}</span><b>${p.damage}${p.cleared?'':'*'}</b><b class="${p.cleared && !p.damage?tone(p.trade):''}">${signed(p.trade)}</b></button>`).join('')+
+      (entries.some(e=>!e.cleared)?'<small>* 推演结束时仍有敌军</small>':'');
+    $('scrub').max=r.frames.length-1;
+    field.routes($('field'),r,state.showRoutes);
+    seek(0);
+  }
+  function addPlan(plan,label) {
+    const { damage, trade, cleared }=simulate({attack:state.attack,plan,budget:state.budget});
+    state.extra={plan,damage,trade,cleared,label};
+    choose(state.summary.results.length);
+  }
+  function seek(i) {
+    if (!state.replay) return;
+    const r=state.replay;
+    state.frame=Math.max(0,Math.min(Math.round(i),r.frames.length-1));
+    const frame=r.frames[state.frame];
+    field.render($('field'),r,state.frame,state.frame===0);
+    $('scrub').value=state.frame;
+    $('scrub').style.setProperty('--pct',100*state.frame/Math.max(1,r.frames.length-1)+'%');
+    $('clock').textContent=frame.time.toFixed(1)+' / '+fix(r.duration);
+    const charges = r.events.filter(e=>e.type==='deploy' && e.team==='blue' && e.at<=frame.time);
+    let amount=state.budget,prev=0;
+    for(const a of charges) {
+      amount=Math.min(10,amount+(a.at-prev)/REGEN)-CARDS[a.id].cost;
+      prev=a.at;
+    }
+    const balance=Math.max(0,Math.min(10,amount+(frame.time-prev)/REGEN));
+    $('readout').innerHTML = glyph('tower',18) + '左塔 <b>'+frame.towers[0]+'</b> 右塔 <b>'+frame.towers[1]+'</b>　余费 '+fee(balance.toFixed(1));
+  }
+  function pause() {
+    state.playing=false;
+    cancelAnimationFrame(animation);
+    $('play').innerHTML=icon('play',21);
+    $('play').setAttribute('aria-label','播放');
+  }
+  function animate(t) {
+    if(!state.playing) return;
+    elapsed+=(t-previous)*state.speed*HZ/1000;
+    previous=t;
+    if(Math.floor(elapsed)!==state.frame) seek(Math.floor(elapsed));
+    if(state.frame>=state.replay.frames.length-1) pause();
+    else animation=requestAnimationFrame(animate);
+  }
+  function play() {
+    if(!state.replay || !$('loading').hidden) return;
+    if(state.playing) return pause();
+    if(state.frame>=state.replay.frames.length-1) seek(0);
+    state.playing=true;
+    previous=performance.now();
+    elapsed=state.frame;
+    $('play').innerHTML=icon('pause',21);
+    $('play').setAttribute('aria-label','暂停');
+    animation=requestAnimationFrame(animate);
+  }
+  $('play').onclick=play;
+  $('restart').onclick=()=>{pause();seek(0);};
+  $('scrub').oninput=e=>{pause();seek(+e.target.value);};
+  $('speed').onclick=()=>{
+    state.speed=state.speed === 2 ? 0.5 : state.speed * 2;
+    $('speed').textContent=state.speed+'×';
+  };
+  $('paths').onclick=()=>{
+    state.showRoutes=!state.showRoutes;
+    $('paths').setAttribute('aria-pressed',state.showRoutes);
+    field.routes($('field'),state.replay,state.showRoutes);
+  };
+  $('steps').onclick=e=>{
+    const b=e.target.closest('[data-jump]');
+    if (b) {pause(); seek(+b.dataset.jump*HZ);}
+  };
+  $('alternatives').onclick=e=>{
+    const b=e.target.closest('[data-choose]');
+    if(b) choose(+b.dataset.choose);
+  };
+  $('presets').onclick=e=>{
+    const b=e.target.closest('[data-scene]');
+    if(!b) return;
+    state.id=b.dataset.scene;
+    state.attack=sceneByID(state.id).attack;
+    update();
+  };
+  $('less').onclick=()=>{state.budget=Math.max(1,state.budget-1);update();};
+  $('more').onclick=()=>{state.budget=Math.min(10,state.budget+1);update();};
+  $('flip').onclick=()=>{state.attack=state.attack.map(a=>({...a,x:16-a.x}));update();};
+  $('reset').onclick=()=>{state.budget=6;state.deck=DEFENSE.slice();update();};
+  document.addEventListener('keydown',e=>{
+    if($('modal').open || e.target.closest('button,input,select,a') || !$('loading').hidden) return;
+    if(e.code==='Space') {e.preventDefault();play();}
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft') {e.preventDefault();pause();seek(state.frame+(e.key==='ArrowRight'?1:-1));}
+  });
+
+  function show(title,html,wide=false) {
+    pause();
+    $('dialogTitle').textContent=title;
+    $('dialogBody').innerHTML=html;
+    $('modal').classList.toggle('wide',wide);
+    $('modal').showModal();
+    $('modal').scrollTop=0;
+  }
+  const close=()=>$('modal').close();
+  $('close').onclick=close;
+  $('modal').onclick=e=>{if(e.target===$('modal')) close();};
+  $('editDeck').onclick=$('deck').onclick=()=>{
+    const selected=new Set(state.deck);
+    show('调整可用手牌',`<p>点击卡牌切换是否可用。搜索和策略实验只会从选中的牌里下牌。</p>
+      <div class="deckGrid">${DEFENSE.map(id=>`<button data-card="${id}" aria-pressed="${selected.has(id)}">${glyph(id,26)}${CARDS[id].name}${fee(CARDS[id].cost)}<small>${CARDS[id].tags}</small></button>`).join('')}</div>
+      <div class="toolRow"><button id="applyDeck" class="primary">应用并推演</button></div>`);
+    $('dialogBody').querySelectorAll('[data-card]').forEach(b=>{b.onclick=()=>{
+      const id=b.dataset.card;
+      if(selected.has(id)) selected.delete(id); else selected.add(id);
+      b.setAttribute('aria-pressed',selected.has(id));
+      $('applyDeck').disabled=!selected.size;
+    };});
+    $('applyDeck').onclick=()=>{state.deck=DEFENSE.filter(id=>selected.has(id));close();update();};
+  };
+
+  function editor(red) {
+    const ids=red?OFFENSE:state.deck, min=red?0:7, max=red?5:14;
+    let list=(red?state.attack:state.plan).map(a=>({...a})), active=0;
+    show(red?'自定义进攻':'手动下牌',`<p>先选一行，再点地图中的高亮区域设置落点。也可以直接选择坐标。出牌时间精确到 0.1 秒，相邻两张至少间隔 0.5 秒。</p>
+      <div class="editor"><div class="miniMap" id="miniMap"></div>
+      <div><div id="entries"></div><div class="toolRow"><button id="clear">清空</button><button class="outline" id="insert">＋ 添加卡牌</button></div>
+      <p id="sum"></p><div role="alert" id="editError"></div></div></div>
+      <div class="toolRow"><button id="cancel">取消</button><button class="primary" id="applyPlan">${red?'重新搜索':'模拟我的方案'}</button></div>`,true);
+    field.init($('miniMap'),'edit');
+    const opts=(values,selected,display=v=>v)=>values.map(v=>`<option value="${v}" ${selected===v?'selected':''}>${display(v)}</option>`).join('');
+    const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>i+a);
+    function paint() {
+      field.edit($('miniMap'),list,active,red?'red':'blue');
+      $('insert').disabled=ids.every(id=>list.some(a=>a.id===id));
+      $('sum').textContent=(red?'对手起始 10 费':'我方起始 '+state.budget+' 费')+'，计划花费 '+cost(list)+' 费。';
+      $('editError').textContent='';
+      $('entries').querySelectorAll('.entry').forEach((el,i)=>el.classList.toggle('active',i===active));
+    }
+    function draw() {
+      $('entries').innerHTML=list.map((a,i)=>`<div class="entry" data-row="${i}">
+        <select aria-label="第${i+1}张卡" data-key="id">${opts(ids,a.id,id=>CARDS[id].name+' '+CARDS[id].cost)}</select>
+        <input aria-label="出牌秒数" type="number" min="0" max="16" step="0.1" value="${a.at}" data-key="at">s
+        <select aria-label="列" data-key="x">${opts(range(1,15),a.x,field.column)}</select>
+        <select aria-label="行" data-key="y">${opts(range(min,max),a.y)}</select>
+        <button aria-label="移除这张牌" data-remove="${i}">${icon('x',15)}</button></div>`).join('');
+      paint();
+    }
+    $('entries').onclick=e=>{
+      const row=e.target.closest('.entry');
+      if(!row) return;
+      active=+row.dataset.row;
+      if(e.target.closest('[data-remove]')) {
+        list.splice(active,1);
+        active=Math.max(0,active-1);
+        draw();
+      } else paint();
+    };
+    $('entries').oninput=e=>{
+      const key=e.target.dataset.key;
+      if(!key) return;
+      active=+e.target.closest('.entry').dataset.row;
+      list[active][key]=key==='id'?e.target.value:e.target.value===''?NaN:+e.target.value;
+      paint();
+    };
+    $('clear').onclick=()=>{list=[];active=0;draw();};
+    $('insert').onclick=()=>{
+      const id=ids.find(id=>!list.some(a=>a.id===id));
+      if(!id) return;
+      list.push({id,at:list.length?Math.min(16,Math.max(...list.map(a=>a.at||0))+1):0,x:red?4:8,y:red?4:10});
+      active=list.length-1;
+      draw();
+    };
+    $('miniMap').onclick=e=>{
+      const {x,y}=field.cell($('miniMap'),e);
+      if (!list[active]) { $('editError').textContent='请先添加卡牌。'; return; }
+      if (x<1||x>15||y<min||y>max||(y===14&&(x===4||x===12))) { $('editError').textContent='请选择高亮区域内的空地。';return; }
+      Object.assign(list[active],{x,y});
+      draw();
+    };
+    $('cancel').onclick=close;
+    $('applyPlan').onclick=()=>{
+      const sorted=list.slice().sort((a,b)=>a.at-b.at);
+      const error=validate({attack:red?sorted:state.attack,plan:red?[]:sorted,budget:state.budget});
+      if(error) { $('editError').textContent=error;return; }
+      close();
+      if(red) {state.attack=sorted;state.id='custom';update();}
+      else addPlan(sorted,'手动方案');
+    };
+    draw();
+  }
+  $('editAttack').onclick=()=>editor(true);
+  $('editDefense').onclick=()=>editor(false);
+
+  $('guide').onclick=()=>{
+    const cards=(ids,team)=>ids.map(id=>{
+      const c=CARDS[id];
+      return `<div class="guideUnit">${badge(id,team)}<div><b>${c.name}</b> ${fee(c.cost)}　${c.tags}
+        <small>${c.note}</small><small>${c.spell?'范围伤害 '+c.hit:
+          '生命 '+c.hp+(c.count>1?' × '+c.count:'')+'　移速 '+c.speed+(c.hit?'　单击 '+c.hit+'　间隔 '+fix(c.interval)+'　射程 '+c.range:'')}</small></div></div>`;
+    }).join('');
+    show('卡牌图鉴',`<p>参数仅适用于本模型。距离按格计算，移速以格 / 秒表示。</p><h3>进攻方</h3>${cards(OFFENSE,'red')}<h3>防守方</h3>${cards([...DEFENSE,'tower'],'blue')}`);
+  };
+  $('rules').onclick=()=>show('模拟规则',`
+    <p>目标是清掉整波进攻，保护两座塔，并用更低的费用完成防守。推荐器预先知道所有来牌。</p>
+    <ul><li>两座塔各 1800 HP。每秒结算 10 次。清空最后一波、双塔全毁或到达 32 秒后停止。</li>
+    <li>费用上限为 10，每 2.5 秒回复 1 费。每种牌每波至多一次，攻方起始 10 费，守方起始费用可调。</li>
+    <li>攻方部署在第 0–5 行，守方部署在第 7–14 行。守方单位和建筑在下牌 0.5 秒后生效，震荡波即时生效。双方沿直线移动，地形仅用于定位。</li>
+    <li>费差等于对手实际出费减我方实际出费。先看能否清场，再看塔伤、费差和耗时。没能清场时请勿把正费差当作胜利。</li>
+    <li>推荐器在有限的时间与落点上搜索最多三张牌，保留不同组合。搜索可能错过更优解，手动下牌可尝试其他位置或更多张牌。</li>
+    <li>开局虚线标记表示待部署或尚未生效。群体以一个带数量的标记表示，路径为存活成员的中心轨迹。点击步骤可跳转，空格控制播放，左右方向键逐帧查看。</li></ul>`);
+  $('log').onclick=()=>{
+    const rows=state.replay.events.map(e=>{
+      const msg=e.type==='damage' ? CARDS[e.id].name+' 命中'+(e.x===4?'左':'右')+'塔，损失 '+e.amount+' HP' :
+        (e.team==='red'?'对手':'我方')+' · '+CARDS[e.id].name+(e.type==='down'?' 被击破':' 部署于 '+coord(e));
+      return `<tr><td><button class="link" data-time="${e.at}">${fix(e.at)}</button></td><td>${msg}</td></tr>`;
+    }).join('');
+    show('事件记录',`<p>点击时间回到对应画面。</p><table><tbody>${rows}</tbody></table>`);
+    $('dialogBody').querySelectorAll('[data-time]').forEach(b=>{b.onclick=()=>{close();seek(+b.dataset.time*HZ);};});
+  };
+  $('study').onclick=()=>{
+    show('策略实验 · '+sceneName(),`
+      <p>对当前进攻、费用和手牌训练一张 Q 表。只允许在 0.5 秒和 2.0 秒下牌，每张牌各有左右两个固定落点，也可以跳过。各策略共享同一动作范围。</p>
+      <div class="toolRow"><label>训练回合 <select id="episodes"><option>32</option><option selected>128</option><option>512</option><option>2048</option></select></label>
+      <label>种子 <input type="number" id="seed" min="0" max="4294967295" value="42" style="width:82px"></label>
+      <button id="train" class="primary">训练并对比</button></div><div id="experiment"></div>`);
+    $('train').onclick=()=>{
+      const seed=$('seed').valueAsNumber, episodes=+$('episodes').value;
+      if(!Number.isInteger(seed)||seed<0||seed>0xffffffff) {
+        $('experiment').textContent='种子应为 0 至 4294967295 的整数。';return;
+      }
+      const r=evaluate(makeTask(state,state.budget,state.deck),episodes,seed);
+      const labels={pass:'不下牌',greedy:'逐步贪心',q:'Q-learning',oracle:'限定穷举'};
+      const rows=Object.entries(r.policies).map(([key,p])=>
+        `<tr><td>${labels[key]}</td><td>${p.cleared?p.damage:p.damage+'*'}</td><td>${signed(p.trade)}</td><td><button data-policy="${key}" class="link">回放 ↗</button></td></tr>`).join('');
+      $('experiment').innerHTML=`<h3>${episodes} 回合 · 种子 ${seed}</h3><table><thead><tr><th>策略</th><th>总塔伤</th><th>费差</th><th>方案</th></tr></thead><tbody>${rows}</tbody></table>
+        <p>Q-learning 在训练中访问了 ${r.trainCalls} 种不同方案，贪心需要 ${r.greedyCalls} 种，穷举覆盖 ${r.candidates} 种。星号表示未清场。</p>
+        <p>这是同一任务上的训练后评估，不能衡量未知进攻下的泛化能力。主页推荐器可以搜索更多时间点、落点和第三张牌。</p>`;
+      $('experiment').querySelectorAll('[data-policy]').forEach(b=>{b.onclick=()=>{
+        const key=b.dataset.policy;
+        close();
+        addPlan(r.policies[key].plan,labels[key]);
+        state.extra.experiment={key,seed,episodes};
+      };});
+    };
+    $('train').click();
+  };
+  $('save').onclick=()=>{
+    const {attack,deck,budget,plan,summary,replay,selected,extra}=state;
+    const experiment=selected===summary.results.length?extra?.experiment:undefined;
+    const data={version:'0.1',scenario:sceneName(),attack,deck,budget,plan,experiment,summary,replay};
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    link.download='bastion-'+state.id+'.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  update();
+})();
+
+</script>
+</body>
+</html>

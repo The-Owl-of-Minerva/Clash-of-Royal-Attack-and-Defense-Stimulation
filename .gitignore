@@ -7,3 +7,8 @@ replay-notes-*.json
 *.mov
 *.mp4
 *.webm
+runs/
+.venv/
+__pycache__/
+*.py[cod]
+*.npz

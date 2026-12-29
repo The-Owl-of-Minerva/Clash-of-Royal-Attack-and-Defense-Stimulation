@@ -139,3 +139,28 @@
   .timing-control button { min-width:44px; padding:9px 5px; }
   .timing-step { font-size:14px; }
 }
+
+.policy-box { padding:18px 20px; margin:16px 0; background:#f5f8f4; border:1px solid var(--line); border-radius:14px; }
+.policy-bar,.policy-tools { display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; }
+.policy-bar h3 { margin:0 auto 0 0; font-size:16px; }
+.policy-bar select,.policy-tools a { font-size:14px; }
+.policy-box p { margin:10px 0; font-size:13px; color:#52675c; }
+#duelModelNote:empty,#duelChoices:empty { display:none; }
+#duelModelNote { color:var(--deep); }
+#duelChoices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:15px 0 9px; }
+.policy-choice { display:grid; gap:4px; padding:14px 16px; background:white; border:1px solid #cddbd0; border-radius:11px; text-align:left; font-size:13px; }
+.policy-choice:first-child { color:white; background:var(--deep); border-color:var(--deep); }
+.policy-choice span { opacity:0.9; }
+.policy-choice strong { font-size:18px; }
+.policy-choice:disabled { opacity:1; }
+.policy-choice:enabled:hover strong { text-decoration:underline; }
+.policy-box details { padding-top:10px; border-top:1px solid var(--line); }
+@media(max-width:540px){
+  .policy-box { padding:13px; }
+  .policy-bar h3 { width:100%; }
+  #duelChoices { gap:7px; }
+  .policy-choice { font-size:12px; padding:10px; }
+  .policy-choice strong { font-size:15px; }
+}
+.ai-jump { color:#f0f9db; font-weight:650; font-size:13px; margin-left:auto; }
+#duelAI { scroll-margin-top:18px; }

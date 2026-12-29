@@ -60,7 +60,7 @@ test('published file is reproducible and does not require online scripts or exte
   const file = fs.readFileSync(path.resolve(__dirname,'../dist/DefenseCoach.html'),'utf8');
   assert.equal(file,bundle());
   assert.doesNotMatch(file,/<script[^>]*src=|<link rel="stylesheet"|\bfetch\s*\(|\bXMLHttpRequest\b/i);
-  assert.equal((file.match(/<script>/g)||[]).length,7);
+  assert.equal((file.match(/<script>/g)||[]).length,10);
   assert.equal((file.match(/<style>/g)||[]).length,4);
 });
 
@@ -224,4 +224,34 @@ test('timing steps, graph, export, replay handoff and invalid input stay synchro
     assert.match(rows[12],/"1.1".*"317"/);
     assert.match(rows[41],/"4.0"/);
   });
+});
+
+test('offline coach loads either example, imports JSON, rejects invalid replacements and recomputes recommendations',async()=>{
+  const {nodes:n,downloads}=load({getItem:()=>null});
+  assert.match(n.duelChoices.innerHTML,/模型首选/);
+  assert.match(n.duelModelCard.innerHTML,/单步强化学习/);
+  n.duelModel.value='supervised';n.duelModel.onchange();
+  assert.match(n.duelModelCard.innerHTML,/监督学习/);
+  n.duelSavePolicy.onclick();
+  const raw=await downloads[0].blob.text();
+  assert.equal(downloads[0].name,'policy.json');
+  assert.equal(JSON.parse(raw).config.algorithm,'supervised');
+  const upload=async text=>{
+    n.duelFile.files=[{size:text.length,text:async()=>text}];await n.duelFile.onchange();
+  };
+  await upload(raw);
+  assert.equal(n.duelModel.value,'custom');
+  assert.match(n.duelModelNote.textContent,/自训模型/);
+  const prior=n.duelChoices.innerHTML;
+  await upload('{"layers":[]}');
+  assert.match(n.duelModelNote.textContent,/未更换/);assert.equal(n.duelChoices.innerHTML,prior);
+  await upload('bad json');
+  assert.match(n.duelModelNote.textContent,/未更换/);
+  n.duelFile.files=[{size:6*1024*1024}];await n.duelFile.onchange();
+  assert.match(n.duelModelNote.textContent,/5 MiB/);
+  n.duelChoices.onclick({target:{closest:()=>({dataset:{id:'Cannon'}})}});
+  assert.match(n.duelDefense.innerHTML,/加农炮/);
+  n.duelGap.value='5';n.duelGap.onchange();
+  assert.equal(n.duelChoices.innerHTML,'');assert.match(n.duelInsight.textContent,/3.5 格/);
+  n.duelReset.onclick();assert.match(n.duelChoices.innerHTML,/规则对照/);
 });

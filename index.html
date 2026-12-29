@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="coach/duel.css">
   <script defer src="coach/catalog.js"></script>
   <script defer src="coach/duel.js"></script>
+  <script defer src="coach/features.js"></script>
+  <script defer src="coach/policy.js"></script>
+  <script defer src="coach/examples.js"></script>
   <script defer src="coach/duel-ui.js"></script>
   <script defer src="coach/lessons.js"></script>
   <script defer src="coach/cycle.js"></script>
@@ -25,7 +28,7 @@
         <path d="M18 1 34 7V19Q33 30 18 37Q3 30 2 19V7Z" fill="#116951"/>
         <path d="M9 19 16 25 27 12M9 11H17" fill="none" stroke="#e8f5d1" stroke-width="3" stroke-linejoin="round"/>
       </svg>
-      <div>皇室战争防守训练室<small>DEFENSE LAB　/　04</small></div>
+      <div>皇室战争防守训练室<small>DEFENSE LAB　/　05</small></div>
     </div>
     <nav aria-label="训练模式" id="nav">
       <button data-tab="duel" aria-pressed="true">单防计算</button>
@@ -41,7 +44,7 @@
     <div class="duel-layout">
       <div class="duel-inputs">
         <div class="duel-pair">
-          <div class="duel-top"><span>单防计算　/　11 级</span><button id="duelReset">恢复默认</button></div>
+          <div class="duel-top"><span>单防计算　/　11 级</span><a href="#duelAI" class="ai-jump">AI 选牌 ↓</a><button id="duelReset">恢复默认</button></div>
           <div class="duel-match">
             <button class="card-choice" id="duelAttack" aria-haspopup="dialog"></button>
             <button id="duelSwap" title="交换攻守" aria-label="交换攻守">⇄</button>
@@ -103,6 +106,28 @@
         <div class="duel-tabs"><button id="duelMine" aria-pressed="true">我的八张</button><button id="duelAll" aria-pressed="false">全部 124 张</button></div>
       </div>
       <div id="duelEdit"><div class="duel-top"><span>点卡名替换，点下表的行查看单防过程。</span><button id="duelPreset" class="plain">还原经典速猪</button></div><div id="duelDeck"></div></div>
+      <section id="duelAI" class="policy-box" aria-label="AI 选牌实验">
+        <div class="policy-bar">
+          <h3>AI 选牌实验</h3>
+          <select aria-label="选择学习模型" id="duelModel">
+            <option value="bandit">单步强化学习</option>
+            <option value="supervised">监督学习</option>
+            <option value="custom" id="duelCustom" disabled>自训模型</option>
+          </select>
+          <button id="duelImport" class="plain">导入模型</button>
+          <input hidden id="duelFile" type="file" accept=".json,application/json">
+        </div>
+        <p id="duelModelNote" role="status"></p>
+        <div id="duelChoices"></div>
+        <p id="duelInsight"></p>
+        <details>
+          <summary>训练结果与使用范围</summary>
+          <div id="duelModelCard"></div>
+          <p>模型学习的是规则估算，分数代表预测回报。候选含不出牌，排除需要复核、缺少条件和未生效的动作。先按预测回报排序，再用相同候选的规则计算复查。训练与测试为四张手牌，八张或全卡比较是额外应用。</p>
+          <p>可在本地或自己的服务器训练，导入输出目录中的 policy.json 即可。本页只在当前标签页内读取参数，刷新后恢复内置模型。</p>
+          <div class="policy-tools"><a href="https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/blob/main/docs/training.md" target="_blank" rel="noopener">训练与部署指南 ↗</a><button class="plain" id="duelSavePolicy">导出当前权重</button></div>
+        </details>
+      </section>
       <p id="duelInfo"></p>
       <div class="duel-list" id="duelRanking"></div>
       <div class="duel-export">
@@ -170,6 +195,8 @@
     <h3>先用单防计算做对照</h3>
     <p>选择进攻牌和防守牌，拖动滑块、输入秒数或用 ±0.1 按钮逐档比较。点图中的柱子或“下一处变化”查看临界时机。有的牌早放和晚放都能解，中间反而漏伤，留意分开的无伤区间。</p>
     <p>在录像复盘中标记起点和守牌生效的时间，把间隔带回单防计算。时间从攻方进入塔射程或塔边落地开始，终点是防守单位就位或法术开始生效。按下出牌按钮后，还可能有部署或飞行时间。特殊机制仅部分计入时会标记“需复核”。</p>
+    <h3>把模型当成另一位选手</h3>
+    <p>单防页下方的 AI 选牌实验提供两个已训练的模型。先想好你的防守方案，再比较模型、规则和自己的选择。两种模型都只学习单次出牌，未训练整场对局。点击卡名可以回看计算过程。自训模型从本机读取，不上传视频或笔记。</p>
     <h3>先做决定，再找证据</h3>
     <p>第一遍先看局面和四张手牌。选定后，比较三种方案各自的代价。第二遍勾选“先口述”，说出第一张牌、落点、时机和追加防守的条件，再展开选项。</p>
     <p>电脑上可以按 1、2、3 选择，按 N 跳到下一题。错题重做时选项会重新排列。首次判断和最近一次表现分别统计。</p>

@@ -228,12 +228,79 @@
       $('Gap').disabled=$('Approach').disabled;
       $('Origin').textContent=!finite?'当前情境不按行进时间计算。':r.approach===0?'从塔边落地、已进入射程或攻城就位起算。':'从进入塔射程起算。若不受阻，约 '+r.approach+' 秒进入对塔攻击距离，之后还要等首击。';
     }
+    const policy=root.DefensePolicy;
+    const builtins=root.DefenseExamples;
+    let custom=null,modelKey='bandit',readVersion=0;
+    const currentModel=()=>modelKey==='custom'?custom:builtins[modelKey];
+    const algorithm=p=>p.config.algorithm==='bandit'?'单步强化学习':'监督学习';
+    const pct=v=>(100*v).toFixed(1)+'%';
+    function showPolicy(o,base,list){
+      const p=currentModel();
+      const compare=policy.compare(p,attack.id,o,base,list);
+      const metrics=p.test;
+      $('ModelCard').innerHTML=`<p><strong>${algorithm(p)}</strong> · 训练 ${p.contexts.train} 组，验证 ${p.contexts.validation} 组，测试 ${p.contexts.test} 组。采用第 ${p.bestEpoch} / ${p.epochs} 轮。</p>
+        <p>测试集零塔伤比例 · 模型 ${pct(metrics.model.zeroRate)}，随机 ${pct(metrics.random.zeroRate)}。模型平均塔伤 ${metrics.model.meanDamage.toFixed(1)}。这些数字来自${modelKey==='custom'?'导入文件的自报结果':'内置模型的留出测试'}，不代表实战胜率。</p>`;
+      if(compare.reason){
+        $('Choices').innerHTML='';
+        $('Insight').textContent=compare.reason;
+        return;
+      }
+      const {ranked,best,excluded,split}=compare;
+      const name=r=>r.id?get(r.id).name:'不出牌';
+      const top=ranked[0];
+      const item=(q,title)=>`<button class="policy-choice" ${q.id?'data-id="'+q.id+'"':'disabled'}>
+        <span>${title}</span><strong>${name(q)}${q.id?' ↗':''}</strong>
+        <span>估计塔伤 ${q.damage} · 花费 ${q.cost}</span></button>`;
+      const agree=Math.abs(top.reference-best.reference)<1e-6;
+      const splitName={train:'训练组',validation:'验证组',test:'留出测试组'}[split];
+      $('Choices').innerHTML=item(top,'模型首选 · 预测 '+top.score.toFixed(2))+
+        item(best,'规则对照 · 回报 '+best.reference.toFixed(2));
+      const difference=top.damage===best.damage?
+        '塔伤相同，模型多用 '+(top.cost-best.cost)+' 费。':
+        '选择不同，建议点卡名核对命中记录。';
+      $('Insight').textContent=(agree?'两者在规则下回报相同。':difference)+
+        '进攻牌属于'+splitName+'。已比较 '+ranked.length+' 个动作（含不出牌）'+
+        (excluded?'，另有 '+excluded+' 张不适用。':'。');
+    }
+    $('Model').value=modelKey;
+    $('Model').onchange=()=>{
+      readVersion++;
+      const next=$('Model').value;
+      if(next==='custom'&&!custom){$('Model').value=modelKey;return;}
+      modelKey=next;
+      $('ModelNote').textContent='';
+      render();
+    };
+    $('Import').onclick=()=>$('File').click();
+    $('File').onchange=async()=>{
+      const file=$('File').files?.[0];
+      if(!file)return;
+      const version=++readVersion;
+      try{
+        if(file.size>policy.limit)throw new Error('模型文件超过 5 MiB。');
+        const raw=await file.text();
+        if(version!==readVersion)return;
+        const value=policy.validate(JSON.parse(raw));
+        custom=value;modelKey='custom';$('Custom').disabled=false;$('Model').value=modelKey;
+        $('ModelNote').textContent='已载入自训模型 · '+algorithm(value)+'，仅本次打开有效。';
+        render();
+      }catch(error){
+        if(version===readVersion)$('ModelNote').textContent='未更换模型。'+(error instanceof SyntaxError?'请检查 JSON 格式。':error.message);
+      }finally{if(version===readVersion)$('File').value='';}
+    };
+    $('SavePolicy').onclick=()=>{
+      try{
+        saveFile([JSON.stringify(currentModel())],'policy.json','application/json');
+        $('ModelNote').textContent='已生成 policy.json。';
+      }catch{$('ModelNote').textContent='浏览器无法下载权重。';}
+    };
     function compare(o,base) {
       $('Against').textContent='防 '+get(attack.id).name+'，哪张更省费？';
       $('All').setAttribute('aria-pressed',String(all));$('Mine').setAttribute('aria-pressed',String(!all));
       $('Edit').hidden=all;
       $('Deck').innerHTML=deck.map((id,i)=>`<button data-slot="${i}" aria-label="替换${get(id).name}">${get(id).name} <span>⌄</span></button>`).join('');
       const list=(all?cards.map(c=>c.id):deck).map(id=>({id,r:calculate(attack.id,id,o)}));
+      showPolicy(o,base,list);
       const rank=r=>r.damage==null?2:r.status==='partial'?1:0;
       list.sort((x,y)=>rank(x.r)-rank(y.r)||(x.r.damage??Infinity)-(y.r.damage??Infinity)||
         (y.r.delta??-99)-(x.r.delta??-99));
@@ -306,7 +373,7 @@
     };
     $('Cases').onclick=e=>{const b=e.target.closest('button[data-case]');if(b)choose(Number(b.dataset.case));};
     $('Deck').onclick=e=>{const b=e.target.closest('button[data-slot]');if(b)picker({slot:Number(b.dataset.slot)});};
-    $('Ranking').onclick=e=>{
+    $('Choices').onclick=$('Ranking').onclick=e=>{
       const b=e.target.closest('button[data-id]');if(!b)return;
       if(b.dataset.id!==defense.id)defense=side(b.dataset.id);
       render();$('Headline').scrollIntoView({block:'center'});
@@ -314,8 +381,8 @@
     $('Mine').onclick=()=>{all=false;render();};
     $('All').onclick=()=>{all=true;render();};
     $('Preset').onclick=()=>{deck=[...classic];save();render();};
-    function saveCsv(parts,name){
-      const url=URL.createObjectURL(new Blob(parts,{type:'text/csv;charset=utf-8'}));
+    function saveFile(parts,name,type='text/csv;charset=utf-8'){
+      const url=URL.createObjectURL(new Blob(parts,{type}));
       const link=document.createElement('a');
       link.href=url;link.download=name;
       document.body.appendChild(link);link.click();link.remove();
@@ -328,7 +395,7 @@
       const rows=activeScan.points.map(p=>csvLine([...csvFields(p,activeScan.base,{...o,delay:p.delay.toFixed(1)}),
         p.effectiveDelay?.toFixed(1),p.hits,p.other,p.firstTowerLock,p.firstTowerHit,p.buildingLock,p.defenseAttacks,p.lastDefenseAttack]));
       try{
-        saveCsv(['\ufeff',csvLine(columns),...rows],'Defense-Timing.csv');
+        saveFile(['\ufeff',csvLine(columns),...rows],'Defense-Timing.csv');
         $('TimingNote').textContent='已生成 41 档时机对比表。';
       }catch{
         $('TimingNote').textContent='无法下载，可用 scripts/matrix.js --sweep 导出。';
@@ -349,7 +416,7 @@
           }
           parts.push(...exportRows(attackers[i],defenders,o));
         }
-        saveCsv(parts,full?'Defense-Matrix.csv':'Defense-Comparison.csv');
+        saveFile(parts,full?'Defense-Matrix.csv':'Defense-Comparison.csv');
         $('ExportNote').textContent='已生成 '+(parts.length-2)+' 组。'+(full?'全矩阵使用基础形态，镜像、克隆留待指定。':'');
       }catch{
         $('ExportNote').textContent='无法导出。可用项目中的 scripts/matrix.js 生成 CSV。';

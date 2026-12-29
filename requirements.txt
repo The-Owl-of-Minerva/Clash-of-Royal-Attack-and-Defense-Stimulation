@@ -1,0 +1,3 @@
+# Streamlit dashboard only. The standalone trainer keeps its own dependencies.
+streamlit>=1.50,<2
+numpy>=1.26,<3

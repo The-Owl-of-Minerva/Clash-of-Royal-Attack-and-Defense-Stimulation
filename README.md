@@ -1,6 +1,6 @@
 # Defense Lab · 皇室战争防守训练室
 
-**v0.8**　[下载离线版 · Download HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)　·　[中文](#中文)　·　[English](#english)　·　[数学模型 · Methods](#methods)　·　[实验结果 · Results](#results)　·　[复现 · Reproduce](#reproduce)
+**v0.9**　[最优解预览 · Dashboard](docs/dashboard.md)　·　[Streamlit 源码 · App](streamlit_app.py)　·　[下载离线版 · Download HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)　·　[中文](#中文)　·　[English](#english)　·　[数学模型 · Methods](#methods)　·　[实验结果 · Results](#results)　·　[复现 · Reproduce](#reproduce)
 
 **[Python 服务器训练包 · DefenseTraining.zip](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseTraining.zip)**　·　[服务器运行说明 · Server guide](docs/server.md)　·　[四波结果 · Four-wave results](docs/sequence.csv)
 
@@ -8,11 +8,17 @@
 
 **Can a tenth of a second cost you a tower hit?** Choose a defense, inspect the hit sequence, compare learned policies, and check the estimate against your own replay.
 
-![同费防守的五档时机对比。在规则模型中，目标从 1.0 秒提前到 0.8 秒，无伤档数由三档增至五档。Changing the target from 1.0 to 0.8 seconds increases modelled zero-damage outcomes from three to five.](docs/timing.svg)
+**第一波省下 1 费，后面会付出多少塔血？** 在[四波规划](docs/dashboard.md)中固定首牌，让程序重新规划后续出牌。下图是本地运行截图。另见[单波时机热图](docs/timing-dashboard.png)。
+
+**What does saving one elixir on the first wave cost later?** Fix the opening defense and compare the best continuation with both learned policies. The screenshots show the [local Streamlit app](streamlit_app.py).
+
+[![四波规划界面展示最优出牌、圣水变化和策略对比。Four-wave plan, elixir balance and policy comparison.](docs/planner.png)](docs/dashboard.md)
 
 ## 中文
 
-用浏览器打开 [DefenseCoach.html](dist/DefenseCoach.html) 即可离线练习。若 GitHub 显示源码，点 **Download raw file** 后再打开。开发者也可解压[源码](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/archive/refs/heads/main.zip)，直接打开 `index.html`。网页内置两份单步模型及标准、加练两份四波 Double DQN 模型，无需 Python、服务器或账号。
+**看最优解。** 在 [Streamlit 分析页](docs/dashboard.md)选择「留炮防猪」。已知四波进攻时，163 条合法路线中有一条用火球 → 加农炮 → 滚木 → 火枪手，花 13 费挡住 15 费进攻，塔伤为零。把「逐波拆解」换成「首波 · 加农炮」，第一波也无伤，后面最少仍掉 951 点塔血。这里的最优限定在给定卡组、进攻、时机与规则内。
+
+**自己做题。** 用浏览器打开 [DefenseCoach.html](dist/DefenseCoach.html) 即可离线练习。若 GitHub 显示源码，点 **Download raw file** 后再打开。开发者也可解压[源码](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/archive/refs/heads/main.zip)，直接打开 `index.html`。网页内置两份单步模型及标准、加练两份四波 Double DQN 模型，无需 Python、服务器或账号。
 
 **连续防守，每组四波。** 如果第一波用火球能无伤解掉，但打完只剩一费，你会交吗？每次先选牌，作答后才能看到标准模型和加练模型在同一手牌、塔血和费用下会怎么选。「重做本组」复用起手和进攻顺序，可以只改变一次出牌决定，观察后面几波的差异。默认只抽取留出组，还可以切到全部适用进攻牌。
 
@@ -23,6 +29,8 @@
 这版重新训练了两份单波模型和四波 Double DQN。用三组各 7,200 道新增留出题比较，单步强化学习的平均塔伤从 **379.66 降至 345.82**，平均防守费用从 **3.12 增至 3.25**。监督学习更愿意花费保塔。完整结果见[新旧同题比较](#results)。
 
 ### 第一练　让加农炮多打一发
+
+![同费防守的五档时机对比。在规则模型中，目标从 1.0 秒提前到 0.8 秒，无伤档数由三档增至五档。Changing the target from 1.0 to 0.8 seconds increases modelled zero-damage outcomes from three to five.](docs/timing.svg)
 
 1. 在「单防计算」点「恢复默认」，选择「单猪」。保留单塔、可拉扯、3.5 格接敌的默认条件。
 2. 输入 **1.0 秒**，展开「查看数值和逐次命中」。炮在 4.90 秒打出第四发，4.95 秒被拆。把延迟加到 **1.1 秒**，第四发来不及，预计塔伤从 0 变为 317。两种方案的出费差都是 +1。
@@ -51,7 +59,9 @@
 
 ## English
 
-Download the [standalone HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html) and open it in a browser. If GitHub shows source, choose **Download raw file**. Alternatively, open `index.html` from the extracted repository. Both editions include two one-step policies and two four-wave Double DQNs and work offline. The interface is in Chinese. Card search accepts English names.
+**Inspect an optimum.** The [Streamlit dashboard](docs/dashboard.md) enumerates 163 legal routes in the opening example. Fireball → Cannon → The Log → Musketeer spends 13 elixir against 15 and loses no HP. Force Cannon on the first wave and even the best continuation loses 951 HP. This hindsight result assumes a fixed schedule, timing, deck and rule model.
+
+**Practice offline.** Download the [standalone HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html) and open it in a browser. If GitHub shows source, choose **Download raw file**. Alternatively, open `index.html` from the extracted repository. Both editions include two one-step policies and two four-wave Double DQNs and work offline. The interface is in Chinese. Card search accepts English names.
 
 **Open 连续防守 (four-wave defense).** Decide how much elixir to save for later. The standard and intensive models reveal their choices only after you commit. Use **重做本组** to replay the same opening hand and attacks with a different sequence of decisions. Practice on held-out attacks or on the full eligible pool. The Python training package runs independently of the browser.
 
@@ -252,6 +262,25 @@ $$
 
 The intensive 76 → 64 → 32 → 1 network uses Adam at 0.001, hard target updates every 120 optimizer steps and uniform replay from the latest 65,536 transitions. Each collection step covers up to 256 active episodes, followed by two updates from batches of 512 once the buffer is ready.
 
+### 6. 最优路线与首牌代价 · Optimal paths and first-action cost
+
+给定四波进攻，令 $\mathcal P$ 为所有合法终止路线，$D$ 为总塔伤，$T$ 为实际经历波数，$C$ 为总花费。默认目标从左到右逐项比较。固定首牌 $a$ 后，重新搜索所有合法后续动作。
+
+For a known schedule, [the planner](dashboard/planner.py) ranks all terminal paths by total damage, waves reached, spend and discounted return, in that order. Constraining the first action measures the extra HP lost even after reoptimizing subsequent moves.
+
+$$
+p^\star\in\arg\min_{p\in\mathcal P}^{\mathrm{lex}}
+\bigl(D(p),-T(p),C(p),-G_0(p)\bigr)
+$$
+
+$$
+\Delta D(a)=\min_{p\in\mathcal P:\,a_1(p)=a}D(p)-D(p^\star)
+$$
+
+上式的非负塔伤差只适用于默认保塔目标。选择回报模式时排序改为 $(-G_0,D,C)$。四波规划可以预知后续进攻，Double DQN 只能使用当下观测。单题对照用于复盘，跨组表现见下表。
+
+The nonnegative damage gap applies to the default objective. Return mode ranks by $(-G_0,D,C)$. The planner sees future attacks. The learned policies act on current observations. The benchmark below measures performance across schedules.
+
 ## Results
 
 ### 四波任务 · Four-wave benchmark
@@ -341,6 +370,17 @@ $$
 **Choosing a model.** Try the bandit for lower spend and compare supervision for tower preservation. The reward interval includes zero. These exploratory intervals cover nine attack clusters, with no adjustment for multiple comparisons or retraining uncertainty. All outcomes come from the offline rules. No ladder win rates were measured.
 
 ## Reproduce
+
+**可视化网页 · Streamlit dashboard**
+
+从完整仓库根目录运行。网页可以直接加载内置模型，无需预先训练。[双语使用说明](docs/dashboard.md)包含两种模式和导出字段。
+
+Use the full repository with Python 3.12. Both four-wave models are bundled. The standalone training ZIP contains the trainer only.
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py
+```
 
 **本地训练 · Local CPU.** 在项目根目录执行。也可解压 [Python 训练包](dist/DefenseTraining.zip)，进入包含 `training/` 的目录。训练只需 Python 3.11 / 3.12 和 NumPy，服务器不需要 Node.js。每个新任务使用空目录。
 
@@ -436,6 +476,10 @@ python -m unittest discover -s training -p "test_*.py" -v
 
 The level-11 base-card snapshot dates to December 2026. See [sources and assumptions](docs/duels.md#资料与版本). Video stays on your device. Replay notes include file metadata and decision times. Calibration exports contain IDs, cards, conditions and observed damage only. Back up local records before switching browsers. Calibration leaves original observations and neural weights unchanged.
 
-本项目供玩家赛后学习，离线运行，不接入游戏客户端。非官方玩家项目，未获 Supercell 赞助或背书。
+Streamlit 版的输入和可选模型文件由运行网页的 Python 进程处理。若部署到远程服务器，上传的模型会发送到该服务器。网页不会主动保存权重到磁盘。离线 HTML 版可在本地使用。
 
-This unofficial fan project is for offline study between matches. It does not connect to the game client. It is unaffiliated with Supercell. [Fan Content Policy](https://supercell.com/en/fan-content-policy/) · [Archive](archive/v0.1/)
+Streamlit processes inputs and optional model uploads in its Python process. A hosted instance receives the uploaded file. The app does not write those weights to disk. The standalone HTML runs locally.
+
+本项目供玩家赛后学习，不接入游戏客户端。非官方玩家项目，未获 Supercell 赞助或背书。
+
+This unofficial fan project is for study between matches. It does not connect to the game client. It is unaffiliated with Supercell. [Fan Content Policy](https://supercell.com/en/fan-content-policy/) · [Archive](archive/v0.1/)

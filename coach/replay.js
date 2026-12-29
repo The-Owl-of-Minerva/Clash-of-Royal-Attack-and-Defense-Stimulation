@@ -122,8 +122,9 @@
           <div class="rp-row">
             <strong data-rp="interval" role="status"></strong>
             <button type="button" class="rp-primary" data-rp="applyDelay">应用到单防</button>
+            <button type="button" class="rp-quiet" data-rp="toCalibration">去校准</button>
           </div>
-          <p>打点不写入笔记。仅带入 0～4 秒的延迟，不自动识别卡牌，请在单防页手动选择攻守牌。</p>
+          <p>打点不写入笔记。「去校准」带入 0～4 秒的间隔，三项塔伤都填好后还会预填合计值。请手动选择攻守牌，核对后再保存。</p>
         </section>
         <p class="rp-help">视频只在本机播放。记录和导出的 JSON 含文件名、大小、修改时间及决策点，不含视频内容。</p>
         <p class="rp-warning" data-rp="warning" role="status"></p>
@@ -233,6 +234,8 @@
       get('interval').textContent = result.label;
       get('interval').className = attackTime !== null && defenseTime !== null && result.delay === null ? 'rp-bad' : '';
       get('applyDelay').disabled = !active || result.delay === null || typeof window.DuelUI?.applyDelay !== 'function';
+      get('toCalibration').disabled = !active || result.delay === null ||
+        !!(editing && !sameFile(editing.video,source)) || typeof window.DuelUI?.toCalibration !== 'function';
     }
 
     function controls() {
@@ -390,6 +393,13 @@
       if (!ready || player.currentSrc !== url || delay === null) return;
       player.pause();
       window.DuelUI.applyDelay(delay);
+    });
+    click('toCalibration', () => {
+      const {delay} = measureDelay(attackTime, defenseTime);
+      if (get('toCalibration').disabled || !ready || player.currentSrc !== url || delay === null) return;
+      player.pause();
+      const damage = get('result').hidden ? null : metrics(snapshot()).damage;
+      window.DuelUI.toCalibration(delay,damage);
     });
     click('mark', () => {
       player.pause();

@@ -1,95 +1,314 @@
-# 皇室战争防守训练室
+# Defense Lab · 皇室战争防守训练室
 
-**[下载 DefenseCoach.html](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)**　·　[本地与服务器训练](docs/training.md)　·　[单防计算与数据说明](docs/duels.md)　·　[第一堂训练课](docs/practice.md)　·　[题库与资料索引](coach/lessons.js)
+**v0.6**　[下载离线版 · Download HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)　·　[中文](#中文)　·　[English](#english)　·　[数学模型 · Methods](#methods)　·　[实验结果 · Results](#results)　·　[复现 · Reproduce](#reproduce)
 
-**0.5 版已内置两份训练好的选牌模型。** 打开离线页面，点「AI 选牌」，在单步强化学习和监督学习之间切换。用默认速猪卡组试一次飞桶，比较神经网络和规则计算各自选了哪张牌、花了多少费。可导入自己训练的 `policy.json`。
+**同样花 3 费下加农炮，晚 0.1 秒会多吃一锤吗？** 选好攻守牌，先判断自己能不能无伤赚费，再用命中记录、神经网络和自己的录像核对。
 
-### 训练自己的模型
+**Can a tenth of a second cost you a tower hit?** Choose a defense, inspect the hit sequence, compare two learned policies, and check the estimate against your own replay.
 
-在项目根目录运行。CPU 使用 Python 和 NumPy，数据由 Node.js 生成。可在租用的 GPU 服务器上使用 PyTorch CUDA，也可直接使用离线页面，无需启动服务。
+![同费防守的五档时机对比。在规则模型中，目标从 1.0 秒提前到 0.8 秒，无伤档数由三档增至五档。Changing the target from 1.0 to 0.8 seconds increases modelled zero-damage outcomes from three to five.](docs/timing.svg)
+
+## 中文
+
+用浏览器打开 [DefenseCoach.html](dist/DefenseCoach.html) 即可离线练习。若 GitHub 显示源码，点 **Download raw file** 后再打开。开发者也可解压[源码](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/archive/refs/heads/main.zip)，直接打开 `index.html`。网页含两份训练好的权重，无需 Python、服务器或账号。
+
+### 第一练　让加农炮多打一发
+
+1. 在「单防计算」点「恢复默认」，选择「单猪」。保留单塔、可拉扯、3.5 格接敌的默认条件。
+2. 输入 **1.0 秒**，展开「查看数值和逐次命中」。炮在 4.90 秒打出第四发，4.95 秒被拆。把延迟加到 **1.1 秒**，第四发来不及，预计塔伤从 0 变为 317。两种方案的出费差都是 +1。
+3. 回到 1.0 秒，设「操作时间浮动」为 **±0.2 秒**。五档中三档无伤，最坏漏 317 点，平均漏 126.8 点。点「试试 0.8 秒」，同样的浮动范围内五档都无伤。这里假定各档等可能，实际手速分布需另外测量。
+
+### 第二练　用自己的录像检验模型
+
+在「录像复盘」给攻方进入塔射程或落塔、守牌部署完成或法术命中分别打点，点「去校准」。回单防页核对攻守牌和条件，填入实际塔伤与匿名局号。同一局的所有波次共用一个编号。请把不同游戏版本、等级或塔兵的记录分开。**未知塔伤留空，确认无伤才填 0。**
+
+没有录像也能展开「录像校准 → 查看合成示例」。这个独立示例包含四局八条人为设定的观测。原始平均绝对误差为 158.5 点，全样本拟合后为 39.625 点，逐局留出后为 79.25 点。后两个数字的差别说明，评价一个偏移量时，需要把它应用到拟合时没见过的对局。示例不会写进个人记录。
+
+| 功能 | 练习内容 |
+| --- | --- |
+| 单防计算 | 124 张基础卡，任意攻守配对。比较自选八卡或全部卡牌、41 档生效时间、命中记录与出费差。可导出 CSV |
+| AI 选牌 | 在单步强化学习与监督学习间切换，查看同一组候选下的规则最优动作。可导入自己的 `policy.json` |
+| 实战判断 | 经典 2.6 速猪的 20 道情境题。先口述位置、时机和补牌条件，再看三种方案的代价 |
+| 记牌盲练 | 练习速猪和飞桶的四卡循环。分别判断关键牌是否回手，以及对手有没有费用打出 |
+| 录像复盘与校准 | 区分主攻、法术、亡语等伤害。对单防样本计算误差、误判无伤率和逐局留出结果，支持本地 JSON 合并与导出 |
+
+**如何读结果。** 无伤赚费需要威胁已化解、总塔伤为零、对方出费更高。野猪零锤却吃到地震、气球没投弹却被亡语炸塔，都有塔伤。费用差只统计出牌，未计返费、轮转、反打残兵。0.1 秒是输入步长，模型内部以 0.05 秒推进。实际寻路、碰撞、换锁、弹道和随机落点可能改变结果。
+
+默认矩阵的 15,376 组中，8,201 组是局部估计，1,098 组是普通建筑进攻，492 组需要指定前置牌。标有「需复核」或缺条件的结果不能确认无伤。训练数据覆盖有完整反馈的 **63 种进攻牌**。仅比较基础形态，特殊机制见[覆盖表](docs/duels.md#读懂结果)。
+
+[第一堂课](docs/practice.md) · [计算假设与卡表来源](docs/duels.md) · [CPU / CUDA、断点续训与模型导入](docs/training.md) · [校准说明](docs/calibration.md) · [题目与资料索引](coach/lessons.js)
+
+## English
+
+Download the [standalone HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html) and open it in a browser. If GitHub shows source, choose **Download raw file**. Alternatively, open `index.html` from the extracted repository. Both editions include two trained policies and work offline. The interface is in Chinese. Card search accepts English names.
+
+### Try the timing drill
+
+1. Under **单防计算** (single-card defense), click **恢复默认** (reset) and **单猪** (Hog Rider). Leave one Princess Tower, a successful building pull and a 3.5-tile initial gap.
+2. Set the effective delay to **1.0 s**. Open **查看数值和逐次命中** (hit log). The Cannon gets its fourth shot at 4.90 s and falls at 4.95 s. At **1.1 s** the fourth shot arrives too late. Estimated damage jumps from 0 to 317 HP. Both defenses save one elixir.
+3. Return to 1.0 s. Set **操作时间浮动** (timing error) to **±0.2 s**. Three of five equally weighted delays give zero damage. The worst outcome is 317 HP and the mean is 126.8 HP. Click **试试 0.8 秒** to shift the entire window earlier. All five delays now give zero damage under the same assumptions.
+
+### Check a prediction against a replay
+
+Open **录像复盘** (replay review). Mark the attack reaching tower range or landing by the tower, then mark when the defense takes effect. Click **去校准** (calibrate), verify the cards and conditions, and enter the observed damage with an anonymous match ID. Keep all pushes from one match under one ID. Separate game versions, levels and tower types. Leave unknown damage blank. Enter 0 only after verifying a clean defense.
+
+To see the workflow without a video, open **录像校准 → 查看合成示例** (calibration → synthetic example). Eight illustrative observations from four fictional matches give 158.5 HP of baseline mean absolute error, 39.625 HP after fitting on all observations and 79.25 HP when holding out each match in turn. The example is isolated from personal records.
+
+| Feature | What to try |
+| --- | --- |
+| Single-card defense | Pair any two of 124 base cards. Compare your deck or the entire catalog across 41 delay settings. Inspect hits and export CSV |
+| AI 选牌 · Policy comparison | Switch between a neural contextual bandit and supervised regression. Compare the top choice to the rule-based optimum or import `policy.json` |
+| 实战判断 · Decisions | Work through 20 scenarios for Classic 2.6 Hog. Plan placement, timing and a follow-up before revealing three alternatives |
+| 记牌盲练 · Card cycle | Track a key card in a Hog or Barrel deck and check whether the opponent can afford to play it |
+| Replay review and calibration | Record direct, spell and death damage separately. Inspect errors with whole matches held out. Merge and export local annotations |
+
+A clean positive trade requires a resolved threat, zero **total** tower damage and lower defensive spend. Elixir refunds, future rotation and counterpush value are outside the calculation. The 0.1 s grid uses a 0.05 s internal clock. Pathfinding, collisions, retargeting, projectile travel and random placement are approximated or omitted.
+
+Of 15,376 default pairings, 8,201 are partial estimates, 1,098 have a passive building as the attacker and 492 need a preceding card. Treat **需复核** as a request to check the replay. The learning benchmark covers **63 attack types** with usable feedback. See the [rule model](coach/duel.js), [training code](training/), [calibration guide](docs/calibration.md) and [data sources](docs/duels.md).
+
+## Methods
+
+### 1. 出费与奖励 · Elixir and reward
+
+令 $D$ 为本波单座塔伤，$C$ 为防守费用，$E$ 为对方出费。零伤时优先省费，漏伤时惩罚随损失增大。
+
+Let $D$ be damage to one tower, $C$ the defensive cost and $E$ the attacking cost. The reward favors zero damage first, then cheaper defenses. The square root scales damage relative to 3,052 tower HP.
+
+$$
+\Delta E = E-C,\qquad
+R(D,C)=
+\begin{cases}
+1-0.03C & D=0,\\
+-\sqrt{D/3052}-0.03C & D>0.
+\end{cases}
+$$
+
+训练时，四张候选牌外加不出牌组成动作集。$a=0$ 表示不出牌。规则对照只在可用动作中求最大回报。
+
+Each training context offers four eligible cards and a pass action $a=0$. The rule oracle sees all available outcomes. The model learns a score for each action.
+
+$$
+a_i^\star\in\arg\max_{a\in\mathcal A_i}R(D_{ia},C_{ia}),\qquad
+\hat a_i=\arg\max_{a\in\mathcal A_i}Q_\theta(x_{ia}).
+$$
+
+### 2. 网络与训练 · Network and feedback
+
+[60 个静态特征](coach/features.js)不含结算标签。两种方法共用 60 → 64 → 32 → 1 的网络和 Adam 更新。
+
+Both learners use the same [60 pre-outcome features](coach/features.js), two ReLU hidden layers, a linear head and Adam. The score estimates reward and can fall outside the probability range.
+
+$$
+h_1=\operatorname{ReLU}(xW_1+b_1),\qquad
+h_2=\operatorname{ReLU}(h_1W_2+b_2),\qquad
+Q_\theta(x)=h_2W_3+b_3.
+$$
+
+监督学习每轮使用每个情境的全部 $K=5$ 个回报。单步强化学习只用选中动作 $A_i$ 的回报。
+
+Supervised regression uses all $K=5$ labels per context per epoch. The bandit updates on the chosen action only.
+
+$$
+\mathcal L_{\mathrm{sup}}=\frac{1}{NK}\sum_{i=1}^{N}\sum_{a\in\mathcal A_i}
+\bigl(Q_\theta(x_{ia})-R_{ia}\bigr)^2
+$$
+
+$$
+\mathcal L_{\mathrm{bandit}}=\frac{1}{N}\sum_{i=1}^{N}
+\bigl(Q_\theta(x_{iA_i})-R_{iA_i}\bigr)^2
+$$
+
+第 $e$ 轮按下式探索。同一情境可在后续轮次选到不同动作，因此相同轮数不等于相同标签预算。
+
+At epoch $e$, the bandit samples uniformly during exploration. Repeated visits can expose different rewards. One decision ends the episode. Equal epochs give the supervised learner five times as many action labels.
+
+$$
+\epsilon_e=\max(0.12,\,0.85\cdot 0.91^{e-1}),\qquad
+P(A_i=a)=(1-\epsilon_e)\mathbf 1\{a=\hat a_i\}+\frac{\epsilon_e}{K}.
+$$
+
+### 3. 操作容错 · Timing robustness
+
+$t$ 是目标档位，$r$ 是允许的浮动档数，二者单位均为 0.1 秒。窗口内各档等权。
+
+The target $t$ and radius $r$ are integer ticks of 0.1 s. Within the available window, give every tick equal weight.
+
+$$
+W_r(t)=\{j\in\{0,\ldots,40\}:|j-t|\le r\},\quad
+p_0(t)=\frac{\sum_{j\in W_r(t)}\mathbf 1\{D_j=0\}}{|W_r(t)|}.
+$$
+
+$$
+\bar D(t)=\frac{1}{|W_r(t)|}\sum_{j\in W_r(t)}D_j,\qquad
+D_{\max}(t)=\max_{j\in W_r(t)}D_j.
+$$
+
+当前档位在边界处截短。推荐仅比较完整且全部有效的窗口，按下式从左至右打破平局。
+
+At a boundary, the displayed window shrinks. [Recommendations](coach/robustness.js) require a full window with every action active and every outcome resolved. For cursor $t_0$, minimize the following tuple lexicographically.
+
+$$
+t^\star=\operatorname*{arg\,min}_{t\ \mathrm{eligible}}^{\mathrm{lex}}
+\left(-p_0(t),D_{\max}(t),\bar D(t),|t-t_0|,t\right).
+$$
+
+### 4. 录像校准 · Replay calibration
+
+对实测塔伤 $y_i$，在 ±0.5 秒内拟合一个全局偏移。正值把计算时机向后移。偏移可能吸收摆位或模型误差，不能直接解释为人的反应时间。
+
+For observed damage $y_i$, fit one global offset in ±0.5 s. A positive offset moves the model later. It can absorb placement or modelling error and does not identify human reaction time.
+
+$$
+\hat y_i(b)=D_i\bigl(\operatorname{clip}(t_i+b,0,40)\bigr),\qquad
+\hat b_S\in\arg\min_{b\in\{-5,\ldots,5\}}
+\sum_{i\in S}|y_i-\hat y_i(b)|.
+$$
+
+逐局留出时，每次排除与第 $i$ 条记录来自同一局的全部样本。至少两局有可用记录时才报告该结果。
+
+For match ID $g_i$, fit on all other matches. [Leave-one-match-out validation](coach/calibration.js) requires at least two usable matches. Errors below use prediction minus observation.
+
+$$
+S_{-g_i}=\{k:g_k\ne g_i\},\qquad
+e_i=\hat y_i(\hat b_{S_{-g_i}})-y_i.
+$$
+
+$$
+\mathrm{MAE}=\frac1n\sum_i |e_i|,\qquad
+\mathrm{RMSE}=\sqrt{\frac1n\sum_i e_i^2},\qquad
+\mathrm{Bias}=\frac1n\sum_i e_i.
+$$
+
+误判无伤率的分母只包括预测无伤的样本。没有预测无伤时显示空值。
+
+Among zero-damage predictions, the false-safe rate measures how often damage actually occurred. It is undefined if there are no zero-damage predictions.
+
+$$
+\mathrm{FalseSafe}=
+\frac{\sum_i \mathbf 1\{\hat y_i=0,\ y_i>0\}}
+{\sum_i\mathbf 1\{\hat y_i=0\}}.
+$$
+
+## Results
+
+### 三组实验均值 · Three paired splits
+
+固定数据种子 2026，生成 12,600 个规则情境。按**进攻牌**分组，在种子 2026、2027、2028 下分别训练 50 轮，用验证集平均回报选轮次。每组 45 / 9 / 9 张进攻牌，对应 9,000 / 1,800 / 1,800 个训练、验证、测试情境。
+
+The same 12,600 synthetic contexts are split by **attack identity** for seeds 2026–2028. Each run uses 9,000 training, 1,800 validation and 1,800 test contexts. Validation reward selects a checkpoint over 50 epochs. A held-out attacker may still occur as a defender. The table averages [three paired splits](docs/benchmark.csv).
+
+| 选牌方式 · Policy | 平均塔伤 · HP ↓ | 费用 · Cost ↓ | 无伤 · Zero ↑ | 无伤赚费 · Clean trade ↑ | 回报 · Reward ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 单步强化学习 · Neural bandit | 373.43 | 3.05 | 54.91% | 17.37% | 0.2513 |
+| 监督学习 · Supervised | 356.80 | 3.31 | 54.96% | 16.67% | 0.2493 |
+| 随机 · Uniform random | 740.79 | 3.07 | 32.59% | 7.10% | −0.1264 |
+| 最低费 · Cheapest card | 781.23 | 2.24 | 30.44% | 13.89% | −0.1375 |
+| 不出牌 · Pass | 1286.13 | 0.00 | 7.94% | 0.00% | −0.4950 |
+| 已知回报 · Rule oracle | 292.40 | 2.81 | 55.63% | 24.59% | 0.2897 |
+
+无伤率统计全部测试情境。无伤赚费率仅统计不出牌会掉血的情境，三组分母依次为 1,569、1,602、1,800。
+
+Zero damage uses the whole test set. Clean trades require a played card, zero damage and a positive elixir trade, conditional on the tower taking damage if the player passes.
+
+$$
+T=\{i:D_{i0}>0\},\qquad
+\mathrm{CleanTrade}=\frac{\sum_{i\in T}\mathbf 1\{D_{i\hat a_i}=0,\ 0<C_{i\hat a_i}<E_i\}}{|T|}.
+$$
+
+### 内置模型的配对比较 · Paired comparison of the bundled policies
+
+下表只用 **2026 划分**，固定两份权重，按 9 种留出进攻牌配对重抽样 5,000 次。每次两模型使用相同的抽样次数。
+
+The [paired report](docs/paired.json) uses only the **2026 split**, with both policies fixed. Resample its nine held-out attack IDs with replacement 5,000 times. Keep all rows for each sampled ID and use the same draws for both policies.
+
+| 指标 · Metric | 单步 − 监督 · Bandit − supervised | 95% 百分位区间 · Percentile interval |
+| --- | ---: | ---: |
+| 平均塔伤 · Mean HP lost | +13.28 | [−2.57, +31.51] |
+| 平均费用 · Mean cost | −0.066 | [−0.164, +0.033] |
+| 无伤率 · Zero damage | −0.22 pp | [−1.06, +0.44] pp |
+| 无伤赚费率 · Clean trade | +1.72 pp | [+0.11, +4.32] pp |
+| 回报 · Reward | −0.00387 | [−0.01293, +0.00381] |
+
+若 $m_g$ 为组 $g$ 在重抽样中出现的次数，$S_{g,L},S_{g,R}$ 为该组两模型的指标总和，$n_g$ 为合格样本数，则每次配对差为
+
+For multiplicities $m_g$, left and right group totals $S_{g,L},S_{g,R}$ and eligible counts $n_g$, the resampled difference is
+
+$$
+\Delta^\ast=\frac{\sum_g m_g(S_{g,L}-S_{g,R})}{\sum_g m_g n_g},\qquad
+I_{95}=[q_{0.025}(\Delta^\ast),q_{0.975}(\Delta^\ast)].
+$$
+
+**解读。** 三组里监督模型平均塔伤较低，单步模型平均花费较低。首组的塔伤和费用差区间都包含零。只有九个组，五项指标未经多重比较校正，且未计入重新训练的波动。没有实战胜率数据。
+
+**Interpretation.** Supervision lost less HP on average across splits. The bandit spent less elixir. Both corresponding intervals include zero on the first split. With nine clusters, five unadjusted comparisons and no retraining uncertainty, the results are exploratory. All scores use rule-generated labels. No ladder win rates were measured.
+
+## Reproduce
+
+**本地训练 · Local CPU.** 在项目根目录执行。建议 Python 3.11 / 3.12、Node.js 20+。CPU 只需 NumPy。每个新任务使用空目录。
+
+Run from the repository root with Python 3.11 or 3.12 and Node.js 20+. Use an empty output directory for each new run. NumPy is sufficient for CPU training.
 
 ```bash
 python -m pip install -r training/requirements.txt
-python -m training.run --device cpu --algorithm bandit --out runs/local
+python -m training.run --device cpu --algorithm bandit --epochs 40 --out runs/local
+python -m training.run --device cpu --data runs/local/data.jsonl --algorithm supervised --epochs 40 --out runs/full
 ```
 
-[Windows、Linux、GPU、断点续训与实验说明](docs/training.md) · [三组配对实验结果](docs/benchmark.csv) · [训练代码](training/)
+将 `runs/local/policy.json` 或 `runs/full/policy.json` 导入「AI 选牌 → 导入模型」。续训的轮数是目标总轮次。
 
-模型学习的是单次防守的规则回报。共 12,600 个合成情境，按进攻牌分组留出测试。三组划分中，单步模型平均花费较低，监督模型平均塔伤较少。测试未使用真实玩家对局，未训练整场连贯出牌。
-
-### 0.1 秒时机训练
-
-从 124 张基础卡中选攻守各一张，比较 0.0 到 4.0 秒的 41 档塔伤，查看无伤区间，或通过录像打点带入自己的延迟。支持自选八卡、全卡比较和 CSV 导出。
-
-先试「单猪」，点「下一处变化」。默认模型里，加农炮在 1.0 秒生效时能打出第四发，延迟到 1.1 秒就少打一发，预计塔伤从 0 变成 317。两次都赚 1 费。打开逐次命中记录，看看最后一发与炮被拆掉的时间差。[查看训练步骤与示例](docs/duels.md)
-
-**0.1 秒是调节步长。** 11 级条件估算尚未经过实战校准。默认 15,376 组含 8,201 组局部估计、1,098 组普通建筑进攻和 492 组需指定前置牌的情况，详细口径见[覆盖表](docs/duels.md#读懂结果)。
-
-如果你看到右桥一只野猪，手里有炮和冰精灵，你会两张同时下吗？先想想对方的地震回手了没有。多交 1 费有时能保住一座塔，有时只是把原本能赚的那 1 费花掉了。
-
-这是一套供玩家在对局之间使用的离线练习。首版课程选用**经典 2.6 速猪**，用真实卡牌和规则设计情境，练习判断进攻、选择第一张防守牌、看清下一步信号，以及复盘实际操作对塔血和圣水的影响。
-
-## 开始练习
-
-下载上面的单文件，用浏览器打开。若链接显示源代码，进入 [GitHub 文件页](dist/DefenseCoach.html) 点击 **Download raw file**。也可以下载并解压项目，打开根目录的 `index.html`。训练过程不需要账号、API key 或服务器。查看外部参考资料时需要网络。
-
-| 模式 | 怎么练 | 怎么判断有进步 |
-| --- | --- | --- |
-| 单防计算 | 选择攻守牌，以同一条件比较自选八卡或全部 124 张 | 先判断能否无伤，再看费差。每次调 0.1 秒，对照锁塔、最后一发和主攻命中次数 |
-| AI 选牌 | 在单防计算页切换内置模型或导入自训参数 | 查看模型首选与规则对照，核对无伤时能否进一步省费 |
-| 实战判断 | 20 道题，每题给出当时已知条件、四张手牌和当前圣水。选择后比较三种解法 | 记录首次答对数和最近答错的题。开启「先口述」，说出下牌位置、时机和补牌条件 |
-| 记牌盲练 | 选速猪或飞桶作为对手，盯一张关键牌。逐张点击或选择 1.6 秒、0.9 秒节奏 | 看到 8–13 张合法出牌后，报出目标还差几张回手。复查最近一次出现位置以及实际过牌费用 |
-| 录像复盘 | 打开自己的对局录屏，定格、写下判断，再看结局。没有视频也可手动填 | 分别记是否化解、主攻伤害、法术伤害、亡语等其他塔伤和双方出费。可在录像打点测时并带回单防页，复盘笔记可导出 JSON |
-
-### 课程目录
-
-| 题号 | 对局主题 | 特别留意 |
-| --- | --- | --- |
-| 01–04 | 单猪、猪震与贴边猪 | 常规炮位，挤猪失败怎么补救，震波与骷髅兵的时机 |
-| 05–08 | 飞桶与骗滚木 | 后桶判读，何时可以把滚木交给别的目标，等级门槛 |
-| 09–12 | 单球、外绕球、樵夫球、矿球 | 第一枪目标，防空站位，临死炸弹，矿工落点 |
-| 13–16 | 普通与进化皇家巨人、皮卡槌、石头人 | 炮能活多久，谁负责拖时间，何时停下过牌留火球 |
-| 17–20 | 四卡轮转与残局 | 回手和有费是两件事，法术斩杀线，冰精灵能否挨一枪 |
-
-**训练题是根据资料编写的教学情境。** 同等级普通卡、普通公主塔是默认前提，特殊情况会另行写明。题目会给出这一组条件下的推荐，点击后可看替代解法的代价、操作要点、练习方法和出处。教学录像的链接指向对应对局章节，题目并非逐帧摘录。
-
-## 如何看结果
-
-一波的费差等于对方实际出费减去我方实际出费。回费、漏费和反打残兵会影响后续局面，仅凭局部费差无法得出双方实时余额。
-
-- **无伤赚费**需要确认威胁已化解、我方总塔伤为 0、费用差大于 0。
-- **主攻零命中**可用于分析操作。野猪零锤却吃到地震、气球没有投弹但亡语炸到塔，都达不到严格的无伤标准。
-- 缺少记录时，未知项不会被当作 0。已经知道受到伤害、平费或亏费时，仍可明确判为未达标。
-- 题目正确率、记牌表现和真实对局结果分别记录。答题正确率不能直接当作天梯胜率。
-
-## 资料与适用范围
-
-- [经典八卡与费用](https://clash.world/deck-building/hog-2-6-cycle-deck-guide-best-evo-and-hero-picks/) 和 [RoyaleAPI 四卡循环](https://royaleapi.com/blog/four-card-cycle) 用来核对卡组和轮转。当前记牌练习只覆盖没有镜像、特殊抽牌或技能干预的普通八卡序列。
-- [2.6 Hog Guide](https://github.com/thaibm/2.6-hog-guide/blob/main/hog-2.6-guide.md#cannon-placements)、[实战对局笔记](https://github.com/thaibm/2.6-hog-guide/blob/main/hog-2.6-matchups.md)、[6Dad 飞桶观察方法](https://ddocs.royaleapi.com/strategy/goblin-barrel-defense.html) 和 [Ian77 对局教学](https://www.youtube.com/watch?v=3CfB2vCnPOo) 提供练习思路。部分站位资料较早，建议在当前版本用友谊战校准。
-- 数值题注明卡等，采用 [crtool](https://crtool.app/en/units/earthquake/) 2026 年 12 月 3 日的基础卡数据快照。每题下有对应等级表。版本变化可对照 [Supercell 平衡公告](https://supercell.com/en/games/clashroyale/blog/release-notes/december-2026-balance-changes/)。进化炮、英雄火枪手、特殊塔兵等交互不能直接套用普通卡结论。
-
-## 批量分析
+Import either `policy.json` under **AI 选牌 → 导入模型**. For resuming, `--epochs` is the target total. The second command evaluates the best exported weights.
 
 ```bash
-node scripts/matrix.js --attack 野猪骑士 --defense 加农炮 --delay 1.1
-node scripts/matrix.js --attack 野猪骑士 --defense 加农炮 --sweep --out timing.csv
-node scripts/matrix.js --out single-defense.csv
+python -m training.run --out runs/local --device cpu --resume --epochs 80
+python -m training.run --out runs/local --evaluate
 ```
 
-[基础卡参数](coach/catalog.js) · [单防计算](coach/duel.js) · [批量导出](scripts/matrix.js) · [版本、误差与研究建议](docs/duels.md)
+**服务器 · GPU.** 在本地生成数据，将仓库和 JSONL 上传到已配置 [PyTorch CUDA](https://pytorch.org/get-started/locally/) 的服务器。使用已有 JSONL 时服务器无需 Node.js。
 
-## 隐私和开发
+Generate data locally, then transfer the repository and JSONL to a CUDA-enabled PyTorch environment with NumPy installed. No web port is required. The CUDA path has not been verified on physical GPU hardware in this release.
 
-录像只通过浏览器本地文件接口播放。自选八卡、作答和笔记在浏览器允许时存到本机，记牌计分只在当前会话有效。JSON 导出会包含笔记及关联录像的文件名、大小、修改时间和决策点，不含视频。重开页面要重新选择原录像。移动单文件、清理数据或更换浏览器可能丢失记录，重要笔记请提前导出。
+```bash
+node training/build-data.js --contexts 12600 --seed 2026 --out runs/shared.jsonl
+python -m training.run --device cuda --data runs/shared.jsonl --algorithm supervised --epochs 80 --batch 256 --out runs/gpu
+```
 
-本项目不连接游戏客户端，不采集实时画面，不依赖外部 AI 服务。判断题的反馈来自题库，录像内容与费用由玩家自行核对。此前的虚构规则实验保留在 [archive/v0.1](archive/v0.1/)，与本版课程分开。
+**复现实验 · Rebuild the benchmark.** 先生成六次训练，再复算首组的配对区间。
 
-开发建议使用 Node.js 20 或更新版本。修改 `coach/` 后，在项目根目录执行以下命令以更新单文件并验证它和源码一致。
+The first command trains six policies. The second compares the first pair on their shared holdout.
+
+```bash
+python -m training.benchmark --device cpu --out runs/benchmark
+python -m training.paired --data runs/benchmark/benchmark.jsonl --left runs/benchmark/bandit-2026/policy.json --right runs/benchmark/supervised-2026/policy.json --draws 5000 --seed 2026 --out runs/paired.json
+```
+
+**单防与校准 · Timing and calibration.** 第三行直接使用合成示例。第四行读取个人校准数据。
+
+The third command runs the synthetic example. The fourth requires your local calibration export, available via **录像校准 → 导出校准数据**.
+
+```bash
+node scripts/matrix.js --attack "Hog Rider" --defense Cannon --sweep --out timing.csv
+node scripts/matrix.js --out single-defense.csv
+node scripts/calibrate.js --demo
+node scripts/calibrate.js defense-calibration.json > calibration-report.json
+```
+
+**开发 · Development.** 修改源码后重新生成离线版和图表。
+
+Rebuild the offline bundle and the figure after source changes, then run the checks.
 
 ```bash
 node scripts/bundle.js
+node scripts/timing-figure.js
 node --test
 python -m unittest discover -s training -p "test_*.py" -v
 ```
 
-非官方玩家学习项目，与 Supercell 无隶属或赞助关系。Clash Royale 及相关名称归其权利人所有。
+## 数据与隐私 · Data and privacy
+
+卡牌数值来自 2026 年 12 月的 11 级基础卡快照，来源和局限列在[数据说明](docs/duels.md#资料与版本)。原始录像只在本机播放。复盘笔记导出含文件名和决策点，校准数据导出仅含匿名编号、牌名、七项条件和实测塔伤。浏览器可能清除本地数据，请提前备份。校准不修改原记录或网络参数。
+
+The level-11 base-card snapshot dates to December 2026. See [sources and assumptions](docs/duels.md#资料与版本). Video stays on your device. Replay notes include file metadata and decision times. Calibration exports contain IDs, cards, conditions and observed damage only. Back up local records before switching browsers. Calibration leaves original observations and neural weights unchanged.
+
+本项目供玩家赛后学习，离线运行，不接入游戏客户端。非官方玩家项目，未获 Supercell 赞助或背书。
+
+This unofficial fan project is for offline study between matches. It does not connect to the game client. It is unaffiliated with Supercell. [Fan Content Policy](https://supercell.com/en/fan-content-policy/) · [Archive](archive/v0.1/)

@@ -28,19 +28,19 @@ test('display precision does not cause double rounding at tenths', () => {
 
 // Exercise the player event bindings without a media decoder or real video.
 test('only loaded local files enable measurement and replacing a file clears the markers', () => {
-  const applied = [], n = {};
+  const applied = [], calibration = [], n = {}, fields = {};
   const element = () => ({value:'', validity:{valid:true}, classList:{toggle(){},add(){}},
     pause(){}, load(){}, removeAttribute(){}, replaceChildren(){}, append(){}, reset(){}});
   const root = {...element(),
     set innerHTML(html) {
       for (const [, key] of html.matchAll(/data-rp="(\w+)"/g)) n[key] = element();
-      n.form.elements = Object.assign([], {namedItem:element});
+      n.form.elements = Object.assign([], {namedItem:key=>fields[key]??=element()});
     },
     querySelector(query) { return n[query.split('"')[1]]; }
   };
   const g = {document:{createElement:element}, localStorage:{getItem:()=>null},
     URL:{createObjectURL:f=>'blob:'+f.name, revokeObjectURL(){}},
-    DuelUI:{applyDelay:d=>applied.push(d)}};
+    DuelUI:{applyDelay:d=>applied.push(d),toCalibration:(d,hp)=>calibration.push([d,hp])}};
   g.window = g;
   vm.runInNewContext(fs.readFileSync(require.resolve('../coach/replay.js'), 'utf8'), g);
   g.ReplayNotes.mount(root);
@@ -65,7 +65,18 @@ test('only loaded local files enable measurement and replacing a file clears the
   assert.equal(n.applyDelay.disabled, false);
   n.applyDelay.onclick();
   assert.deepEqual(applied, [0.8]);
+  n.toCalibration.onclick();
+  n.result.hidden=false;
+  for(const k of ['main','spell','other']){
+    const hp=k==='main'?317:0;
+    Object.assign(fields[k],{value:String(hp),valueAsNumber:hp});
+  }
+  n.toCalibration.onclick();
+  fields.other.value='';
+  n.toCalibration.onclick();
+  assert.deepEqual(calibration,[[0.8,null],[0.8,317],[0.8,null]]);
   open('two.mp4');
+  assert.ok(n.toCalibration.disabled);
   assert.ok(n.applyDelay.disabled);
   assert.equal(n.attackTime.textContent, '未标记');
   assert.equal(n.defenseTime.textContent, '未标记');

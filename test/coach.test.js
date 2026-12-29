@@ -60,8 +60,8 @@ test('published file is reproducible and does not require online scripts or exte
   const file = fs.readFileSync(path.resolve(__dirname,'../dist/DefenseCoach.html'),'utf8');
   assert.equal(file,bundle());
   assert.doesNotMatch(file,/<script[^>]*src=|<link rel="stylesheet"|\bfetch\s*\(|\bXMLHttpRequest\b/i);
-  assert.equal((file.match(/<script>/g)||[]).length,10);
-  assert.equal((file.match(/<style>/g)||[]).length,4);
+  assert.equal((file.match(/<script>/g)||[]).length,13);
+  assert.equal((file.match(/<style>/g)||[]).length,5);
 });
 
 // Exercise only the document bindings used by the judgment panel. This is not a video decoder test.
@@ -254,4 +254,105 @@ test('offline coach loads either example, imports JSON, rejects invalid replacem
   n.duelGap.value='5';n.duelGap.onchange();
   assert.equal(n.duelChoices.innerHTML,'');assert.match(n.duelInsight.textContent,/3.5 格/);
   n.duelReset.onclick();assert.match(n.duelChoices.innerHTML,/规则对照/);
+});
+
+test('jitter shows discrete risk and offers the nearest complete robust move',()=>{
+  const {nodes:n}=load({getItem:()=>null});
+  n.duelSec.value='1';n.duelSec.onchange();
+  assert.match(n.duelMarginNow.textContent,/3 \/ 5 档无伤 · 平均塔伤 126.8/);
+  assert.match(n.duelSafer.textContent,/0\.8 秒/);
+  n.duelSafer.onclick();
+  assert.equal(n.duelSec.value,'0.8');
+  assert.match(n.duelMarginNow.textContent,/5 \/ 5 档无伤/);
+  n.duelRadius.value='5';n.duelRadius.onchange();
+  assert.match(n.duelSafer.textContent,/0\.5 秒/);
+  n.duelReset.onclick();
+  assert.equal(n.duelRadius.value,'2');
+  assert.match(n.duelMarginNow.textContent,/3 \/ 3 档无伤/);
+  n.duelAttack.onclick();
+  n.duelOptions.onclick({target:{closest:()=>({dataset:{id:'Arrows'}})}});
+  assert.equal(n.duelMargin.hidden,true);
+  assert.equal(n.evAdd.disabled,true);
+});
+
+test('annotations, replay handoff, restore and demo isolation work in offline bundle',async()=>{
+  const memory=new Map();
+  const storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
+  const {nodes:n,downloads,ui}=load(storage);
+  assert.equal(ui.toCalibration(1,317),true);
+  assert.equal(n.evLab.open,true);
+  assert.equal(n.evHP.value,'317');
+  n.evMatch.value='M01';
+  n.evAdd.onclick();
+  assert.match(n.evCount.textContent,/我的记录 · 1/);
+  assert.match(n.evMetrics.innerHTML,/至少需要两局/);
+  assert.match(n.evTitle.textContent,/\+0\.1 秒/);
+  n.evAdd.onclick();
+  assert.match(n.evMessage.textContent,/请输入实际/);
+  n.evDemo.onclick();
+  assert.match(n.evCount.textContent,/合成示例/);
+  assert.equal(n.evTools.hidden,true);
+  assert.equal(n.evEntry.hidden,true);
+  assert.equal(ui.toCalibration(.9,0),true);
+  assert.equal(n.evHP.value,'0');
+  assert.equal(n.evTools.hidden,false);
+  n.evMatch.value='M02';
+  n.evAdd.onclick();
+  assert.match(n.evSupport.textContent,/2 局 · 2 条参与/);
+  assert.doesNotMatch(n.evMetrics.innerHTML,/至少需要/);
+  n.duelCases.onclick({target:{closest:()=>({dataset:{case:1}})}});
+  assert.match(n.evContext.textContent,/哥布林飞桶/);
+  n.evRows.onclick({target:{closest:()=>({dataset:{load:'0'}})}});
+  assert.match(n.evContext.textContent,/野猪骑士/);
+  assert.equal(n.duelSec.value,'1.0');
+  n.evExport.onclick();
+  n.evReport.onclick();
+  const raw=await downloads[0].blob.text(),records=JSON.parse(raw).records;
+  assert.equal(records.length,2);
+  assert.ok(records.every(r=>!r.id.startsWith('demo-')));
+  assert.doesNotMatch(raw,/video|filename|savedAt|notes/i);
+  const report=JSON.parse(await downloads[1].blob.text());
+  const temporary=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'coach-v6-'));
+  try{
+    const file=path.join(temporary,'defense-calibration.json');
+    fs.writeFileSync(file,raw);
+    const cli=require('../scripts/calibrate');
+    assert.deepEqual(JSON.parse(cli([file])),report);
+    fs.writeFileSync(file,JSON.stringify(report));
+    assert.throws(()=>cli([file]),/v1 JSON/);
+  }finally{fs.rmSync(temporary,{recursive:true,force:true});}
+  assert.equal(report.shift,1);
+  assert.equal(report.baseline.mae,158.5);
+  assert.equal(report.fit.mae,0);
+  assert.equal(report.cv.mae,158.5);
+  assert.equal(report.cv.falseSafe,1);
+  assert.ok(load(storage).nodes.evRows.innerHTML.includes('M02'));
+  const upload=async text=>{
+    n.evFile.files=[{size:text.length,text:async()=>text}];await n.evFile.onchange();
+  };
+  await upload(raw);
+  assert.match(n.evMessage.textContent,/跳过 2/);
+  const conflict=JSON.parse(raw);
+  conflict.records[0].observed=0;
+  await upload(JSON.stringify(conflict));
+  assert.match(n.evMessage.textContent,/未导入/);
+  conflict.records[0].match='<img>';
+  await upload(JSON.stringify(conflict));
+  assert.doesNotMatch(n.evRows.innerHTML,/<img>/);
+  assert.match(n.evCount.textContent,/我的记录 · 2/);
+  assert.equal(ui.toCalibration(.9,null),true);
+  assert.equal(n.evHP.value,'');
+});
+
+test('temporary storage preserves unreadable annotations, offers JSON and merges clean files',async()=>{
+  const {nodes:n,ui,downloads}=load({getItem:k=>k.includes('calibration')?'bad json':null,
+    setItem:()=>assert.fail('do not replace unreadable data')});
+  ui.toCalibration(1,0);n.evMatch.value='M01';n.evAdd.onclick();
+  assert.match(n.evStorage.textContent,/仅本页有效/);
+  n.evExport.onclick();
+  const text=await downloads[0].blob.text();
+  const {nodes:m}=load({getItem:()=>null,setItem(){}});
+  m.evFile.files=[{size:text.length,text:async()=>text}];await m.evFile.onchange();
+  assert.match(m.evMessage.textContent,/新增 1/);
+  assert.match(m.evRows.innerHTML,/M01/);
 });

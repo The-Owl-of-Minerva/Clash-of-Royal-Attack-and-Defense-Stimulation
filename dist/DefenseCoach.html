@@ -608,6 +608,79 @@ dialog::backdrop { background:#132c2dc0; }
 #duelAI { scroll-margin-top:18px; }
 
 </style>
+  <style>
+/* Timing sensitivity and replay evidence share the reporting palette. */
+#duelMargin { margin-top:16px; border-block:1px solid var(--line); padding:14px 0; font-size:13px; }
+#duelMargin label { font-weight:650; font-size:15px; }
+#duelMargin small { display:block; font-size:12px; color:var(--muted); }
+#duelMarginNow { margin:9px 0; }
+#duelStrip { display:flex; flex-wrap:wrap; gap:4px; }
+#duelStrip button { min-width:37px; flex:1; padding:5px 1px; border-radius:7px; background:#edf1ee; }
+#duelStrip .safe { background:#e5f4eb; color:var(--green); }
+#duelStrip .risk { background:#fcece3; color:var(--red); }
+#duelStrip [aria-pressed=true] { box-shadow:inset 0 0 0 1.5px currentColor; }
+#duelStrip button:hover { text-decoration:underline; }
+#duelStrip span { display:block; font-size:11px; }
+#duelSafer:disabled { opacity:1; color:var(--muted); }
+#duelSafer { text-align:left; margin:3px 0; }
+.ev-lab { margin-top:20px; background:white; border:1px solid var(--line); border-radius:16px; scroll-margin-top:12px; }
+#duelPanel .ev-lab>summary { padding:17px 26px; font-size:16px; }
+#evCount { margin-left:10px; font-size:13px; color:var(--muted); font-weight:400; }
+.ev-body { padding:0 26px 20px; }
+.ev-head { display:flex; align-items:center; gap:9px 14px; flex-wrap:wrap; }
+.ev-head h2,.ev-head h3 { font-size:17px; margin:0 auto 0 0; }
+.ev-head span,.ev-lab p { font-size:13px; color:var(--muted); }
+.ev-lab p { margin:8px 0; }
+.ev-lab p:empty { display:none; }
+.ev-body .ghost { padding:6px 12px; }
+#evEntry { padding:18px 20px; background:var(--soft); border-radius:13px; }
+#evContext { color:var(--deep); }
+.ev-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) auto; gap:12px 16px; align-items:end; margin-top:10px; }
+.ev-fields label { display:grid; gap:4px; font-size:13px; }
+.ev-fields input { background:#fff; border:1px solid #cadacf; border-radius:8px; padding:8px 12px; min-width:0; font-size:16px; }
+.ev-fields button { min-height:44px; }
+#evMessage { color:var(--deep); font-weight:600; }
+#evDemo[aria-pressed=true] { background:var(--deep); color:white; }
+#evResults { padding-top:16px; margin-top:16px; border-top:1px solid var(--line); }
+#evMetrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:12px; }
+#evMetrics>div { display:grid; background:#f4f7f3; border-radius:12px; padding:14px 18px; align-content:start; font-size:13px; }
+#evMetrics>div:last-child { background:var(--deep); color:white; }
+#evMetrics strong { font-size:25px; }
+#evMetrics small { font-size:12px; }
+#evChart { margin:14px 0; overflow:auto; }
+#evCurve { display:grid; grid-template-columns:repeat(11,minmax(40px,1fr)); gap:4px; align-items:end; text-align:center; font-size:12px; overflow:auto; padding:8px 0; }
+#evCurve small { font-size:11px; }
+#evCurve i { display:block; margin:4px 10%; background:#bdcec2; border-radius:4px 4px 0 0; }
+#evCurve .ev-chosen { color:var(--green); font-weight:bold; }
+#evCurve .ev-chosen i { background:var(--green); }
+.ev-scroll { overflow:auto; max-height:302px; }
+.ev-scroll table { border-spacing:0; width:100%; white-space:nowrap; text-align:right; font-size:13px; }
+.ev-scroll th,.ev-scroll td { padding:7px 9px; border-bottom:1px solid var(--line); }
+.ev-scroll th { background:#edf3ee; font-weight:600; position:sticky; top:0; }
+.ev-scroll :is(td,th):first-child,.ev-scroll :is(td,th):nth-child(2) { text-align:left; }
+.ev-scroll button { font-size:13px; }
+.ev-scroll button[data-remove],.ev-skip { color:var(--red); }
+.ev-skip { white-space:normal; min-width:160px; }
+#evTools { margin-top:12px; }
+@media(max-width:800px){
+  .ev-lab { margin-top:14px; }
+  #duelPanel .ev-lab>summary { padding:15px; }
+  .ev-body { padding:0 15px 15px; }
+  #evEntry { padding:13px; }
+  #evMetrics>div { padding:9px 8px; font-size:12px; }
+  #evMetrics strong { font-size:20px; }
+  #evMetrics small { font-size:11px; }
+}
+@media(max-width:540px){
+  .ev-fields { grid-template-columns:1fr 1fr; gap:8px; }
+  .ev-fields label { min-width:0; }
+  .ev-fields button { grid-column:1/-1; }
+  #evMetrics { gap:5px; }
+  #evCount { font-size:11px; }
+  #duelStrip button { min-width:31px; font-size:12px; }
+}
+
+</style>
 </head>
 <body>
 <header class="top">
@@ -617,7 +690,7 @@ dialog::backdrop { background:#132c2dc0; }
         <path d="M18 1 34 7V19Q33 30 18 37Q3 30 2 19V7Z" fill="#116951"/>
         <path d="M9 19 16 25 27 12M9 11H17" fill="none" stroke="#e8f5d1" stroke-width="3" stroke-linejoin="round"/>
       </svg>
-      <div>皇室战争防守训练室<small>DEFENSE LAB　/　05</small></div>
+      <div>皇室战争防守训练室<small>DEFENSE LAB　/　06</small></div>
     </div>
     <nav aria-label="训练模式" id="nav">
       <button data-tab="duel" aria-pressed="true">单防计算</button>
@@ -685,11 +758,63 @@ dialog::backdrop { background:#132c2dc0; }
         <div id="duelHeadline" aria-live="polite"></div>
         <div id="duelStats"></div>
         <div id="duelNeighbors" role="group" aria-label="相邻延迟的塔伤对比"></div>
+        <section id="duelMargin" aria-label="操作容错">
+          <div class="duel-top">
+            <label for="duelRadius">操作时间浮动</label>
+            <select id="duelRadius">
+              <option value="1">± 0.1 秒</option><option value="2" selected>± 0.2 秒</option>
+              <option value="3">± 0.3 秒</option><option value="4">± 0.4 秒</option><option value="5">± 0.5 秒</option>
+            </select>
+          </div>
+          <div id="duelMarginNow"></div>
+          <div id="duelStrip" role="group" aria-label="浮动范围内的各档塔伤"></div>
+          <button class="plain" id="duelSafer"></button>
+          <small>各档等可能，边界只算 0–4 秒内的档位。推荐仅比较完整窗口，优先无伤档数，再看最坏和平均塔伤。比例仅描述模型。</small>
+        </section>
         <div id="duelTimeline"></div>
         <div id="duelFindings"></div>
         <details class="duel-details"><summary>查看数值和逐次命中</summary><div id="duelTrace"></div></details>
       </article>
     </div>
+    <details class="ev-lab" id="evLab">
+      <summary>录像校准 <span id="evCount"></span></summary>
+      <div class="ev-body">
+        <div class="ev-head">
+          <h2>实战掉了多少塔血？</h2>
+          <button id="evDemo" class="ghost" aria-pressed="false">查看合成示例</button>
+        </div>
+        <p id="evGuide">在上方选好攻守牌、时机和交战条件，再填录像中的塔伤。限同版本、11 级普通卡、满血公主塔、同路单防。同一场对局的每一波都用同一编号。</p>
+        <div id="evEntry">
+          <strong id="evContext"></strong>
+          <div class="ev-fields">
+            <label>对局编号<input id="evMatch" type="text" maxlength="48" placeholder="如 M01" autocomplete="off"></label>
+            <label>实际总塔伤<input id="evHP" type="number" min="0" max="3052" step="1" placeholder="0–3052" inputmode="numeric"></label>
+            <button id="evAdd" class="primary">记录这一波</button>
+          </div>
+          <p id="evPreview"></p>
+        </div>
+        <p id="evMessage" role="status"></p>
+        <p id="evStorage"></p>
+        <div id="evResults" hidden>
+          <div class="ev-head"><h3 id="evTitle"></h3><span id="evSupport"></span></div>
+          <div id="evMetrics"></div>
+          <p id="evReadout"></p>
+          <details id="evChart">
+            <summary>检查 11 个时间偏移量和误差明细</summary>
+            <p>柱高表示平均绝对误差，越低越好。绿色标明全样本拟合的偏移量。若多个偏移量同样好，优先选最接近零的一个。</p>
+            <div id="evCurve" role="img" aria-label="各时间偏移量对应的平均绝对误差"></div>
+            <div id="evDetail" class="ev-scroll"></div>
+          </details>
+          <div id="evRows" class="ev-scroll"></div>
+        </div>
+        <div id="evTools" class="ev-head">
+          <button class="ghost" id="evImport">导入并合并 JSON</button>
+          <input type="file" id="evFile" accept=".json,application/json" hidden>
+          <button class="ghost" id="evExport">导出校准数据</button>
+          <button class="plain" id="evReport">导出评估报告</button>
+        </div>
+      </div>
+    </details>
     <section class="duel-comparison">
       <div class="duel-top duel-tablehead"><h2 id="duelAgainst"></h2>
         <div class="duel-tabs"><button id="duelMine" aria-pressed="true">我的八张</button><button id="duelAll" aria-pressed="false">全部 124 张</button></div>
@@ -784,6 +909,10 @@ dialog::backdrop { background:#132c2dc0; }
     <h3>先用单防计算做对照</h3>
     <p>选择进攻牌和防守牌，拖动滑块、输入秒数或用 ±0.1 按钮逐档比较。点图中的柱子或“下一处变化”查看临界时机。有的牌早放和晚放都能解，中间反而漏伤，留意分开的无伤区间。</p>
     <p>在录像复盘中标记起点和守牌生效的时间，把间隔带回单防计算。时间从攻方进入塔射程或塔边落地开始，终点是防守单位就位或法术开始生效。按下出牌按钮后，还可能有部署或飞行时间。特殊机制仅部分计入时会标记“需复核”。</p>
+    <h3>练习把时机留宽一点</h3>
+    <p>选「单猪」，把延迟设成 1.0 秒，在本次推算里选 ± 0.2 秒。看一眼哪两档会漏伤，再试推荐的 0.8 秒。这里的浮动由你设定，未测量你的手速。</p>
+    <h3>用录像校准</h3>
+    <p>在录像里记下攻守两个时刻后，点「去校准」。回单防页核对攻守牌和实际塔伤，给每局一个匿名编号。系统会试算前后各 0.5 秒的偏移，逐局留出检验。校准只作对照，不会修改原始记录、单防规则或模型权重。</p>
     <h3>把模型当成另一位选手</h3>
     <p>单防页下方的 AI 选牌实验提供两个已训练的模型。先想好你的防守方案，再比较模型、规则和自己的选择。两种模型都只学习单次出牌，未训练整场对局。点击卡名可以回看计算过程。自训模型从本机读取，不上传视频或笔记。</p>
     <h3>先做决定，再找证据</h3>
@@ -1598,6 +1727,395 @@ if(typeof module!=='undefined'&&module.exports)module.exports=models;else root.D
 
 </script>
 <script>
+// Uniform timing error on an existing 0.1 s sweep. No additional duels are run.
+(function(root,factory){
+  if(typeof module!=='undefined'&&module.exports)module.exports=factory();
+  else root.DefenseRobustness=factory();
+})(globalThis,function(){
+  'use strict';
+  const last=40;
+  const inRange=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
+
+  function summarize(points,tick,radius){
+    // At the selected cursor, condition on delays within the observed grid.
+    // Do not assign extra probability to 0 or 4 seconds by clamping each draw.
+    const start=Math.max(0,tick-radius),end=Math.min(last,tick+radius),n=end-start+1;
+    let zero=0,sum=0,worst=0;
+    for(let i=start;i<=end;i++){
+      const p=points[i];
+      if(!p||!Number.isFinite(p.effectiveDelay)||p.effectiveDelay<0||p.effectiveDelay>4||
+        !Number.isSafeInteger(p.damage)||p.damage<0||p.damage>3052||
+        p.status!==(p.damage===0?'clear':'leak')||
+        (p.delay!==undefined&&p.delay!==i/10))return null;
+      if(p.damage===0)zero++;
+      sum+=p.damage;
+      worst=Math.max(worst,p.damage);
+    }
+    return {tick,start,end,n,zero,zeroRate:zero/n,mean:sum/n,worst};
+  }
+
+  function analyze(points,tick,radius){
+    if(!Array.isArray(points))throw TypeError('时机结果必须是数组。');
+    if(points.length!==0&&points.length!==last+1)throw RangeError('需要完整的 41 档时机结果。');
+    if(!inRange(tick,last)||!inRange(radius,5))throw RangeError('时机和误差档数必须是范围内的整数。');
+    if(!points.length)return {current:null,best:null};
+    const current=summarize(points,tick,radius);
+    // Only compare full, equally sized windows. Break ties by how little the
+    // player needs to adjust their current timing, then favor the earlier one.
+    const compare=(a,b)=>b.zeroRate-a.zeroRate||a.worst-b.worst||a.mean-b.mean||
+      Math.abs(a.tick-tick)-Math.abs(b.tick-tick)||a.tick-b.tick;
+    let best=null;
+    for(let i=radius;i<=last-radius;i++){
+      const candidate=summarize(points,i,radius);
+      if(candidate&&(!best||compare(candidate,best)<0))best=candidate;
+    }
+    return {current,best};
+  }
+  return {analyze};
+});
+
+</script>
+<script>
+// A replay annotation is one labelled action. Several actions may share a match.
+(function(root,factory){
+  if(typeof module!=='undefined'&&module.exports)module.exports=factory(require('./duel'));
+  else root.DefenseCalibration=factory(root.Duel);
+})(globalThis,function(duel){
+  'use strict';
+  const MAX=500,format='defense-calibration-v1';
+  const cards=new Set(duel.cards.map(c=>c.id).filter(id=>id!=='Mirror'&&id!=='Clone'));
+  const identifier=s=>typeof s==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,47}$/.test(s);
+  const check=(ok,message)=>{if(!ok)throw new Error(message);};
+  function exact(obj,keys){
+    if(!obj||typeof obj!=='object'||Array.isArray(obj))return false;
+    const proto=Object.getPrototypeOf(obj);
+    return (!proto||!Object.getPrototypeOf(proto))&&Reflect.ownKeys(obj).length===keys.length&&
+      keys.every(k=>Object.hasOwn(obj,k));
+  }
+
+  function normalize(record){
+    check(exact(record,['id','match','attack','defense','options','observed']),
+      '单防记录缺少字段或包含额外信息。');
+    const {id,match,attack,defense,options,observed}=record;
+    check(identifier(id)&&identifier(match),
+      '样本与对局编号须为 1 至 48 位，以英文字母或数字开头，可包含点、下划线和短横线。');
+    check(cards.has(attack)&&cards.has(defense),'请选择目录中的基础卡，暂不支持镜像或克隆。');
+    check(Number.isInteger(observed)&&observed>=0&&observed<=duel.tower.hp,
+      '请记录实际塔伤，范围为 0 至 3052 的整数。');
+    check(exact(options,['delay','towers','pull','gap','approach','compact','charged']),
+      '请使用单防页的七项基础条件，不支持额外形态。');
+    const {delay,towers,pull,gap,approach,compact,charged}=options;
+    check(Number.isFinite(delay)&&delay>=0&&delay<=4&&delay===Math.round(delay*10)/10,
+      '生效延迟须为 0 至 4 秒，步长 0.1 秒。');
+    check([0,1,2].includes(towers)&&[0,2,3.5,5,7].includes(gap)&&
+      [null,0,1,2,3,4,5,6,8].includes(approach)&&[pull,compact,charged].every(x=>typeof x==='boolean'),
+      '请核对塔数、接敌距离、到塔时间及三个开关。');
+    return {id,match,attack,defense,options:{delay,towers,pull,gap,approach,compact,charged},observed};
+  }
+
+  function validated(records){
+    check(Array.isArray(records)&&records.length<=MAX,'请选择记录列表，最多 500 条。');
+    const ids=new Set();
+    return Array.from(records,(record,i)=>{
+      let r;
+      try{r=normalize(record);}
+      catch(error){throw new Error('第 '+(i+1)+' 条记录 · '+error.message);}
+      check(!ids.has(r.id),'第 '+(i+1)+' 条记录的样本编号重复。');
+      ids.add(r.id);
+      return r;
+    });
+  }
+  function pack(records){return {format,records:validated(records)};}
+  function unpack(obj){
+    check(exact(obj,['format','records'])&&obj.format===format,'请选择单防校准导出的 v1 JSON 文件。');
+    return validated(obj.records);
+  }
+
+  // Grid indices are expressed in tenths. All offsets are scored on the same rows.
+  const center=5,shifts=Array.from({length:11},(_,i)=>i-center);
+  function predictions({attack,defense,options},cache){
+    const start=Math.round(options.delay*10),damages=[];
+    for(const shift of shifts){
+      const tick=Math.max(0,Math.min(duel.delaySteps,start+shift));
+      const settings={...options,delay:tick/10};
+      const key=JSON.stringify([attack,defense,settings]);
+      if(!cache.has(key)){
+        const r=duel.calculate(attack,defense,settings);
+        const known=r.time!=null&&(r.status==='clear'||r.status==='leak')&&Number.isFinite(r.damage);
+        cache.set(key,known?r.damage:null);
+      }
+      const damage=cache.get(key);
+      if(damage===null)return {reason:(tick/10).toFixed(1)+' 秒档无完整时序或需复核，整条不参与拟合与评估。'};
+      damages.push(damage);
+    }
+    return {damages};
+  }
+
+  // Absolute errors are additive. Subtracting one match removes all its labels
+  // without re-running the solver or recomputing the entire grid for each fold.
+  function winner(totals,heldOut){
+    let best=center,min=Infinity;
+    for(let i=0;i<shifts.length;i++){
+      const loss=totals[i]-(heldOut?heldOut[i]:0);
+      // Ascending order retains the negative offset for a ±k tie.
+      if(loss<min||(loss===min&&Math.abs(shifts[i])<Math.abs(shifts[best]))){
+        best=i;
+        min=loss;
+      }
+    }
+    return best;
+  }
+  function metrics(samples,key){
+    let sum=0,absolute=0,squared=0,predictedZero=0,falseSafe=0;
+    const n=samples.length;
+    if(!n)return null;
+    for(const {row,observed} of samples){
+      const err=row[key]-observed;
+      sum+=err;
+      absolute+=Math.abs(err);
+      squared+=err*err;
+      if(row[key]===0){
+        predictedZero++;
+        if(observed>0)falseSafe++;
+      }
+    }
+    return {n,mae:absolute/n,rmse:Math.sqrt(squared/n),bias:sum/n,predictedZero,falseSafe,
+      falseSafeRate:predictedZero?falseSafe/predictedZero:null};
+  }
+
+  function analyze(records){
+    const totals=shifts.map(()=>0),groups=new Map(),cache=new Map(),samples=[];
+    const rows=validated(records).map(record=>{
+      const {id,match,observed}=record;
+      const {damages,reason=''}=predictions(record,cache);
+      const row={id,baseline:null,fit:null,cv:null,cvShift:null,reason};
+      if(!damages)return row;
+      if(!groups.has(match))groups.set(match,shifts.map(()=>0));
+      const errors=groups.get(match);
+      damages.forEach((damage,i)=>{
+        const loss=Math.abs(damage-observed);
+        errors[i]+=loss;
+        totals[i]+=loss;
+      });
+      row.baseline=damages[center];
+      samples.push({row,damages,match,observed});
+      return row;
+    });
+    const count=rows.length,usable=samples.length,matches=groups.size;
+    const best=winner(totals),folds=new Map();
+    if(matches>=2){
+      for(const [match,errors] of groups)folds.set(match,winner(totals,errors));
+    }
+    for(const {row,match,damages} of samples){
+      row.fit=damages[best];
+      if(folds.has(match)){
+        const index=folds.get(match);
+        row.cvShift=shifts[index];
+        row.cv=damages[index];
+      }
+    }
+    return {count,usable,matches,excluded:count-usable,shift:usable?shifts[best]:null,
+      baseline:metrics(samples,'baseline'),fit:metrics(samples,'fit'),
+      cv:matches>=2?metrics(samples,'cv'):null,rows,
+      curve:usable?shifts.map((shift,i)=>({shift,mae:totals[i]/usable})):[]};
+  }
+
+  return {MAX,normalize,analyze,pack,unpack};
+});
+
+</script>
+<script>
+// Local annotations and an isolated worked example. No filenames or replay text.
+(function(root){
+  'use strict';
+  const $=name=>document.getElementById('ev'+name);
+  const engine=root.DefenseCalibration;
+  const key='defense-coach.calibration.v1';
+  const fmt=n=>n==null?'—':n.toFixed(1);
+  const offset=t=>t==null?'—':(t>0?'+':'')+fmt(t/10);
+  const name=id=>root.Duel.get(id).name;
+  const message=text=>{$('Message').textContent=text;};
+  const example=[
+    ['A',1,317],['A',0.8,0],['B',1.1,317],['B',1,317],
+    ['C',0.9,317],['C',1.2,317],['D',0.9,0],['D',1,317]
+  ].map(([match,delay,observed],i)=>({
+    id:'demo-'+i,match,attack:'Hog Rider',defense:'Cannon',observed,
+    options:{delay,towers:1,pull:true,gap:3.5,approach:null,compact:true,charged:false}
+  }));
+
+  function mount(saveFile,restore){
+    let data=[],temporary=false,preview=false,summary,selection,readId=0;
+    try{
+      const raw=localStorage.getItem(key);
+      if(raw!=null)data=engine.unpack(JSON.parse(raw));
+    }catch{temporary=true;}
+    const active=()=>preview?example:data;
+    const save=(name,obj)=>saveFile([JSON.stringify(obj,null,2)],name,'application/json');
+    function commit(next){
+      const checked=engine.pack(next);
+      data=checked.records;
+      if(!temporary){
+        try{localStorage.setItem(key,JSON.stringify(checked));}
+        catch{temporary=true;}
+      }
+      refresh();
+    }
+    function sync(attack,defense,settings,result){
+      const {delay,towers,pull,gap,approach,compact,charged}=settings;
+      const allowed=!['Mirror','Clone'].some(x=>attack===x||defense===x)&&
+        !settings.attackGround&&!settings.defenseGround&&result.time!=null;
+      selection=allowed?{attack,defense,options:{delay,towers,pull,gap,approach,compact,charged}}:null;
+      $('Add').disabled=!allowed;
+      const title=`${name(attack)} → ${name(defense)} · ${fmt(delay)} 秒 · ${towers} 塔支援`;
+      $('Context').textContent=title+(allowed?' · 原始估计 '+result.damage+' 点':' · 请选有交战时序的基础形态，镜像和克隆不适用。');
+      const fitted=summary.shift;
+      let text='';
+      if(!preview&&allowed&&fitted!=null){
+        const shifted=Math.max(0,Math.min(40,Math.round(delay*10)+fitted))/10;
+        const r=root.Duel.calculate(attack,defense,{...selection.options,delay:shifted});
+        text=[r,result].every(x=>['clear','leak'].includes(x.status))?
+          `全样本偏移 ${offset(fitted)} 秒。代入 ${fmt(shifted)} 秒，估计塔伤 ${r.damage}，仅供比较。`:
+          '该情境有待复核的结果，不展示偏移后的估计。';
+      }
+      $('Preview').textContent=text;
+    }
+    let last=null;
+    function update(...args){
+      last=args;
+      sync(...args);
+    }
+    const rowsTable=(columns,body)=>`<table><thead><tr>${columns.map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody>${body}</tbody></table>`;
+    function renderMetrics(){
+      const {count,usable,excluded,matches,baseline,fit,cv,shift,curve}=summary;
+      $('Results').hidden=!count;
+      $('Title').textContent=!usable?'暂无可比较记录':'拟合偏移 '+offset(shift)+' 秒';
+      $('Support').textContent=`${matches} 局 · ${usable} 条参与 · ${excluded} 条未参与`;
+      const specs=[['原始估计',baseline],['全样本拟合',fit],['逐局留出',cv]];
+      $('Metrics').innerHTML=!usable?'':specs.map(([title,m])=>
+        `<div><span>${title} · MAE</span><strong>${fmt(m?.mae)}</strong><small>${m?
+          (m.predictedZero?'误判无伤 '+m.falseSafe+' / '+m.predictedZero:'无预测零伤样本'):'至少需要两局有效记录'}</small></div>`).join('');
+      let note='11 个偏移量须全部能算出完整结果。请在下表查看未参与的原因。';
+      if(usable){
+        const diff=cv?Math.round((baseline.mae-cv.mae)*10)/10:null;
+        const change=!cv?'多记录一局就能检验偏移能否用于另一局。':
+          diff===0?'逐局留出的平均绝对误差没有变化。':
+          '逐局留出时，每波平均绝对误差'+(diff>0?'减少':'增加')+fmt(Math.abs(diff))+' 点。';
+        note=change+' MAE 越低越好。误判无伤指预计零塔伤却实际掉血的条数，占所有预计零塔伤的记录。偏移只作对照。';
+      }
+      $('Readout').textContent=note;
+      $('Chart').hidden=!usable;
+      const max=Math.max(1,...curve.map(x=>x.mae));
+      $('Curve').innerHTML=curve.map(x=>`<div class="${x.shift===shift?'ev-chosen':''}" title="${offset(x.shift)} s · MAE ${fmt(x.mae)}">
+        <small>${fmt(x.mae)}</small><i style="height:${2+Math.round(x.mae/max*56)}px"></i><span>${offset(x.shift)}</span></div>`).join('');
+      $('Detail').innerHTML=rowsTable(['估计方式','MAE','RMSE','偏差（估计 − 实测）','误判无伤率'],
+        specs.map(([title,m])=>`<tr><td>${title}</td><td>${fmt(m?.mae)}</td><td>${fmt(m?.rmse)}</td>
+          <td>${fmt(m?.bias)}</td><td>${m?.falseSafeRate==null?'—':fmt(m.falseSafeRate*100)+'%'}</td></tr>`).join(''));
+    }
+    function refresh(){
+      const records=active();
+      summary=engine.analyze(records);
+      $('Count').textContent=preview?'合成示例 · 不保存':data.length?'我的记录 · '+data.length:'用实际塔伤检验 0.1 秒的差异';
+      $('Demo').textContent=preview?'回到我的记录':'查看合成示例';
+      $('Demo').setAttribute('aria-pressed',String(preview));
+      $('Entry').hidden=$('Tools').hidden=preview;
+      $('Storage').textContent=preview?'合成示例仅演示计算流程。未使用玩家录像，不会合并到个人数据。':
+        (temporary?'本地存储不可用或旧记录格式有误。当前新增记录仅本页有效，请及时导出。':
+        '只保存到当前浏览器，最多 500 条。导出不含视频、文件名或笔记。对局编号请用匿名英文或数字，如 M01。');
+      $('Export').disabled=$('Report').disabled=!data.length;
+      renderMetrics();
+      // User-entered match IDs have already passed the engine's ASCII allowlist.
+      const body=summary.rows.map((r,i)=>{
+        const d=records[i];
+        const values=r.reason?`<td colspan="3" class="ev-skip">${r.reason}</td>`:
+          `<td>${r.baseline}</td><td>${r.fit}</td><td>${r.cv==null?'—':r.cv+' ('+offset(r.cvShift)+'s)'}</td>`;
+        return `<tr><td>${d.match}</td><td><button class="plain" data-load="${i}">${name(d.attack)} → ${name(d.defense)} ↗</button></td>
+          <td>${fmt(d.options.delay)}s</td><td><b>${d.observed}</b></td>${values}
+          ${preview?'':'<td><button class="plain" data-remove="'+i+'">删除</button></td>'}</tr>`;
+      }).reverse().join('');
+      $('Rows').innerHTML=rowsTable(['局号','还原交战条件','延迟','实测','原始','拟合','留出（偏移）',...(preview?[]:['操作'])],body);
+      if(last)sync(...last);
+    }
+    function open(damage){
+      readId++;
+      if(preview){preview=false;refresh();}
+      $('Lab').open=true;
+      const known=Number.isInteger(damage)&&damage>=0&&damage<=3052;
+      $('HP').value=known?String(damage):'';
+      $('Match').value='';
+      message('已带入录像间隔。'+(known?'已预填塔伤，请核对。':'请填写实际塔伤。')+'确认上方攻守牌和交战条件后再记录。');
+      $('Lab').scrollIntoView({block:'start'});
+    }
+    $('Add').onclick=()=>{
+      if(preview||!selection)return;
+      try{
+        const raw=String($('HP').value??'').trim();
+        if(!raw)throw new Error('请输入实际塔伤，无伤请明确填 0。');
+        const record=engine.normalize({...selection,observed:Number(raw),match:$('Match').value.trim(),
+          id:'r'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11)});
+        commit([...data,record]);
+        $('HP').value='';
+        const result=summary.rows.at(-1);
+        message('已记录 '+record.match+'。'+(result.reason||'下一波若来自另一局，请更换对局编号。'));
+      }catch(e){message(e.message);}
+    };
+    $('Rows').onclick=e=>{
+      const button=e.target.closest('button');
+      if(!button)return;
+      const {load,remove}=button.dataset;
+      if(load!=null&&active()[load]){
+        restore(active()[load]);
+        message('已还原交战条件。实际塔伤和对局编号未修改。');
+      }else if(!preview&&data[remove]&&root.confirm('确认删除这条校准记录？')){
+        commit(data.filter((_,i)=>i!==Number(remove)));
+        message('已删除这一条，已重新计算。');
+      }
+    };
+    $('Demo').onclick=()=>{
+      readId++;
+      preview=!preview;
+      message('');
+      refresh();
+    };
+    $('Export').onclick=$('Report').onclick=function(){
+      if(!data.length||preview)return;
+      try{
+        if(this===$('Report'))save('calibration-report.json',{format:'defense-assessment-v1',...summary});
+        else save('defense-calibration.json',engine.pack(data));
+        message('已生成 JSON。数据文件可合并，评估报告仅供分析。');
+      }catch{message('浏览器无法保存文件，请先不要关闭页面。');}
+    };
+    $('Import').onclick=()=>$('File').click();
+    $('File').onchange=async()=>{
+      const file=$('File').files?.[0];
+      if(!file||preview)return;
+      const id=++readId;
+      try{
+        if(file.size>1024*1024)throw new Error('文件超过 1 MiB。');
+        const raw=await file.text();
+        if(id!==readId)return;
+        const incoming=engine.unpack(JSON.parse(raw));
+        const byId=new Map(data.map(x=>[x.id,x]));
+        for(const item of incoming){
+          const old=byId.get(item.id);
+          if(old&&JSON.stringify(old)!==JSON.stringify(item))throw new Error('同一编号对应不同内容，请核对文件。');
+          byId.set(item.id,item);
+        }
+        const count=byId.size-data.length;
+        if(count)commit([...byId.values()]);
+        message('新增 '+count+' 条，跳过 '+(incoming.length-count)+' 条相同记录。同名局号按同一局处理。');
+      }catch(e){
+        if(id===readId)message('未导入。'+(e instanceof SyntaxError?'请检查 JSON 格式。':e.message));
+      }finally{$('File').value='';}
+    };
+    refresh();
+    return {sync:update,open};
+  }
+  if(typeof module!=='undefined'&&module.exports)module.exports={example};
+  else root.DefenseEvidence={mount};
+})(globalThis);
+
+</script>
+<script>
 (function(root) {
   'use strict';
   const {cards,get,find,calculate,initial,sweep,delaySteps}=root.Duel;
@@ -1650,6 +2168,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=models;else root.D
       defenseSource:defense.source,attackGround:attack.ground,defenseGround:defense.ground});
     function reset() {
       $('TimingNote').textContent='';
+      $('Radius').value='2';
       [$('Delay').value,$('Towers').value,$('Gap').value,$('Approach').value]=['0','1','3.5',''];
       $('Pull').checked=$('Compact').checked=true;$('Charged').checked=false;
       choose(0);
@@ -1765,6 +2284,31 @@ if(typeof module!=='undefined'&&module.exports)module.exports=models;else root.D
       render();
     }
     const stepBy=n=>setTick(Math.round(Number($('Delay').value)*10)+n);
+    function margin(o){
+      const tick=Math.round(o.delay*10), radius=Number($('Radius').value);
+      const {points}=activeScan;
+      $('Margin').hidden=!points.length;
+      if(!points.length)return;
+      const {current,best}=root.DefenseRobustness.analyze(points,tick,radius);
+      const sec=i=>(i/10).toFixed(1);
+      $('MarginNow').textContent=current?
+        sec(current.start)+'–'+sec(current.end)+' 秒 · '+current.zero+' / '+current.n+
+        ' 档无伤 · 平均塔伤 '+current.mean.toFixed(1)+' · 最多 '+current.worst:
+        '窗口内有未生效或待复核的档位，暂不统计。';
+      const start=Math.max(0,tick-radius),end=Math.min(40,tick+radius);
+      $('Strip').innerHTML=points.slice(start,end+1).map((p,i)=>{
+        const t=i+start,unknown=p.status==='partial'||p.effectiveDelay==null;
+        const value=unknown?'—':p.damage;
+        return '<button data-tick="'+t+'" aria-pressed="'+(t===tick)+'" class="'+
+          (unknown?'off':value?'risk':'safe')+'" title="'+sec(t)+' 秒 · '+
+          (unknown?'需复核或未生效':value+' 点塔伤')+'"><b>'+value+'</b><span>'+sec(t)+'s</span></button>';
+      }).join('');
+      $('Safer').disabled=!best||best.tick===tick;
+      $('Safer').textContent=best?(best.tick===tick?'已在推荐档位':'试试 '+sec(best.tick)+' 秒')+
+        ' · '+best.zero+' / '+best.n+' 档无伤 · 最多 '+best.worst+' 点塔伤':'没有完整可比较的窗口';
+      $('Safer').onclick=()=>{if(best)setTick(best.tick);};
+    }
+    $('Radius').onchange=()=>margin(options());
     $('Earlier').onclick=()=>stepBy(-1);
     $('Later').onclick=()=>stepBy(1);
     $('Before').onclick=()=>setTick(previousChange);
@@ -1783,7 +2327,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=models;else root.D
     $('Sec').onkeydown=e=>{
       if(e.key==='Enter'){e.preventDefault();$('Sec').blur();}
     };
-    for(const id of ['Bars','Neighbors','Windows'])$(id).onclick=e=>{
+    for(const id of ['Bars','Neighbors','Windows','Strip'])$(id).onclick=e=>{
       const b=e.target.closest('button[data-tick]');
       if(b){
         const keyboard=e.detail===0;
@@ -1918,6 +2462,20 @@ if(typeof module!=='undefined'&&module.exports)module.exports=models;else root.D
       $('Ranking').innerHTML='<div class="duel-row duel-column"><span>防守选择</span><span>花费</span><span>塔伤</span><span>费差</span><span>判读</span></div>'+
         item(null,base)+list.map(x=>item(x.id,x.r)).join('');
     }
+    const evidence=root.DefenseEvidence.mount(saveFile,record=>{
+      const o=record.options;
+      attack=side(record.attack);defense=side(record.defense);
+      $('Towers').value=String(o.towers);$('Gap').value=String(o.gap);
+      $('Approach').value=o.approach==null?'':String(o.approach);
+      $('Pull').checked=o.pull;$('Compact').checked=o.compact;$('Charged').checked=o.charged;
+      setTick(Math.round(10*o.delay),'已还原所选记录的原始条件。');
+      $('Headline').scrollIntoView({block:'center'});
+    });
+    root.DuelUI.toCalibration=(seconds,damage)=>{
+      if(!root.DuelUI.applyDelay(seconds))return false;
+      evidence.open(damage);
+      return true;
+    };
     function render() {
       const o=options();
 
@@ -1926,6 +2484,8 @@ if(typeof module!=='undefined'&&module.exports)module.exports=models;else root.D
       $('Extras').innerHTML=extra(attack,'attack','攻方')+extra(defense,'defense','守方');
       const r=calculate(attack.id,defense.id,{...o,trace:true}),base=calculate(attack.id,null,o);
       timing(o,r,base);
+      margin(o);
+      evidence.sync(attack.id,defense.id,o,r);
       displayResult(r,base,o);
       compare(o,base);
     }
@@ -2708,8 +3268,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=models;else root.D
           <div class="rp-row">
             <strong data-rp="interval" role="status"></strong>
             <button type="button" class="rp-primary" data-rp="applyDelay">应用到单防</button>
+            <button type="button" class="rp-quiet" data-rp="toCalibration">去校准</button>
           </div>
-          <p>打点不写入笔记。仅带入 0～4 秒的延迟，不自动识别卡牌，请在单防页手动选择攻守牌。</p>
+          <p>打点不写入笔记。「去校准」带入 0～4 秒的间隔，三项塔伤都填好后还会预填合计值。请手动选择攻守牌，核对后再保存。</p>
         </section>
         <p class="rp-help">视频只在本机播放。记录和导出的 JSON 含文件名、大小、修改时间及决策点，不含视频内容。</p>
         <p class="rp-warning" data-rp="warning" role="status"></p>
@@ -2819,6 +3380,8 @@ if(typeof module!=='undefined'&&module.exports)module.exports=models;else root.D
       get('interval').textContent = result.label;
       get('interval').className = attackTime !== null && defenseTime !== null && result.delay === null ? 'rp-bad' : '';
       get('applyDelay').disabled = !active || result.delay === null || typeof window.DuelUI?.applyDelay !== 'function';
+      get('toCalibration').disabled = !active || result.delay === null ||
+        !!(editing && !sameFile(editing.video,source)) || typeof window.DuelUI?.toCalibration !== 'function';
     }
 
     function controls() {
@@ -2976,6 +3539,13 @@ if(typeof module!=='undefined'&&module.exports)module.exports=models;else root.D
       if (!ready || player.currentSrc !== url || delay === null) return;
       player.pause();
       window.DuelUI.applyDelay(delay);
+    });
+    click('toCalibration', () => {
+      const {delay} = measureDelay(attackTime, defenseTime);
+      if (get('toCalibration').disabled || !ready || player.currentSrc !== url || delay === null) return;
+      player.pause();
+      const damage = get('result').hidden ? null : metrics(snapshot()).damage;
+      window.DuelUI.toCalibration(delay,damage);
     });
     click('mark', () => {
       player.pause();

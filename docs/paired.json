@@ -1,0 +1,88 @@
+{
+  "format": "defense-paired-v1",
+  "difference": "left-minus-right",
+  "method": "paired-attack-cluster-percentile",
+  "dataDigest": "db5b72386ea08713cd552f8a413f56b1da7d7377f34f83cb0798a63bdf81f863",
+  "left": {
+    "algorithm": "bandit",
+    "trainingSeed": 2026,
+    "bestEpoch": 25
+  },
+  "right": {
+    "algorithm": "supervised",
+    "trainingSeed": 2026,
+    "bestEpoch": 25
+  },
+  "attacks": [
+    "Battle Healer",
+    "Berserker",
+    "Dark Prince",
+    "Elite Barbarians",
+    "Goblinstein",
+    "Ice Spirit",
+    "Royal Delivery",
+    "Royal Giant",
+    "Valkyrie"
+  ],
+  "contexts": 1800,
+  "threatened": 1569,
+  "draws": 5000,
+  "seed": 2026,
+  "metrics": {
+    "meanDamage": {
+      "left": 328.4761111111111,
+      "right": 315.195,
+      "difference": 13.281111111111102,
+      "interval95": [
+        -2.5682222222222024,
+        31.513805555555564
+      ],
+      "validDraws": 5000,
+      "supportingAttacks": 9
+    },
+    "meanCost": {
+      "left": 3.377222222222222,
+      "right": 3.4427777777777777,
+      "difference": -0.06555555555555559,
+      "interval95": [
+        -0.16388888888888872,
+        0.03277777777777774
+      ],
+      "validDraws": 5000,
+      "supportingAttacks": 9
+    },
+    "zeroRate": {
+      "left": 0.7211111111111111,
+      "right": 0.7233333333333334,
+      "difference": -0.0022222222222222365,
+      "interval95": [
+        -0.010555555555555528,
+        0.004444444444444449
+      ],
+      "validDraws": 5000,
+      "supportingAttacks": 9
+    },
+    "cleanTradeRate": {
+      "left": 0.21351179094964945,
+      "right": 0.19630337794773742,
+      "difference": 0.017208413001912032,
+      "interval95": [
+        0.0011267605633802796,
+        0.04319371727748691
+      ],
+      "validDraws": 5000,
+      "supportingAttacks": 9
+    },
+    "meanReward": {
+      "left": 0.46130994437469375,
+      "right": 0.46517520376377636,
+      "difference": -0.0038652593890826092,
+      "interval95": [
+        -0.012929060988956033,
+        0.0038087523149119415
+      ],
+      "validDraws": 5000,
+      "supportingAttacks": 9
+    }
+  }
+}

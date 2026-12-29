@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 366" width="1140" height="366" font-family="Arial, Noto Sans CJK SC, Microsoft YaHei, sans-serif" role="img" aria-labelledby="figtitle figdesc">
+<title id="figtitle">野猪骑士与加农炮 · Timing sensitivity</title>
+<desc id="figdesc">Modelled tower damage under uniform timing error. Moving the target delay from 1.0 to 0.8 seconds increases zero-damage outcomes from three to five out of five.</desc>
+<rect x="0" y="0" width="1140" height="366" rx="22" fill="#f7faf7"/>
+<rect x="0" y="0" width="1140" height="83" rx="20" fill="#122f2b"/>
+<rect x="0" y="42" width="1140" height="41" rx="0" fill="#122f2b"/>
+<text x="38" y="37" font-size="23" fill="white" font-weight="700" text-anchor="start">野猪骑士 → 加农炮</text>
+<text x="38" y="63" font-size="16" fill="#e3eee8" font-weight="500" text-anchor="start">Hog Rider vs. Cannon</text>
+<text x="1100" y="38" font-size="19" fill="white" font-weight="600" text-anchor="end">同一张防守牌，提前 0.2 秒</text>
+<text x="1100" y="63" font-size="16" fill="#e3eee8" font-weight="400" text-anchor="end">Same card, 0.2 seconds earlier</text>
+<text x="38" y="125" font-size="16" fill="#516965" font-weight="500" text-anchor="start">目标 / Target</text>
+<text x="245" y="125" font-size="16" fill="#516965" font-weight="500" text-anchor="middle">0.6 s</text>
+<text x="331" y="125" font-size="16" fill="#516965" font-weight="500" text-anchor="middle">0.7 s</text>
+<text x="417" y="125" font-size="16" fill="#516965" font-weight="500" text-anchor="middle">0.8 s</text>
+<text x="503" y="125" font-size="16" fill="#516965" font-weight="500" text-anchor="middle">0.9 s</text>
+<text x="589" y="125" font-size="16" fill="#516965" font-weight="500" text-anchor="middle">1.0 s</text>
+<text x="675" y="125" font-size="16" fill="#516965" font-weight="500" text-anchor="middle">1.1 s</text>
+<text x="761" y="125" font-size="16" fill="#516965" font-weight="500" text-anchor="middle">1.2 s</text>
+<text x="901" y="125" font-size="16" fill="#516965" font-weight="500" text-anchor="middle">无伤 / Zero</text>
+<text x="1048" y="125" font-size="16" fill="#516965" font-weight="500" text-anchor="middle">均值 / Mean</text>
+<text x="38" y="171" font-size="26" fill="#122f2b" font-weight="700" text-anchor="start">1.0 s</text>
+<text x="38" y="195" font-size="14" fill="#516965" font-weight="500" text-anchor="start">± 0.2 s</text>
+<rect x="207" y="142" width="76" height="59" rx="10" fill="#edf2ef"/>
+<rect x="293" y="142" width="76" height="59" rx="10" fill="#edf2ef"/>
+<rect x="379" y="142" width="76" height="59" rx="10" fill="#d4ecdf"/><text x="417" y="179" font-size="23" fill="#17654f" font-weight="700" text-anchor="middle">0</text>
+<rect x="465" y="142" width="76" height="59" rx="10" fill="#d4ecdf"/><text x="503" y="179" font-size="23" fill="#17654f" font-weight="700" text-anchor="middle">0</text>
+<rect x="551" y="142" width="76" height="59" rx="10" fill="#17654f"/><text x="589" y="179" font-size="23" fill="white" font-weight="700" text-anchor="middle">0</text>
+<rect x="637" y="142" width="76" height="59" rx="10" fill="#fbe1d4"/><text x="675" y="179" font-size="23" fill="#963821" font-weight="700" text-anchor="middle">317</text>
+<rect x="723" y="142" width="76" height="59" rx="10" fill="#fbe1d4"/><text x="761" y="179" font-size="23" fill="#963821" font-weight="700" text-anchor="middle">317</text>
+<text x="901" y="180" font-size="25" fill="#17654f" font-weight="700" text-anchor="middle">3 / 5</text>
+<text x="1048" y="180" font-size="25" fill="#122f2b" font-weight="700" text-anchor="middle">126.8</text>
+<text x="38" y="242" font-size="26" fill="#122f2b" font-weight="700" text-anchor="start">0.8 s</text>
+<text x="38" y="266" font-size="14" fill="#516965" font-weight="500" text-anchor="start">± 0.2 s</text>
+<rect x="207" y="213" width="76" height="59" rx="10" fill="#d4ecdf"/><text x="245" y="250" font-size="23" fill="#17654f" font-weight="700" text-anchor="middle">0</text>
+<rect x="293" y="213" width="76" height="59" rx="10" fill="#d4ecdf"/><text x="331" y="250" font-size="23" fill="#17654f" font-weight="700" text-anchor="middle">0</text>
+<rect x="379" y="213" width="76" height="59" rx="10" fill="#17654f"/><text x="417" y="250" font-size="23" fill="white" font-weight="700" text-anchor="middle">0</text>
+<rect x="465" y="213" width="76" height="59" rx="10" fill="#d4ecdf"/><text x="503" y="250" font-size="23" fill="#17654f" font-weight="700" text-anchor="middle">0</text>
+<rect x="551" y="213" width="76" height="59" rx="10" fill="#d4ecdf"/><text x="589" y="250" font-size="23" fill="#17654f" font-weight="700" text-anchor="middle">0</text>
+<rect x="637" y="213" width="76" height="59" rx="10" fill="#edf2ef"/>
+<rect x="723" y="213" width="76" height="59" rx="10" fill="#edf2ef"/>
+<text x="901" y="251" font-size="25" fill="#17654f" font-weight="700" text-anchor="middle">5 / 5</text>
+<text x="1048" y="251" font-size="25" fill="#122f2b" font-weight="700" text-anchor="middle">0.0</text>
+<rect x="38" y="292" width="1062" height="1" rx="0" fill="#c8dbd2"/>
+<text x="38" y="322" font-size="15" fill="#122f2b" font-weight="600" text-anchor="start">格内为预计塔伤，深绿为目标时机。</text>
+<text x="38" y="345" font-size="15" fill="#516965" font-weight="500" text-anchor="start">Cells show tower damage in HP. Dark green marks the target delay.</text>
+<text x="1100" y="322" font-size="15" fill="#122f2b" font-weight="600" text-anchor="end">11 级 · 单塔 · 成功拉扯 · 规则估算</text>
+<text x="1100" y="345" font-size="15" fill="#516965" font-weight="400" text-anchor="end">Level 11 · One tower · Successful pull · Model estimates</text>
+</svg>

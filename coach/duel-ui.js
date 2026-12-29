@@ -50,6 +50,7 @@
       defenseSource:defense.source,attackGround:attack.ground,defenseGround:defense.ground});
     function reset() {
       $('TimingNote').textContent='';
+      $('Radius').value='2';
       [$('Delay').value,$('Towers').value,$('Gap').value,$('Approach').value]=['0','1','3.5',''];
       $('Pull').checked=$('Compact').checked=true;$('Charged').checked=false;
       choose(0);
@@ -165,6 +166,31 @@
       render();
     }
     const stepBy=n=>setTick(Math.round(Number($('Delay').value)*10)+n);
+    function margin(o){
+      const tick=Math.round(o.delay*10), radius=Number($('Radius').value);
+      const {points}=activeScan;
+      $('Margin').hidden=!points.length;
+      if(!points.length)return;
+      const {current,best}=root.DefenseRobustness.analyze(points,tick,radius);
+      const sec=i=>(i/10).toFixed(1);
+      $('MarginNow').textContent=current?
+        sec(current.start)+'–'+sec(current.end)+' 秒 · '+current.zero+' / '+current.n+
+        ' 档无伤 · 平均塔伤 '+current.mean.toFixed(1)+' · 最多 '+current.worst:
+        '窗口内有未生效或待复核的档位，暂不统计。';
+      const start=Math.max(0,tick-radius),end=Math.min(40,tick+radius);
+      $('Strip').innerHTML=points.slice(start,end+1).map((p,i)=>{
+        const t=i+start,unknown=p.status==='partial'||p.effectiveDelay==null;
+        const value=unknown?'—':p.damage;
+        return '<button data-tick="'+t+'" aria-pressed="'+(t===tick)+'" class="'+
+          (unknown?'off':value?'risk':'safe')+'" title="'+sec(t)+' 秒 · '+
+          (unknown?'需复核或未生效':value+' 点塔伤')+'"><b>'+value+'</b><span>'+sec(t)+'s</span></button>';
+      }).join('');
+      $('Safer').disabled=!best||best.tick===tick;
+      $('Safer').textContent=best?(best.tick===tick?'已在推荐档位':'试试 '+sec(best.tick)+' 秒')+
+        ' · '+best.zero+' / '+best.n+' 档无伤 · 最多 '+best.worst+' 点塔伤':'没有完整可比较的窗口';
+      $('Safer').onclick=()=>{if(best)setTick(best.tick);};
+    }
+    $('Radius').onchange=()=>margin(options());
     $('Earlier').onclick=()=>stepBy(-1);
     $('Later').onclick=()=>stepBy(1);
     $('Before').onclick=()=>setTick(previousChange);
@@ -183,7 +209,7 @@
     $('Sec').onkeydown=e=>{
       if(e.key==='Enter'){e.preventDefault();$('Sec').blur();}
     };
-    for(const id of ['Bars','Neighbors','Windows'])$(id).onclick=e=>{
+    for(const id of ['Bars','Neighbors','Windows','Strip'])$(id).onclick=e=>{
       const b=e.target.closest('button[data-tick]');
       if(b){
         const keyboard=e.detail===0;
@@ -318,6 +344,20 @@
       $('Ranking').innerHTML='<div class="duel-row duel-column"><span>防守选择</span><span>花费</span><span>塔伤</span><span>费差</span><span>判读</span></div>'+
         item(null,base)+list.map(x=>item(x.id,x.r)).join('');
     }
+    const evidence=root.DefenseEvidence.mount(saveFile,record=>{
+      const o=record.options;
+      attack=side(record.attack);defense=side(record.defense);
+      $('Towers').value=String(o.towers);$('Gap').value=String(o.gap);
+      $('Approach').value=o.approach==null?'':String(o.approach);
+      $('Pull').checked=o.pull;$('Compact').checked=o.compact;$('Charged').checked=o.charged;
+      setTick(Math.round(10*o.delay),'已还原所选记录的原始条件。');
+      $('Headline').scrollIntoView({block:'center'});
+    });
+    root.DuelUI.toCalibration=(seconds,damage)=>{
+      if(!root.DuelUI.applyDelay(seconds))return false;
+      evidence.open(damage);
+      return true;
+    };
     function render() {
       const o=options();
 
@@ -326,6 +366,8 @@
       $('Extras').innerHTML=extra(attack,'attack','攻方')+extra(defense,'defense','守方');
       const r=calculate(attack.id,defense.id,{...o,trace:true}),base=calculate(attack.id,null,o);
       timing(o,r,base);
+      margin(o);
+      evidence.sync(attack.id,defense.id,o,r);
       displayResult(r,base,o);
       compare(o,base);
     }

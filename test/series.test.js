@@ -87,7 +87,7 @@ test('foreign, malformed and nonnumeric weights cannot enter the four-wave train
   }
 });
 
-function page(){
+function page(bundled=fixture(),intensive){
   const fields={};
   const panel={
     querySelector:q=>fields[q.split('"')[1]],
@@ -95,7 +95,7 @@ function page(){
       for(const [,key] of html.matchAll(/data-seq="(\w+)"/g))fields[key]={setAttribute(k,v){this[k]=v;}};
     }
   };
-  const sandbox={Duel:duel,DefenseFeatures:features,DefensePolicy:policy,DefenseSequenceExample:fixture(),
+  const sandbox={Duel:duel,DefenseFeatures:features,DefensePolicy:policy,DefenseSequenceExample:bundled,DefenseSequenceIntensive:intensive,
     Math:Object.assign(Object.create(Math),{random:()=>0})};
   vm.runInNewContext(fs.readFileSync(require.resolve('../coach/series'),'utf8'),sandbox);
   const mount=()=>sandbox.DefenseSeries.mount(panel);
@@ -166,4 +166,21 @@ test('the bundled model works in both practice pools without altering held-out m
   n.test.onclick();
   assert.match(n.quiz.innerHTML,/留出组/);
   assert.equal(n.model.innerHTML,label);
+});
+
+test('two bundled DQNs compare the same hand only after play and never grade a custom deck',async()=>{
+  const standard=series.validate(require('../coach/sequence-example'));
+  const intensive=series.validate(require('../coach/sequence-intensive'));
+  assert.equal(intensive.bankDigest,standard.bankDigest);
+  assert.deepEqual(intensive.attacks,standard.attacks);
+  assert.deepEqual(intensive.deck,standard.deck);
+  const {fields:n,click,upload}=page(standard,intensive);
+  assert.match(n.model.innerHTML,/加练模型/);
+  assert.doesNotMatch(n.quiz.innerHTML,/标准模型|加练模型/);
+  click({pick:'0'});
+  assert.match(n.quiz.innerHTML,/标准模型/);
+  assert.match(n.quiz.innerHTML,/加练模型/);
+  await upload(JSON.stringify(fixture()));
+  click({pick:'0'});
+  assert.doesNotMatch(n.quiz.innerHTML,/标准模型|加练模型/);
 });

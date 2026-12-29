@@ -1,4 +1,4 @@
-# Defense Lab 0.7 · Python 服务器训练包
+# Defense Lab 0.8 · Python 服务器训练包
 
 [English](#english) · [GitHub](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation) · [离线训练器 / Offline HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)
 
@@ -28,11 +28,13 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available()); pr
 | 一波中只能观察所选动作的回报 | `training.run --algorithm bandit` | `policy.json` | 单防计算 → AI 选牌 → 导入模型 |
 | 一波中能观察所有候选的回报 | `training.run --algorithm supervised` | `policy.json` | 单防计算 → AI 选牌 → 导入模型 |
 
-**四波练习，CPU 基准配置。** 固定种子 2026，40 轮，每轮 1,024 组。每组最多四波。每轮结束保存可恢复的检查点，按留出验证组的折扣回报选模型。
+**四波练习，增强档。** 固定种子 2026，120 轮，每轮 4,096 组。每组最多四波。每轮结束保存可恢复的检查点，按留出验证组的折扣回报选模型。
 
 ```bash
-python -u -m training.sequence --device cpu --seed 2026 --epochs 40 --out runs/series
+python -u -m training.sequence --device cpu --seed 2026 --profile intensive --out runs/series
 ```
+
+四波增强档使用 76 → 64 → 32 → 1 的网络，每次采集最多 256 组，每批更新使用 512 条经验，最多保留 65,536 条转移。每个种子训练 491,520 组，是原 40 × 1,024 基准的 12 倍。显式参数优先于预设，例如加 `--epochs 2` 可以先跑两轮。多种子程序和单独训练都可指定 `--profile intensive`。可选 `marathon` 设为 240 轮、每轮 8,192 组，本次未执行完整长跑。
 
 **GPU 服务器，较大批量示例。** 下列参数用于扩大单批计算量。训练速度与硬件有关，默认小网络也可用 CPU。首次生成规则表由 CPU 完成。显式要求 CUDA 时若显卡不可用会停止，`auto` 可退回 CPU。本版在 CPU 上验证，未实测 CUDA 吞吐量或显存需求。
 
@@ -57,32 +59,34 @@ python -m training.sequence --device cpu --deck "Knight" "Musketeer" "Tesla" "Fi
 **单步强化学习与监督对照。** 两次训练共用同一份 Python 生成的情境。可把 `cpu` 改为 `cuda`。
 
 ```bash
-python -m training.build_data --contexts 12600 --seed 2026 --out runs/shared.jsonl
-python -m training.run --device cpu --algorithm bandit --data runs/shared.jsonl --epochs 50 --out runs/bandit
-python -m training.run --device cpu --algorithm supervised --data runs/shared.jsonl --epochs 50 --out runs/full
+python -m training.build_data --contexts 63000 --seed 2026 --out runs/shared.jsonl
+python -m training.run --device cpu --algorithm bandit --data runs/shared.jsonl --profile intensive --head damage --out runs/bandit
+python -m training.run --device cpu --algorithm supervised --data runs/shared.jsonl --profile intensive --head reward --out runs/full
 python -m training.paired --data runs/shared.jsonl --left runs/bandit/policy.json --right runs/full/policy.json --out runs/paired.json
 ```
+
+单波增强档从 63,000 题中分出 45,000 题用于训练，每轮另复练 11,250 道高误差题，运行 150 轮。单步模型只复用已选动作。直接预测净回报用 `--head reward`，预测塔伤得分再扣已知费用用 `--head damage`。最大档 `--profile marathon` 可生成 252,000 个情境，训练 300 轮，本次未完整运行。指定 `--data` 后以文件实际规模为准。
 
 ### 3. 续训、复评和多种子实验
 
 在四波任务中，原目录里的 `bank.npz` 保存情境表，`last.npz` 包含最近一轮结束后的在线网络、目标网络、Adam 状态、回放缓冲区和已选最佳模型。`history.json` 记录每轮误差与验证回报。`sequence-metrics.json` 包含四种策略在同一组测试问题上的结果。
 
 ```bash
-python -m training.sequence --device cpu --out runs/series --resume --epochs 80
+python -m training.sequence --device cpu --out runs/series --resume --epochs 180
 python -m training.sequence --out runs/series --evaluate
 python -m training.sequence --device cpu --bank runs/series/bank.npz --out runs/new-seed --seed 2027 --epochs 40
 ```
 
-续训传目标总轮数，原配置从检查点恢复。示例 GPU 任务已经跑完 100 轮时，可用 `--device cuda --out runs/gpu --resume --epochs 150`。保留整个目录。首轮结束前中断时还没有检查点，可以换新目录用 `--bank` 复用生成好的表。换硬件、数值库或计算后端可能带来浮点差异。复评用导出的最佳轮次参数在 CPU 上计算。
+续训传目标总轮数，原配置从检查点恢复，省略 `--profile`。示例 GPU 任务已经跑完 100 轮时，可用 `--device cuda --out runs/gpu --resume --epochs 150`。保留整个目录。首轮结束前中断时还没有检查点，可以换新目录用 `--bank` 复用生成好的表。换硬件、数值库或计算后端可能带来浮点差异。复评用导出的最佳轮次参数在 CPU 上计算。
 
 一次复现三种划分的实验，默认种子为 2026、2027、2028。使用全新的输出目录。
 
 ```bash
-python -m training.sequence_benchmark --device cpu --out runs/four-wave
-python -m training.benchmark --device cpu --out runs/one-step
+python -m training.sequence_benchmark --profile intensive --device cpu --out runs/four-wave
+python -m training.benchmark --profile intensive --device cpu --out runs/one-step
 ```
 
-两份汇总为 `runs/four-wave/sequence.csv` 和 `runs/one-step/summary.csv`。可与仓库内的 `docs/sequence.csv` 和 `docs/benchmark.csv` 对照。可选测试命令为 `python -m unittest discover -s training -p "test_*.py" -v`。
+单波基准为两种算法各训练两种输出方式，按验证回报选优，生成 `selection.csv`。若需续训，使用 `reward/` 或 `damage/` 下的原始候选目录。两份汇总为 `runs/four-wave/sequence.csv` 和 `runs/one-step/summary.csv`。可与仓库内的 `docs/sequence.csv` 和 `docs/benchmark.csv` 对照。可选测试命令为 `python -m unittest discover -s training -p "test_*.py" -v`。
 
 ## 研究设计
 
@@ -98,10 +102,12 @@ python -m training.benchmark --device cpu --out runs/one-step
 **Run from the folder containing `training/`.** Extract this ZIP with `python -m zipfile -e DefenseTraining.zip defense-lab`, enter `defense-lab` and install `python -m pip install -r training/requirements.txt`. Python 3.11 or 3.12 with NumPy is sufficient for CPU work. The server needs no Node.js, browser, web port or remote service. For CUDA use a compatible PyTorch environment. Explicit `--device cuda` fails if no GPU is available. This release was checked on CPU.
 
 ```bash
-python -m training.sequence --device cpu --epochs 40 --out runs/series
+python -m training.sequence --device cpu --profile intensive --out runs/series
 python -m training.sequence --out runs/series --evaluate
-python -m training.sequence --device cpu --resume --epochs 80 --out runs/series
+python -m training.sequence --device cpu --resume --epochs 180 --out runs/series
 ```
+
+The intensive preset trains 4,096 four-wave episodes for each of 120 epochs. For the one-step task, use `python -m training.run --profile intensive --head damage --algorithm bandit --out runs/strong` for 63,000 hands split by attack identity. Each epoch replays an additional 25% of high-error observations. The optional marathon presets have not been benchmarked. Omit `--profile` when resuming or evaluating.
 
 Use a fresh output directory for a new run. Resume with the target total epoch count and preserve the full output folder. If training stopped before the first epoch finished, pass the completed `bank.npz` via `--bank` to a fresh run. `python -m training.sequence --help` lists the replay, target and network parameters. The larger GPU example above increases collection and minibatch sizes. No speedup is assumed.
 

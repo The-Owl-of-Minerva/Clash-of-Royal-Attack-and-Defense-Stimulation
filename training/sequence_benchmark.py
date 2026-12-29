@@ -38,12 +38,18 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out', type=Path, default=Path('runs/sequence-benchmark'))
     p.add_argument('--seeds', nargs='+', type=int, default=[2026, 2027, 2028])
-    p.add_argument('--epochs', type=int, default=40)
-    p.add_argument('--episodes', type=int, default=1024)
+    p.add_argument('--profile', choices=q.PROFILES, default='standard')
+    p.add_argument('--epochs', type=int)
+    p.add_argument('--episodes', type=int)
     p.add_argument('--eval-episodes', type=int, default=1800)
     p.add_argument('--device', choices=['auto', 'cpu', 'cuda'], default='cpu')
     p.add_argument('--deck', nargs=8)
     args = p.parse_args()
+    profile = q.PROFILES[args.profile]
+    if args.epochs is None:
+        args.epochs = 40 if args.profile == 'standard' else profile['epochs']
+    if args.episodes is None:
+        args.episodes = profile.get('episodes', q.DEFAULTS['episodes'])
     if len(set(args.seeds)) != len(args.seeds) or any(not 0 <= n < 2**32 for n in args.seeds):
         p.error('请选择不重复的 32 位非负整数种子')
     if args.out.exists() and any(args.out.iterdir()):
@@ -54,7 +60,8 @@ def main():
         extra = ['--deck', *args.deck] if args.deck else []
         if folders:
             extra.extend(['--bank', str(folders[0]/'bank.npz')])
-        q.run(q.arguments(['--out', str(folder), '--device', args.device, '--seed', str(seed),
+        q.run(q.arguments(['--profile', args.profile, '--out', str(folder),
+                           '--device', args.device, '--seed', str(seed),
                            '--epochs', str(args.epochs), '--episodes', str(args.episodes),
                            '--eval-episodes', str(args.eval_episodes), *extra]))
         folders.append(folder)

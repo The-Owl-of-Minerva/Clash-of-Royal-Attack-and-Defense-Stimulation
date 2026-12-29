@@ -19,6 +19,13 @@ FORMAT = 'defense-sequence-v1'
 DEFAULTS = dict(seed=2026, hidden=[48, 24], gamma=.95, lr=.001, episodes=1024,
                 eval_episodes=1800, collect=128, batch=256, capacity=16384, target_every=120,
                 updates=2)
+PROFILES = {
+    'standard': dict(epochs=30),
+    'intensive': dict(epochs=120, episodes=4096, collect=256, batch=512, capacity=65536,
+                      hidden=[64, 32]),
+    'marathon': dict(epochs=240, episodes=8192, collect=512, batch=1024, capacity=131072,
+                     hidden=[96, 64, 32]),
+}
 
 
 def arguments(argv=None):
@@ -26,7 +33,8 @@ def arguments(argv=None):
                                      formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('--out', type=Path, default=Path('runs/series'), help='Run directory')
     parser.add_argument('--device', choices=['auto', 'cpu', 'cuda'], default='auto', help='Optimizer backend')
-    parser.add_argument('--epochs', type=int, default=30, help='Total training epochs')
+    parser.add_argument('--profile', choices=PROFILES, help='Presets for new runs only')
+    parser.add_argument('--epochs', type=int, help='Total training epochs, default 30 for standard')
     parser.add_argument('--deck', nargs=8, metavar='ID', help='8 English card IDs (default Classic 2.6)')
     parser.add_argument('--bank', type=Path, help='Reuse a generated bank.npz for a new experiment')
     parser.add_argument('--hidden', type=int, nargs='+', help='Hidden widths, default 48 24')
@@ -37,7 +45,14 @@ def arguments(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--resume', action='store_true', help='Continue from last.npz')
     mode.add_argument('--evaluate', action='store_true', help='Re-evaluate exported weights on the fixed CPU holdout')
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.profile and (args.resume or args.evaluate):
+        parser.error('续训和复评会自动恢复配置，请省略 --profile')
+    profile = PROFILES[args.profile or 'standard']
+    for key, value in profile.items():
+        if getattr(args, key) is None:
+            setattr(args, key, value)
+    return args
 
 
 def settings(args, previous=None):

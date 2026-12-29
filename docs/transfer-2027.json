@@ -1,0 +1,386 @@
+{
+  "format": "defense-transfer-v1",
+  "difference": "new-minus-old",
+  "method": "paired-attack-cluster-percentile",
+  "dataSeed": 2026,
+  "oldDigest": "db5b72386ea08713cd552f8a413f56b1da7d7377f34f83cb0798a63bdf81f863",
+  "newDigest": "cf3f0ce460795b6350810d0de3a49dd6da8eadcfec678b5856b80c2e1fb1d59a",
+  "policies": {
+    "bandit": {
+      "oldBestEpoch": 17,
+      "newBestEpoch": 2,
+      "prefix": {
+        "attacks": [
+          "Archer Queen",
+          "Berserker",
+          "Flying Machine",
+          "Hog Rider",
+          "Ice Spirit",
+          "Knight",
+          "Lava Hound",
+          "Miner",
+          "Three Musketeers"
+        ],
+        "contexts": 1800,
+        "threatened": 1602,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": -51.19,
+            "interval95": [
+              -104.92502777777773,
+              -6.765222222222233
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 378.4577777777778,
+            "old": 429.6477777777778
+          },
+          "meanCost": {
+            "difference": 0.528888888888889,
+            "interval95": [
+              0.1100000000000001,
+              1.0033472222222222
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.1077777777777778,
+            "old": 2.578888888888889
+          },
+          "zeroRate": {
+            "difference": 0.0,
+            "interval95": [
+              -0.001666666666666668,
+              0.001666666666666668
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.5033333333333333,
+            "old": 0.5033333333333333
+          },
+          "cleanTradeRate": {
+            "difference": -0.003121098626716612,
+            "interval95": [
+              -0.01268230818008878,
+              0.0054163954153597154
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.1560549313358302,
+            "old": 0.15917602996254682
+          },
+          "meanReward": {
+            "difference": 7.864460349082947e-05,
+            "interval95": [
+              -0.008801775321778326,
+              0.00874825647473337
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.1955514394491911,
+            "old": 0.19547279484570027
+          }
+        }
+      },
+      "additional": {
+        "attacks": [
+          "Archer Queen",
+          "Berserker",
+          "Flying Machine",
+          "Hog Rider",
+          "Ice Spirit",
+          "Knight",
+          "Lava Hound",
+          "Miner",
+          "Three Musketeers"
+        ],
+        "contexts": 7200,
+        "threatened": 6397,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": -68.80180555555552,
+            "interval95": [
+              -129.67472222222227,
+              -20.42521180555559
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 370.32458333333335,
+            "old": 439.12638888888887
+          },
+          "meanCost": {
+            "difference": 0.52875,
+            "interval95": [
+              0.0822152777777778,
+              1.00028125
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.1981944444444443,
+            "old": 2.6694444444444443
+          },
+          "zeroRate": {
+            "difference": -0.0011111111111111183,
+            "interval95": [
+              -0.0019444444444444277,
+              -0.0002777777777777872
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.49166666666666664,
+            "old": 0.49277777777777776
+          },
+          "cleanTradeRate": {
+            "difference": -0.0057839612318274225,
+            "interval95": [
+              -0.01479706877113867,
+              0.001939061910917219
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.13475066437392527,
+            "old": 0.1405346256057527
+          },
+          "meanReward": {
+            "difference": 0.003949226308614023,
+            "interval95": [
+              -0.0036275400204790953,
+              0.012112432850731767
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.1816242894778649,
+            "old": 0.17767506316925089
+          }
+        }
+      }
+    },
+    "supervised": {
+      "oldBestEpoch": 9,
+      "newBestEpoch": 1,
+      "prefix": {
+        "attacks": [
+          "Archer Queen",
+          "Berserker",
+          "Flying Machine",
+          "Hog Rider",
+          "Ice Spirit",
+          "Knight",
+          "Lava Hound",
+          "Miner",
+          "Three Musketeers"
+        ],
+        "contexts": 1800,
+        "threatened": 1602,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": -59.141111111111115,
+            "interval95": [
+              -147.11430555555555,
+              7.764263888888884
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 357.3977777777778,
+            "old": 416.5388888888889
+          },
+          "meanCost": {
+            "difference": 0.4055555555555559,
+            "interval95": [
+              0.078888888888889,
+              0.7761249999999996
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.3644444444444446,
+            "old": 2.9588888888888887
+          },
+          "zeroRate": {
+            "difference": 0.0011111111111110628,
+            "interval95": [
+              0.0,
+              0.00277777777777778
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.505,
+            "old": 0.5038888888888889
+          },
+          "cleanTradeRate": {
+            "difference": -0.01248439450686642,
+            "interval95": [
+              -0.027222222222222228,
+              0.0006242197253433209
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.14294631710362046,
+            "old": 0.15543071161048688
+          },
+          "meanReward": {
+            "difference": 0.007652744741903389,
+            "interval95": [
+              -0.0031756995519002414,
+              0.02659351866775086
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.19420743767586018,
+            "old": 0.1865546929339568
+          }
+        }
+      },
+      "additional": {
+        "attacks": [
+          "Archer Queen",
+          "Berserker",
+          "Flying Machine",
+          "Hog Rider",
+          "Ice Spirit",
+          "Knight",
+          "Lava Hound",
+          "Miner",
+          "Three Musketeers"
+        ],
+        "contexts": 7200,
+        "threatened": 6397,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": -52.70180555555555,
+            "interval95": [
+              -129.73030902777776,
+              7.561458333333334
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 365.36930555555557,
+            "old": 418.0711111111111
+          },
+          "meanCost": {
+            "difference": 0.3906944444444447,
+            "interval95": [
+              0.069267361111111,
+              0.7441874999999996
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.446388888888889,
+            "old": 3.0556944444444443
+          },
+          "zeroRate": {
+            "difference": -0.0013888888888889395,
+            "interval95": [
+              -0.0029166666666666785,
+              -0.00013888888888888902
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.4909722222222222,
+            "old": 0.49236111111111114
+          },
+          "cleanTradeRate": {
+            "difference": -0.010317336251367826,
+            "interval95": [
+              -0.023957161391690532,
+              0.001802534577763371
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.12271377208066281,
+            "old": 0.13303110833203063
+          },
+          "meanReward": {
+            "difference": 0.0027479663222200468,
+            "interval95": [
+              -0.006027914206600857,
+              0.01688581492948448
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.1727331570059889,
+            "old": 0.16998519068376886
+          }
+        }
+      }
+    }
+  },
+  "trainingSeed": 2027,
+  "attacks": {
+    "train": [
+      "Archers",
+      "Baby Dragon",
+      "Balloon",
+      "Barbarian Barrel",
+      "Barbarian King",
+      "Barbarians",
+      "Bats",
+      "Battle Ram",
+      "Bomber",
+      "Dark Prince",
+      "Electro Dragon",
+      "Electro Spirit",
+      "Electro Wizard",
+      "Elite Barbarians",
+      "Executioner",
+      "Fire Spirit",
+      "Goblin Barrel",
+      "Goblin Gang",
+      "Goblins",
+      "Goblinstein",
+      "Golden Knight",
+      "Golem",
+      "Guards",
+      "Ice Golem",
+      "Magic Archer",
+      "Mega Minion",
+      "Mini P.E.K.K.A",
+      "Minion Giant",
+      "Minion Horde",
+      "Minions",
+      "Musketeer",
+      "P.E.K.K.A",
+      "Royal Delivery",
+      "Royal Giant",
+      "Royal Hogs",
+      "Rune Giant",
+      "Skeleton Army",
+      "Skeleton Dragons",
+      "Skeleton King",
+      "Skeletons",
+      "Spear Goblins",
+      "Spirit Empress",
+      "Wall Breakers",
+      "X-Bow",
+      "Zappies"
+    ],
+    "validation": [
+      "Battle Healer",
+      "Dart Goblin",
+      "Giant",
+      "Heal Spirit",
+      "Prince",
+      "Rascals",
+      "Ronin",
+      "Valkyrie",
+      "Wizard"
+    ],
+    "test": [
+      "Archer Queen",
+      "Berserker",
+      "Flying Machine",
+      "Hog Rider",
+      "Ice Spirit",
+      "Knight",
+      "Lava Hound",
+      "Miner",
+      "Three Musketeers"
+    ]
+  }
+}

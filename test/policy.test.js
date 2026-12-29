@@ -55,3 +55,23 @@ test('incompatible, non-finite or oversized policy weights cannot be used',()=>{
     assert.throws(()=>validate(p));
   }
 });
+
+test('damage score is bounded before cost, old models still use raw reward',()=>{
+  const p=structuredClone(examples.bandit);
+  const last=p.layers.at(-1);
+  last.w.forEach(row=>row.fill(0));
+  last.b[0]=2;
+  p.format='defense-policy-v1';
+  delete p.config.head;
+  const x=encode('Hog Rider','Cannon');
+  assert.equal(predict(validate(p),x),2);
+  p.config.head='damage';
+  assert.throws(()=>validate(p));
+  p.format='defense-policy-v2';
+  assert.equal(predict(validate(p),x),0.91);
+  assert.equal(predict(p,encode('Hog Rider',null)),1);
+  last.b[0]=-2;
+  assert.equal(predict(p,x),-1.09);
+  p.config.head='unknown';
+  assert.throws(()=>validate(p));
+});

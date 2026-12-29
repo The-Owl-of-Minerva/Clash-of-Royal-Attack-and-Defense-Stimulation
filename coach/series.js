@@ -3,8 +3,8 @@
 (function(root,factory){
   if(typeof module!=='undefined'&&module.exports)
     module.exports=factory(require('./duel'),require('./features'),require('./policy'));
-  else root.DefenseSeries=factory(root.Duel,root.DefenseFeatures,root.DefensePolicy,root.DefenseSequenceExample);
-})(globalThis,function(duel,features,policy,bundled){
+  else root.DefenseSeries=factory(root.Duel,root.DefenseFeatures,root.DefensePolicy,root.DefenseSequenceExample,root.DefenseSequenceIntensive);
+})(globalThis,function(duel,features,policy,bundled,intensive){
   'use strict';
   const H=4,HP=duel.tower.hp,ids=new Set(duel.cards.map(c=>c.id));
   const names=[...features.names,'hp_left','elixir','rounds_left','income','unspent','overflow',
@@ -166,6 +166,12 @@
     </div>`;
     const el=k=>panel.querySelector('[data-seq="'+k+'"]');
     let model,session,state,list,answered,history,scope,version=0;
+    // The shadow policy sees the very same legal actions before the user's play.
+    // A custom deck or split should never be compared against the bundled one.
+    const extra=intensive&&bundled&&intensive.bankDigest===bundled.bankDigest&&
+      JSON.stringify(intensive.deck)===JSON.stringify(bundled.deck)&&
+      JSON.stringify(intensive.attacks)===JSON.stringify(bundled.attacks)&&
+      intensive.config.gamma===bundled.config.gamma?validate(intensive):null;
     function load(m,mode='test'){
       const next=exercise(validate(m),Math.random,mode);
       model=m;session=next;scope=mode;
@@ -174,9 +180,13 @@
       el('all').textContent='全部 '+(train.length+validation.length+test.length)+' 种';
       for(const k of ['test','all'])el(k).setAttribute('aria-pressed',String(scope===k));
       const report=m.test;
+      const size=Number.isSafeInteger(m.config.episodes)&&m.config.episodes>0?
+        '每轮 '+m.config.episodes.toLocaleString('zh-CN')+' 组 · ':'';
       el('model').innerHTML=`<h3>${m===bundled?'内置':'自训'} Double DQN</h3>
-        <p>第 ${m.bestEpoch} / ${m.epochs} 轮 · 折扣系数 ${m.config.gamma}</p>
+        <p>${size}共 ${m.epochs} 轮，选用第 ${m.bestEpoch} 轮 · 折扣系数 ${m.config.gamma}</p>
         <p>${m===bundled?'合成留出组':'导入文件自报的留出组'} · ${report.episodes} 组的保塔率分别为模型 ${percent(report.model.survivalRate)}、单波贪心 ${percent(report.greedy.survivalRate)}、随机 ${percent(report.random.survivalRate)}。模型整组无伤率为 ${percent(report.model.cleanRate)}。</p>`;
+      if(m===bundled&&extra)el('model').innerHTML+=
+        `<p>同题对照 · 加练模型训练 ${extra.epochs} 轮，选用第 ${extra.bestEpoch} 轮，留出组保塔率 ${percent(extra.test.model.survivalRate)}。答题后显示两份模型的选择。</p>`;
       el('reset').disabled=m===bundled;
       restart();
     }
@@ -195,7 +205,9 @@
       if(answered||!user?.legal)return;
       const wave=session.waves[state.step];
       const after=advance(state,wave,user);
-      history.push({wave,user,ai:best(list),after});
+      const other=model===bundled&&extra?best(list.map(option=>option.legal?
+        {...option,score:policy.predict(extra,option.x)}:option)):null;
+      history.push({wave,user,ai:best(list),other,after});
       answered=true;
       render();
     }
@@ -211,11 +223,12 @@
         <span>${item.cost} 费${item.reason?' · '+item.reason:''}</span></button>`;
       let feedback='';
       if(answered){
-        const {ai,user,after}=last;
+        const {ai,user,after,other}=last;
         const tax=state.elixir-user.cost;
         feedback=`<div class="seq-feedback" role="status">
-          ${line('你的选择',user)}${ai===user?'<p>模型也选了这一手。</p>':line('模型首选',ai)}
-          <p>模型首选的 Q 值为 ${signed(ai.score)}，根据你出牌前的手牌和资源估计剩余各波的折扣回报。每波按你的选择结算。</p>
+          ${line('你的选择',user)}${other?line('标准模型',ai)+line('加练模型',other):
+            ai===user?'<p>模型也选了这一手。</p>':line('模型首选',ai)}
+          <p>${other?'标准模型':'模型'}首选的 Q 值为 ${signed(ai.score)}，根据你出牌前的手牌和资源估计剩余各波的折扣回报。每波按你的选择结算。</p>
           <strong>${done?(!after.hp?'塔血已耗尽，练习提前结束。':'四波已完成。'):'下波可用 '+after.elixir+' 费，回复 '+(after.elixir-tax)+' 费'+(tax+wave.income>10?'，溢出 '+(tax+wave.income-10)+' 费。':'。')}
           塔血剩余 ${after.hp}。</strong>
         </div>`;

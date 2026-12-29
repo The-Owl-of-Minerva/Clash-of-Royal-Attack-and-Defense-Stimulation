@@ -1,6 +1,6 @@
 # Defense Lab · 皇室战争防守训练室
 
-**v0.7**　[下载离线版 · Download HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)　·　[中文](#中文)　·　[English](#english)　·　[数学模型 · Methods](#methods)　·　[实验结果 · Results](#results)　·　[复现 · Reproduce](#reproduce)
+**v0.8**　[下载离线版 · Download HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)　·　[中文](#中文)　·　[English](#english)　·　[数学模型 · Methods](#methods)　·　[实验结果 · Results](#results)　·　[复现 · Reproduce](#reproduce)
 
 **[Python 服务器训练包 · DefenseTraining.zip](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseTraining.zip)**　·　[服务器运行说明 · Server guide](docs/server.md)　·　[四波结果 · Four-wave results](docs/sequence.csv)
 
@@ -12,9 +12,15 @@
 
 ## 中文
 
-用浏览器打开 [DefenseCoach.html](dist/DefenseCoach.html) 即可离线练习。若 GitHub 显示源码，点 **Download raw file** 后再打开。开发者也可解压[源码](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/archive/refs/heads/main.zip)，直接打开 `index.html`。网页内置两份单步模型和一份四波 Double DQN 模型，无需 Python、服务器或账号。
+用浏览器打开 [DefenseCoach.html](dist/DefenseCoach.html) 即可离线练习。若 GitHub 显示源码，点 **Download raw file** 后再打开。开发者也可解压[源码](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/archive/refs/heads/main.zip)，直接打开 `index.html`。网页内置两份单步模型及标准、加练两份四波 Double DQN 模型，无需 Python、服务器或账号。
 
-**先试新版「连续防守」。** 如果第一波用火球能无伤解掉，但打完只剩一费，你会交吗？每次先选牌，作答后才能看到模型在同一手牌、塔血和费用下会怎么选。「重做本组」复用起手和进攻顺序，可以只改变一次出牌决定，观察后面几波的差异。默认只抽取留出组，还可以切到全部适用进攻牌。
+**连续防守，每组四波。** 如果第一波用火球能无伤解掉，但打完只剩一费，你会交吗？每次先选牌，作答后才能看到标准模型和加练模型在同一手牌、塔血和费用下会怎么选。「重做本组」复用起手和进攻顺序，可以只改变一次出牌决定，观察后面几波的差异。默认只抽取留出组，还可以切到全部适用进攻牌。
+
+### 限时盲选 · 先做一组
+
+点「限时盲选」，先试 **4 秒 × 20 题**，熟悉后切到 **2 秒 × 40 题**。每次从四张守牌和不出牌里选一项。先比总塔伤，同伤再比费用，并列都算对。结算会把多掉的塔血、多花的费用和超时分开，再把错题打乱，不限时重练。每题的守牌延迟写在题面，答题快慢只影响是否超时。[练习建议](docs/practice.md)
+
+这版重新训练了两份单波模型和四波 Double DQN。用三组各 7,200 道新增留出题比较，单步强化学习的平均塔伤从 **379.66 降至 345.82**，平均防守费用从 **3.12 增至 3.25**。监督学习更愿意花费保塔。完整结果见[新旧同题比较](#results)。
 
 ### 第一练　让加农炮多打一发
 
@@ -45,9 +51,15 @@
 
 ## English
 
-Download the [standalone HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html) and open it in a browser. If GitHub shows source, choose **Download raw file**. Alternatively, open `index.html` from the extracted repository. Both editions include two one-step policies and a four-wave Double DQN and work offline. The interface is in Chinese. Card search accepts English names.
+Download the [standalone HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html) and open it in a browser. If GitHub shows source, choose **Download raw file**. Alternatively, open `index.html` from the extracted repository. Both editions include two one-step policies and two four-wave Double DQNs and work offline. The interface is in Chinese. Card search accepts English names.
 
-**Open 连续防守 (four-wave defense).** Decide how much elixir to save for later. The model reveals its choice only after you commit. Use **重做本组** to replay the same opening hand and attacks with a different sequence of decisions. Practice on held-out attacks or on the full eligible pool. The Python training package runs independently of the browser.
+**Open 连续防守 (four-wave defense).** Decide how much elixir to save for later. The standard and intensive models reveal their choices only after you commit. Use **重做本组** to replay the same opening hand and attacks with a different sequence of decisions. Practice on held-out attacks or on the full eligible pool. The Python training package runs independently of the browser.
+
+### Try a timed hand
+
+Open **限时盲选** and start with 20 questions at four seconds each. The fastest setting gives you two seconds per decision for 40 hands. Pick one of four cards (keys 1–4) or pass (0). Minimize tower damage, then cost. Ties count. The timer measures your decision time, while the printed delay determines when a card takes effect. Press N to advance. Review mistakes and timeouts without a clock before starting a new set.
+
+The new models trained on 45,000 hands per split. On 7,200 additional held-out hands per split, the bandit reduced average tower damage from **379.66 to 345.82** and spent **0.12 more elixir** on average. See [same-hand comparisons](#results) for the trade-offs.
 
 ### Try the timing drill
 
@@ -93,7 +105,7 @@ $$
 
 训练时，四张候选牌外加不出牌组成动作集。$a=0$ 表示不出牌。规则对照只在可用动作中求最大回报。
 
-Each training context offers four eligible cards and a pass action $a=0$. The rule oracle sees all available outcomes. The model learns a score for each action.
+Each training context offers four eligible cards and a pass action $a=0$. The rule oracle sees all available outcomes. The model scores each action. The timed drill uses a stricter damage-first rule and can disagree with the reward when all options leak.
 
 $$
 a_i^\star\in\arg\max_{a\in\mathcal A_i}R(D_{ia},C_{ia}),\qquad
@@ -102,38 +114,39 @@ $$
 
 ### 2. 网络与训练 · Network and feedback
 
-[60 个静态特征](coach/features.js)不含结算标签。两种方法共用 60 → 64 → 32 → 1 的网络和 Adam 更新。
+输入是 [60 个静态特征](coach/features.js)。增强档使用 96、64、32 个单元的三层 ReLU 网络和 Adam。两种输出分别直接预测净回报，或学习塔伤对应的得分，在选牌时再扣掉已知费用。后者将伤害项限制在合法区间内，避免重复计费。
 
-Both learners use the same [60 pre-outcome features](coach/features.js), two ReLU hidden layers, a linear head and Adam. The score estimates reward and can fall outside the probability range.
-
-$$
-h_1=\operatorname{ReLU}(xW_1+b_1),\qquad
-h_2=\operatorname{ReLU}(h_1W_2+b_2),\qquad
-Q_\theta(x)=h_2W_3+b_3.
-$$
-
-监督学习每轮使用每个情境的全部 $K=5$ 个回报。单步强化学习只用选中动作 $A_i$ 的回报。
-
-Supervised regression uses all $K=5$ labels per context per epoch. The bandit updates on the chosen action only.
+A 60 → 96 → 64 → 32 → 1 ReLU network produces a scalar $f_\theta(x)$ from pre-outcome features. The direct head fits net reward. The damage head fits the damage term, clips it to the known range at decision time and subtracts the observed cost once. Neither output is a probability.
 
 $$
-\mathcal L_{\mathrm{sup}}=\frac{1}{NK}\sum_{i=1}^{N}\sum_{a\in\mathcal A_i}
-\bigl(Q_\theta(x_{ia})-R_{ia}\bigr)^2
+y_{ia}^{(h)}=R_{ia}+h\cdot 0.03 C_{ia},\qquad
+Q_{ia}^{(h)}=\begin{cases}
+ f_\theta(x_{ia}) & h=0\quad (\text{reward}),\\
+ \operatorname{clip}(f_\theta(x_{ia}),-1,1)-0.03 C_{ia} & h=1\quad (\text{damage}).
+\end{cases}
 $$
 
-$$
-\mathcal L_{\mathrm{bandit}}=\frac{1}{N}\sum_{i=1}^{N}
-\bigl(Q_\theta(x_{iA_i})-R_{iA_i}\bigr)^2
-$$
+监督学习每次使用五个动作的全部标签。单步强化学习只拿到已选动作的回报。令 $S_i$ 为这次实际观察到的动作集合，基础损失与复练排序依据如下。
 
-第 $e$ 轮按下式探索。同一情境可在后续轮次选到不同动作，因此相同轮数不等于相同标签预算。
-
-At epoch $e$, the bandit samples uniformly during exploration. Repeated visits can expose different rewards. One decision ends the episode. Equal epochs give the supervised learner five times as many action labels.
+Supervision observes all five actions. A contextual bandit observes one selected action. For the observed set $S_i$, use mean squared error for training and the largest absolute error within that set to rank hands for replay.
 
 $$
-\epsilon_e=\max(0.12,\,0.85\cdot 0.91^{e-1}),\qquad
-P(A_i=a)=(1-\epsilon_e)\mathbf 1\{a=\hat a_i\}+\frac{\epsilon_e}{K}.
+\mathcal L_h=\frac{\sum_i\sum_{a\in S_i}(f_\theta(x_{ia})-y_{ia}^{(h)})^2}{\sum_i |S_i|},\qquad
+d_i=\max_{a\in S_i}|f_\theta(x_{ia})-y_{ia}^{(h)}|.
 $$
+
+每轮先保证每道训练题至少出现一次。每批按更新前的误差挑出难题，累计每轮额外复练 25%。单步模型复练原动作，不能偷看其他选项。探索率 $\epsilon_e$ 和学习率 $\eta_e$ 随轮次变化。
+
+Each epoch covers every training hand once. Interleaved replay adds 25% more hands from high-error observations in each minibatch. Replaying a bandit decision reuses the exact observed action and label. The model explores uniformly with probability $\epsilon_e$ and otherwise takes the highest-scoring action. The learning rate follows a fixed cosine schedule, including after a restart.
+
+$$
+\epsilon_e=\max(0.12,0.85\cdot 0.91^{e-1}),\quad
+\eta_e=\eta_1\left[0.55+0.45\cos\left(\pi\min\left(1,\frac{e-1}{H-1}\right)\right)\right].
+$$
+
+增强档 $H=150$，$\eta_1=0.0015$。复练增加了优化次数，未产生新的独立情境。监督学习每轮可见的动作标签数仍为单步方法的五倍。
+
+The intensive run uses $H=150$ and $\eta_1=0.0015$. Repeated labels do not count as independent examples. The supervised model receives five times as many action labels per epoch.
 
 ### 3. 操作容错 · Timing robustness
 
@@ -235,66 +248,84 @@ $$
 \left(Q_\theta(s,a)-y\right)^2.
 $$
 
-网络宽度为 76 → 48 → 24 → 1，采用 Adam，学习率 0.001，每 120 次更新同步目标网络。每轮按 $\epsilon_e=\max(0.08,0.85\cdot0.90^{e-1})$ 探索。缓存最多保留 16,384 条转移。
+加练模型的网络宽度为 76 → 64 → 32 → 1，采用 Adam，学习率 0.001，每 120 次更新同步目标网络。每轮按 $\epsilon_e=\max(0.08,0.85\cdot0.90^{e-1})$ 探索。缓存最多保留 65,536 条转移。
 
-The 76 → 48 → 24 → 1 network uses Adam at 0.001, hard target updates every 120 optimizer steps and uniform replay from the latest 16,384 transitions. Each collection step covers up to 128 active episodes, followed by two updates from batches of 256 once the buffer is ready.
+The intensive 76 → 64 → 32 → 1 network uses Adam at 0.001, hard target updates every 120 optimizer steps and uniform replay from the latest 65,536 transitions. Each collection step covers up to 256 active episodes, followed by two updates from batches of 512 once the buffer is ready.
 
 ## Results
 
 ### 四波任务 · Four-wave benchmark
 
-经典速猪卡组、单塔支援、允许建筑拉扯，保留至少四张守牌有完整时序且能生效的场景。默认有 2,270 个进攻牌与延迟组合，60 种进攻牌按 42 / 9 / 9 分组。三个种子各训练 40 轮，每轮 1,024 组。按验证集平均折扣回报选轮次，再用每种子 1,800 组留出问题比较四种策略。
+经典速猪卡组、单塔支援、允许建筑拉扯，保留至少四张守牌有完整时序且能生效的场景。默认有 2,270 个进攻牌与延迟组合，60 种进攻牌按 42 / 9 / 9 分组。标准档每个种子训练 40 轮，每轮 1,024 组。加练档每个种子训练 120 轮，每轮 4,096 组，累计 491,520 组，训练量为原来的 12 倍。按验证集平均折扣回报选轮次，再用每种子 1,800 组留出问题比较四种策略。
 
-Classic 2.6 Hog, one supporting tower and successful pulls give 2,270 attack–delay pairs. Each retains at least four supported defenders in the full deck. The 60 attacking cards split into 42 / 9 / 9 identities. Each seed runs 40 epochs of 1,024 episodes. Validation return selects the checkpoint. All strategies see the same 1,800 test schedules within each seed. The table averages [three splits](docs/sequence.csv).
+Classic 2.6 Hog, one supporting tower and successful pulls give 2,270 attack–delay pairs. Each retains at least four supported defenders in the full deck. The 60 attacking cards split into 42 / 9 / 9 identities. Each intensive run covers 120 epochs of 4,096 episodes, up from 40 epochs of 1,024 in the standard setting. Validation return selects the checkpoint. All strategies see the same 1,800 test schedules within each seed. The table averages three splits for the [standard](docs/sequence-standard.csv) and [intensive](docs/sequence.csv) runs.
 
 | 策略 · Policy | 守完四波 · Survival | 整组无伤 · Clean | 总塔伤 · HP lost | 总花费 · Cost | 折扣回报 · Return |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Double DQN | 49.09% | 1.13% | 2,337.29 | 7.95 | −0.696 |
+| 标准 · Double DQN | 49.09% | 1.13% | 2,337.29 | 7.95 | −0.696 |
+| 加练 · Intensive Double DQN | 48.61% | 1.04% | 2,336.26 | 8.07 | −0.722 |
 | 即时规则贪心 · Greedy | 56.07% | 1.69% | 2,211.21 | 7.04 | −0.534 |
 | 随机合法动作 · Random legal | 23.52% | 0.09% | 2,779.28 | 5.27 | −1.610 |
 | 始终不出牌 · Pass | 8.13% | 0.00% | 2,986.62 | 0.00 | −2.107 |
 
-**解读。** Double DQN 比随机选牌更常守完四波，但仍落后于能直接读取本波所有合法动作回报的贪心策略。后者不看未来。提前掉塔的组也进入分母，因此低花费可能来自较早结束。网页内置 2026 种子模型，显示单一划分结果。回费和进攻序列都是合成设定。
+**加练后没有稳定提升。** 2027 和 2028 划分的保塔率上升，2026 划分从 44.17% 降至 39.89%。三组平均保塔率下降 0.48 个百分点，平均折扣回报也降低了。两种模型均未超过能直接看到当前动作结算结果的贪心对照。网页保留 2026 标准模型，答题后并列显示 2026 加练模型的选择。每波按你的出牌推进，两份模型都只评价你当时的局面。导入自训模型后不做跨卡组对比。
 
-**Interpretation.** Double DQN survived more often than random play. The greedy baseline did better using privileged access to every current legal action's immediate reward. Neither policy sees future attacks. Early losses remain in the denominator and can lower total spend. The page bundles the 2026 checkpoint and reports that split alone. These figures measure synthetic exercises.
+**Interpretation.** Double DQN survived more often than random play. The greedy baseline did better using privileged access to every current legal action's immediate reward. Neither policy sees future attacks. Early losses remain in the denominator and can lower total spend. The intensive policy gained survival on two splits but lost on the 2026 split, with lower mean survival and return overall. The page keeps both 2026 checkpoints for side-by-side decisions on the same pre-play state. Only your own action advances the exercise. These figures measure synthetic exercises.
 
-### 三组实验均值 · Three paired splits
+### 单波新旧模型做同一批题 · Comparing one-step versions on identical hands
 
-固定数据种子 2026，生成 12,600 个规则情境。按**进攻牌**分组，在种子 2026、2027、2028 下分别训练 50 轮，用验证集平均回报选轮次。每组 45 / 9 / 9 张进攻牌，对应 9,000 / 1,800 / 1,800 个训练、验证、测试情境。
+固定数据种子 2026，生成 63,000 个不同情境。前 12,600 条逐行复现旧版。对 2026、2027、2028 三个划分，按进攻牌分组，每组 45 / 9 / 9 种，分别对应训练 45,000、验证 9,000、测试 9,000 题。每组测试集含 1,800 道旧题和 7,200 道新增题。测试进攻牌可以作为守牌在训练中出现。
 
-The same 12,600 synthetic contexts are split by **attack identity** for seeds 2026–2028. Each run uses 9,000 training, 1,800 validation and 1,800 test contexts. Validation reward selects a checkpoint over 50 epochs. A held-out attacker may still occur as a defender. The table averages [three paired splits](docs/benchmark.csv).
+The Python generator reproduced the 63,000-hand training file byte for byte. The original 12,600 hands form a verified prefix after the header. Each row below compares both versions on the same hands, then averages the three split-level metrics equally. The additional hands share the same held-out attack identities as the original hands. Splits may overlap. Reports for [2026](docs/transfer.json), [2027](docs/transfer-2027.json) and [2028](docs/transfer-2028.json) include attack-level paired intervals.
 
-| 选牌方式 · Policy | 平均塔伤 · HP ↓ | 费用 · Cost ↓ | 无伤 · Zero ↑ | 无伤赚费 · Clean trade ↑ | 回报 · Reward ↑ |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 单步强化学习 · Neural bandit | 373.43 | 3.05 | 54.91% | 17.37% | 0.2513 |
-| 监督学习 · Supervised | 356.80 | 3.31 | 54.96% | 16.67% | 0.2493 |
-| 随机 · Uniform random | 740.79 | 3.07 | 32.59% | 7.10% | −0.1264 |
-| 最低费 · Cheapest card | 781.23 | 2.24 | 30.44% | 13.89% | −0.1375 |
-| 不出牌 · Pass | 1286.13 | 0.00 | 7.94% | 0.00% | −0.4950 |
-| 已知回报 · Rule oracle | 292.40 | 2.81 | 55.63% | 24.59% | 0.2897 |
+| 情境 · Hands per split | 模型 · Policy | 塔伤 · HP ↓ | 花费 · Cost ↓ | 无伤率 · Zero ↑ | 无伤赚费率 · Clean trade ↑ | 回报 · Reward ↑ |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 旧题 1,800 · Original | 单步 · Bandit | 373.43 → 348.34 | 3.05 → 3.18 | 54.91% → 54.94% | 17.37% → 18.14% | 0.2513 → 0.2551 |
+| 旧题 1,800 · Original | 监督 · Supervised | 356.80 → 331.15 | 3.31 → 3.52 | 54.96% → 55.22% | 16.67% → 16.04% | 0.2493 → 0.2538 |
+| 新题 7,200 · Additional | 单步 · Bandit | 379.66 → 345.82 | 3.12 → 3.25 | 54.74% → 54.97% | 15.79% → 17.02% | 0.2455 → 0.2548 |
+| 新题 7,200 · Additional | 监督 · Supervised | 361.41 → 338.62 | 3.38 → 3.59 | 54.75% → 54.95% | 15.34% → 14.72% | 0.2438 → 0.2468 |
 
-无伤率统计全部测试情境。无伤赚费率仅统计不出牌会掉血的情境，三组分母依次为 1,569、1,602、1,800。
+**从左到右为 v0.6 / v0.7 共用的单波基线 → v0.8。** 新题上，单步模型平均少掉 33.84 点塔血，多花 0.12 费，无伤赚费率上升 1.22 个百分点。监督模型少掉 22.79 点，多花 0.21 费，无伤赚费率下降 0.62 个百分点。各组表现有差异，例如 2028 组的监督模型在新题上平均多掉 1.87 点。差值按未四舍五入的数值计算。
 
-Zero damage uses the whole test set. Clean trades require a played card, zero damage and a positive elixir trade, conditional on the tower taking damage if the player passes.
+**Each arrow runs from the v0.6 / v0.7 baseline to v0.8.** The bandit cut damage by 8.91% on additional hands while spending more. Its clean-trade rate rose by 1.22 percentage points. Supervision lost less HP on average but its clean-trade rate fell by 0.62 points. Changes use unrounded values. More training did not help every split.
+
+### 单波增强档 · Intensive one-step training
+
+共完成 **12 次 CPU 训练**，涵盖三种划分、两种反馈方式和两种输出，每次 150 轮。计入复练，每个模型累计练习 $(45{,}000+11{,}250)\times150=8{,}437{,}500$ 次，是旧版单次训练 450,000 次的 **18.75 倍**，共执行 33,000 次参数更新。测试集不参与轮次或输出选择。
+
+All 12 runs completed 150 epochs. For each split and learning method, validation reward selects the checkpoint and head. The bundled pair uses the prespecified 2026 split. Validation peaked at **epoch 4** for the bandit (damage) and **epoch 3** for supervision (reward). At epoch 150, validation rewards had dropped from 0.2409 to 0.1963 and from 0.2364 to 0.2079 respectively. See [all candidates](docs/selection.csv) and [test results](docs/benchmark.csv).
+
+以下为每组全部 9,000 道测试题上各项指标的三组均值。无伤率使用全部测试题。无伤赚费率只在不出牌会掉血的情境上统计，三组分母为 7,838、7,999、9,000。
+
+These averages use the full 9,000 test hands per split. A clean trade requires playing a cheaper card and taking zero damage on a hand where passing would have cost HP.
 
 $$
 T=\{i:D_{i0}>0\},\qquad
 \mathrm{CleanTrade}=\frac{\sum_{i\in T}\mathbf 1\{D_{i\hat a_i}=0,\ 0<C_{i\hat a_i}<E_i\}}{|T|}.
 $$
 
-### 内置模型的配对比较 · Paired comparison of the bundled policies
+| 选牌方式 · Policy | 平均塔伤 · HP ↓ | 费用 · Cost ↓ | 无伤 · Zero ↑ | 无伤赚费 · Clean trade ↑ | 回报 · Reward ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 单步强化学习 · Neural bandit | 346.32 | 3.23 | 54.97% | 17.24% | 0.2548 |
+| 监督学习 · Supervised | 337.12 | 3.57 | 55.00% | 14.99% | 0.2482 |
+| 随机 · Uniform random | 749.47 | 3.08 | 32.58% | 6.77% | −0.1285 |
+| 最低费 · Cheapest card | 789.25 | 2.24 | 29.73% | 13.73% | −0.1484 |
+| 不出牌 · Pass | 1297.68 | 0.00 | 8.01% | 0.00% | −0.4964 |
+| 已知回报 · Rule oracle | 294.99 | 2.84 | 55.68% | 24.17% | 0.2892 |
 
-下表只用 **2026 划分**，固定两份权重，按 9 种留出进攻牌配对重抽样 5,000 次。每次两模型使用相同的抽样次数。
+### 内置模型的配对比较 · Bundled policies
 
-The [paired report](docs/paired.json) uses only the **2026 split**, with both policies fixed. Resample its nine held-out attack IDs with replacement 5,000 times. Keep all rows for each sampled ID and use the same draws for both policies.
+下表只用 2026 划分的 9,000 题，比较新版单步与新版监督模型，固定权重后按进攻牌配对重抽样 5,000 次。
+
+The [paired report](docs/paired.json) compares the two new policies on the 2026 split. Sample nine held-out attack identities with replacement 5,000 times, retaining all hands for each sampled identity. Both policies use the same draws.
 
 | 指标 · Metric | 单步 − 监督 · Bandit − supervised | 95% 百分位区间 · Percentile interval |
 | --- | ---: | ---: |
-| 平均塔伤 · Mean HP lost | +13.28 | [−2.57, +31.51] |
-| 平均费用 · Mean cost | −0.066 | [−0.164, +0.033] |
-| 无伤率 · Zero damage | −0.22 pp | [−1.06, +0.44] pp |
-| 无伤赚费率 · Clean trade | +1.72 pp | [+0.11, +4.32] pp |
-| 回报 · Reward | −0.00387 | [−0.01293, +0.00381] |
+| 平均塔伤 · Mean HP lost | +11.76 | [+4.47, +22.22] |
+| 平均费用 · Mean cost | −0.266 | [−0.421, −0.135] |
+| 无伤率 · Zero damage | −0.23 pp | [−0.42, −0.06] pp |
+| 无伤赚费率 · Clean trade | +3.20 pp | [+0.47, +6.55] pp |
+| 回报 · Reward | +0.00150 | [−0.00550, +0.00849] |
 
 若 $m_g$ 为组 $g$ 在重抽样中出现的次数，$S_{g,L},S_{g,R}$ 为该组两模型的指标总和，$n_g$ 为合格样本数，则每次配对差为
 
@@ -305,23 +336,36 @@ $$
 I_{95}=[q_{0.025}(\Delta^\ast),q_{0.975}(\Delta^\ast)].
 $$
 
-**解读。** 三组里监督模型平均塔伤较低，单步模型平均花费较低。首组的塔伤和费用差区间都包含零。只有九个组，五项指标未经多重比较校正，且未计入重新训练的波动。没有实战胜率数据。
+**用哪个模型？** 看重省费时先试单步模型，愿意多交费用来保塔时对照监督模型。两者在首组测试上的回报差区间包含零。九种留出进攻牌、同一套合成规则、未校正的多项比较，无法推断实战胜率。
 
-**Interpretation.** Supervision lost less HP on average across splits. The bandit spent less elixir. Both corresponding intervals include zero on the first split. With nine clusters, five unadjusted comparisons and no retraining uncertainty, the results are exploratory. All scores use rule-generated labels. No ladder win rates were measured.
+**Choosing a model.** Try the bandit for lower spend and compare supervision for tower preservation. The reward interval includes zero. These exploratory intervals cover nine attack clusters, with no adjustment for multiple comparisons or retraining uncertainty. All outcomes come from the offline rules. No ladder win rates were measured.
 
 ## Reproduce
 
 **本地训练 · Local CPU.** 在项目根目录执行。也可解压 [Python 训练包](dist/DefenseTraining.zip)，进入包含 `training/` 的目录。训练只需 Python 3.11 / 3.12 和 NumPy，服务器不需要 Node.js。每个新任务使用空目录。
 
+**训练一份增强版单步模型 · Train one intensive bandit**
+
+安装依赖后，在仓库根目录执行。完整单波实验需要训练 12 份模型，只训练一个模型用下面的命令即可。网页已内置两份精选权重，直接练习不需要重训。
+
+The following commands train the 2026 damage-head bandit only. The browser includes both selected one-step policies and the four-wave model.
+
+```bash
+python -m pip install -r training/requirements.txt
+python -m training.run --device cpu --profile intensive --algorithm bandit --head damage --out runs/intensive
+```
+
+**四波增强档 · Four-wave intensive run**
+
 Run from the repository root or the extracted Python package with Python 3.11 or 3.12. Use an empty output directory for each new run. NumPy is sufficient for CPU training.
 
 ```bash
 python -m pip install -r training/requirements.txt
-python -u -m training.sequence --device cpu --epochs 40 --out runs/series
+python -u -m training.sequence --device cpu --profile intensive --out runs/series
 python -m training.sequence --out runs/series --evaluate
 ```
 
-连续防守页导入 `runs/series/sequence-policy.json`。要续训到 80 轮，使用 `python -m training.sequence --device cpu --resume --epochs 80 --out runs/series`。多种子实验用 `python -m training.sequence_benchmark --device cpu --out runs/four-wave`。
+连续防守页导入 `runs/series/sequence-policy.json`。要续训到 180 轮，使用 `python -m training.sequence --device cpu --resume --epochs 180 --out runs/series`。多种子实验用 `python -m training.sequence_benchmark --profile intensive --device cpu --out runs/four-wave`。
 
 Load `runs/series/sequence-policy.json` under **连续防守 → 导入模型**. The [server guide](docs/server.md) covers larger GPU batches, SSH sessions, custom decks, resuming and multi-seed runs.
 
@@ -348,16 +392,16 @@ Extract the training ZIP and run these commands in a CUDA-enabled PyTorch enviro
 ```bash
 python -m pip install -r training/requirements.txt
 python -u -m training.sequence --device cuda --episodes 8192 --collect 512 --batch 1024 --capacity 65536 --epochs 100 --out runs/gpu-series
-python -m training.build_data --contexts 12600 --seed 2026 --out runs/shared.jsonl
-python -m training.run --device cuda --data runs/shared.jsonl --algorithm supervised --epochs 80 --batch 256 --out runs/gpu
+python -m training.build_data --contexts 63000 --seed 2026 --out runs/shared.jsonl
+python -m training.run --device cuda --data runs/shared.jsonl --algorithm supervised --profile intensive --head reward --out runs/gpu
 ```
 
-**复现实验 · Rebuild the benchmark.** 先生成六次训练，再复算首组的配对区间。
+**复现实验 · Rebuild the benchmark.** 先跑三组各四次训练，再复算首组的配对区间。
 
-The first command trains six policies. The second compares the first pair on their shared holdout.
+For the four-wave benchmark, run `python -m training.sequence_benchmark --device cpu --profile intensive --out runs/four-wave`. The first command below fits 12 one-step candidates, two at a time on CPU. Use `--jobs 1` to reduce memory use. The second compares the selected pair on the first holdout. See the [training guide](docs/training.md) to reproduce comparisons with v0.6 or run the optional 252,000-hand profile.
 
 ```bash
-python -m training.benchmark --device cpu --out runs/benchmark
+python -m training.benchmark --device cpu --profile intensive --jobs 2 --out runs/benchmark
 python -m training.paired --data runs/benchmark/benchmark.jsonl --left runs/benchmark/bandit-2026/policy.json --right runs/benchmark/supervised-2026/policy.json --draws 5000 --seed 2026 --out runs/paired.json
 ```
 

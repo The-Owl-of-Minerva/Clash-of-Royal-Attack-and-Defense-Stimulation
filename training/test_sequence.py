@@ -31,6 +31,17 @@ class FourWaves(unittest.TestCase):
     def play(self, action):
         return self.bank.advance(self.state, np.array([action]), np.array([4]), np.array([2]))
 
+    def test_training_profiles_preserve_overrides_and_resume(self):
+        args = q.arguments(['--profile', 'intensive'])
+        cfg = q.settings(args)
+        self.assertEqual(args.epochs * cfg['episodes'], 491520)
+        self.assertEqual((cfg['collect'], cfg['batch'], cfg['capacity']), (256, 512, 65536))
+        self.assertEqual(cfg['hidden'], [64, 32])
+        self.assertEqual(q.settings(q.arguments(['--resume', '--epochs', '180']), cfg), cfg)
+        short = q.arguments(['--profile', 'marathon', '--epochs', '2', '--episodes', '16'])
+        self.assertEqual((short.epochs, q.settings(short)['episodes']), (2, 16))
+        self.assertEqual(q.settings(q.arguments([]))['hidden'], [48, 24])
+
     def test_budget_eligibility_pass_and_cycle(self):
         x, legal = self.bank.observe(self.state)
         self.assertEqual(x.shape, (1, 5, len(NAMES)))

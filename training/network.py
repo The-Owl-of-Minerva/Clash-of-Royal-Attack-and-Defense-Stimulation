@@ -85,8 +85,8 @@ class _MLP:
         """Return one unrestricted score per row, as a float32 NumPy vector."""
         return self._host(self._forward(X)[-1][:, 0])
 
-    def update(self, X, y):
-        """Apply one minibatch update and return the pre-update mean squared error."""
+    def update(self, X, y, *, return_errors=False):
+        """Optionally return pre-update absolute errors for supervised replay."""
         values = self._forward(X)
         y = np.asarray(y, dtype=np.float32, order="C")
         n = values[0].shape[0]
@@ -107,6 +107,8 @@ class _MLP:
         if not math.isfinite(result):
             raise FloatingPointError("non-finite MSE, check inputs and learning rate")
         self._adam(grads)
+        if return_errors:
+            return result, np.abs(self._host(residual[:, 0]))
         return result
 
     def _adam(self, grads):

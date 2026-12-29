@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 
 from .run import atomic_write
-from .experiment import FORMAT, REWARD, evaluate, export_scores, load_data, partition
+from .experiment import policy_format, REWARD, evaluate, export_scores, load_data, partition
 import numpy as np
 
 METRICS = ('meanDamage', 'meanCost', 'zeroRate', 'cleanTradeRate', 'meanReward')
@@ -27,7 +27,7 @@ def read_policy(path, data):
     if path.stat().st_size > 5 * 1024 * 1024:
         raise ValueError('模型文件超过 5 MiB')
     p = json.loads(path.read_text(encoding='utf-8'))
-    if (p['format'] != FORMAT or p['reward'] != REWARD
+    if (p['format'] != policy_format(p['config']) or p['reward'] != REWARD
             or p['featureNames'] != data.meta['names'] or p['featureVersion'] != data.meta['version']):
         raise ValueError('模型、奖励或特征版本不一致')
     if p['dataDigest'] != data.digest or p['dataSeed'] != data.meta['seed']:
@@ -60,7 +60,7 @@ def read_policy(path, data):
 def predict(p, data, rows, utility):
     actions = []
     for start in range(0, len(rows), 2048):
-        scores = export_scores(p['layers'], data.x[rows[start:start + 2048]])
+        scores = export_scores(p['layers'], data.x[rows[start:start + 2048]], p['config'].get('head', 'reward'))
         if not np.isfinite(scores).all():
             raise ValueError('模型分数无效')
         actions.append(scores.argmax(axis=1))

@@ -60,8 +60,8 @@ test('published file is reproducible and does not require online scripts or exte
   const file = fs.readFileSync(path.resolve(__dirname,'../dist/DefenseCoach.html'),'utf8');
   assert.equal(file,bundle());
   assert.doesNotMatch(file,/<script[^>]*src=|<link rel="stylesheet"|\bfetch\s*\(|\bXMLHttpRequest\b/i);
-  assert.equal((file.match(/<script>/g)||[]).length,15);
-  assert.equal((file.match(/<style>/g)||[]).length,6);
+  assert.equal((file.match(/<script>/g)||[]).length,17);
+  assert.equal((file.match(/<style>/g)||[]).length,7);
 });
 
 // Exercise only the document bindings used by the judgment panel. This is not a video decoder test.
@@ -80,7 +80,7 @@ function load(storage) {
   const downloads=[];
   document.body={appendChild(){}};
   document.createElement=()=>({click(){downloads.push({name:this.download,blob:this.href});},remove(){}});
-  const g={document,localStorage:storage,scrollTo(){},Blob,URL:{createObjectURL:b=>b,revokeObjectURL(){}},setTimeout:f=>f()};
+  const g={document,clearInterval,localStorage:storage,scrollTo(){},Blob,URL:{createObjectURL:b=>b,revokeObjectURL(){}},setTimeout:f=>f()};
   g.window=g;
   const context=vm.createContext(g);
   for(const [,script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(script,context);
@@ -355,4 +355,28 @@ test('temporary storage preserves unreadable annotations, offers JSON and merges
   m.evFile.files=[{size:text.length,text:async()=>text}];await m.evFile.onchange();
   assert.match(m.evMessage.textContent,/新增 1/);
   assert.match(m.evRows.innerHTML,/M01/);
+});
+
+test('the offline challenge tab runs an untimed hand and keeps it across tab switches',()=>{
+  const {nodes:n,tabs}=load({getItem:()=>null});
+  const open=name=>tabs.find(b=>b.dataset.tab===name).onclick();
+  open('challenge');
+  assert.equal(n.challengePanel.hidden,false);
+  n.chSeconds.value='0';
+  n.chSize.value='10';
+  n.chStart.onclick();
+  assert.equal(n.chClock.textContent,'不限时');
+  assert.equal((n.chHand.innerHTML.match(/data-pick=/g)||[]).length,5);
+  const question=n.chTitle.textContent;
+  open('duel');
+  assert.equal(n.challengePanel.hidden,true);
+  open('challenge');
+  assert.equal(n.chTitle.textContent,question);
+  n.chHand.onclick({target:{closest:()=>({dataset:{pick:'4'}})}});
+  assert.match(n.chFeedback.innerHTML,/塔伤/);
+  assert.match(n.chHand.innerHTML,/最优/);
+  n.chNext.onclick();
+  assert.notEqual(n.chTitle.textContent,question);
+  n.chEnd.onclick();
+  assert.equal(n.chClock.textContent,'已完成 1 / 10');
 });

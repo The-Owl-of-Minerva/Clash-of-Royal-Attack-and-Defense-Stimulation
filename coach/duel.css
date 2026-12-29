@@ -148,19 +148,29 @@
 #duelModelNote:empty,#duelChoices:empty { display:none; }
 #duelModelNote { color:var(--deep); }
 #duelChoices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:15px 0 9px; }
-.policy-choice { display:grid; gap:4px; padding:14px 16px; background:white; border:1px solid #cddbd0; border-radius:11px; text-align:left; font-size:13px; }
+.policy-choice { display:grid; min-width:0; overflow-wrap:anywhere; gap:4px; padding:14px 16px; background:white; border:1px solid #cddbd0; border-radius:11px; text-align:left; font-size:13px; }
 .policy-choice:first-child { color:white; background:var(--deep); border-color:var(--deep); }
-.policy-choice span { opacity:0.9; }
+.policy-choice>span { opacity:0.9; }
+.policy-scores { display:flex; flex-wrap:wrap; gap:2px 16px; border-top:1px solid var(--line); padding-top:7px; margin-top:4px; font-size:12px; }
+.policy-choice:first-child .policy-scores { border-color:#ffffff40; }
 .policy-choice strong { font-size:18px; }
 .policy-choice:disabled { opacity:1; }
 .policy-choice:enabled:hover strong { text-decoration:underline; }
 .policy-box details { padding-top:10px; border-top:1px solid var(--line); }
+.policy-results { width:min(100%,580px); border-collapse:collapse; font-size:13px; text-align:right; }
+.policy-results caption { color:var(--deep); text-align:left; font-weight:650; }
+.policy-results th,.policy-results td { padding:5px 8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+.policy-results th { font-weight:500; }
+.policy-results th:first-child { text-align:left; }
+.policy-results tbody tr:first-child { color:var(--deep); font-weight:650; background:#e0eee5; }
 @media(max-width:540px){
   .policy-box { padding:13px; }
   .policy-bar h3 { width:100%; }
   #duelChoices { gap:7px; }
   .policy-choice { font-size:12px; padding:10px; }
   .policy-choice strong { font-size:15px; }
+  .policy-results { font-size:12px; }
+  .policy-results th,.policy-results td { padding:5px 2px; }
 }
 .ai-jump { color:#f0f9db; font-weight:650; font-size:13px; margin-left:auto; }
 #duelAI { scroll-margin-top:18px; }

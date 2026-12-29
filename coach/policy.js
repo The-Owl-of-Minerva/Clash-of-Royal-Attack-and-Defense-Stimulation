@@ -13,7 +13,10 @@
   const number=n=>Number.isFinite(n)&&Math.abs(n)<10000;
   const vector=(arr,size)=>Array.isArray(arr)&&arr.length===size&&arr.every(number);
   function validate(p){
-    check(p?.format==='defense-policy-v1'&&p.reward==='clear-sqrt-cost-v1','请选择训练目录中的 policy.json。');
+    const head=p?.config?.head??'reward';
+    const compatible=(head==='reward'&&p?.format==='defense-policy-v1')||
+      (head==='damage'&&p?.format==='defense-policy-v2');
+    check(compatible&&p.reward==='clear-sqrt-cost-v1','请选择训练目录中的 policy.json。');
     check(p.featureVersion===features.version&&Array.isArray(p.featureNames)&&
       p.featureNames.length===features.names.length&&p.featureNames.every((name,i)=>name===features.names[i]),
       '特征版本或顺序不一致，请用同一版训练器重新导出。');
@@ -52,6 +55,12 @@
       for(let j=0;j<h.length;j++)for(let k=0;k<y.length;k++)y[k]+=h[j]*w[j][k];
       if(i<model.layers.length-1)for(let k=0;k<y.length;k++)y[k]=Math.max(0,y[k]);
       h=y;
+    }
+    // Match Python inference. The damage head predicts the bounded damage
+    // term only, so subtract known cost once, after clipping the raw output.
+    if(model.format==='defense-policy-v2'){
+      const cost=Math.round(10*x[features.names.indexOf('defense_cost')]);
+      return Math.max(-1,Math.min(1,h[0]))-0.03*cost;
     }
     return h[0];
   }

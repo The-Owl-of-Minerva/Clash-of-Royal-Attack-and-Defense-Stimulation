@@ -260,12 +260,38 @@
     const currentModel=()=>modelKey==='custom'?custom:builtins[modelKey];
     const algorithm=p=>p.config.algorithm==='bandit'?'单步强化学习':'监督学习';
     const pct=v=>(100*v).toFixed(1)+'%';
+    const count=new Intl.NumberFormat('zh-CN');
+    function modelCard(p){
+      const {train,validation,test}=p.contexts;
+      const {replay,schedule}=p.config;
+      // Imported v1 policies may lack these optional settings. Only render known values.
+      const settings=[p.config.head==='damage'?'模型单独预测塔伤得分，再扣除出牌费用':'模型直接预测含费用的回报'];
+      if(Number.isFinite(replay)&&replay>0&&replay<=1)
+        settings.push('每轮加练 '+count.format(Math.floor(train*replay))+' 个难例（设定比例 '+Number((100*replay).toFixed(2))+'%）');
+      if(schedule==='cosine')settings.push('学习率按余弦曲线调整');
+      const row=(title,m)=>`<tr><th scope="row">${title}</th><td>${pct(m.zeroRate)}</td>
+        <td>${m.meanDamage.toFixed(1)}</td><td>${m.meanReward.toFixed(3)}</td></tr>`;
+      return `<p><strong>${algorithm(p)}</strong> · 训练 ${count.format(train)} 个情境，共 ${p.epochs} 轮。根据 ${count.format(validation)} 个验证情境的平均回报，选用第 ${p.bestEpoch} 轮。${settings.length?settings.join('，')+'。':''}</p>
+        <table class="policy-results">
+          <caption>${modelKey==='custom'?'导入文件自报':'内置模型'} · 留出测试 ${count.format(test)} 个情境</caption>
+          <thead><tr><th scope="col">选牌方式</th><th scope="col">无伤率</th><th scope="col">平均塔伤</th><th scope="col">平均回报</th></tr></thead>
+          <tbody>${row('模型',p.test.model)}${row('随机',p.test.random)}${row('规则最优',p.test.oracle)}</tbody>
+        </table>
+        <p>无伤率只统计规则推算中塔伤为零的比例，不代表实战胜率。规则最优会比较所有可用动作的结算回报。</p>`;
+    }
+    function advice(top,best){
+      if(top.id===best.id)return '模型首选在这组候选中已达到最高规则回报。';
+      const damage=best.damage-top.damage,cost=best.cost-top.cost,gain=best.reference-top.reference;
+      const change=best.id?'改选'+get(best.id).name:'改为不出牌';
+      const hp=damage===0?'塔伤不变':(damage<0?'少掉 ':'多掉 ')+Math.abs(damage)+' 点塔血';
+      const spend=cost===0?'费用不变':(cost<0?'省 ':'多花 ')+Math.abs(cost)+' 费';
+      const delta=gain<0.001?'不足 0.001':gain.toFixed(3);
+      return change+'，预计'+hp+'，'+spend+'，规则回报提高 '+delta+'。';
+    }
     function showPolicy(o,base,list){
       const p=currentModel();
       const compare=policy.compare(p,attack.id,o,base,list);
-      const metrics=p.test;
-      $('ModelCard').innerHTML=`<p><strong>${algorithm(p)}</strong> · 训练 ${p.contexts.train} 组，验证 ${p.contexts.validation} 组，测试 ${p.contexts.test} 组。采用第 ${p.bestEpoch} / ${p.epochs} 轮。</p>
-        <p>测试集零塔伤比例 · 模型 ${pct(metrics.model.zeroRate)}，随机 ${pct(metrics.random.zeroRate)}。模型平均塔伤 ${metrics.model.meanDamage.toFixed(1)}。这些数字来自${modelKey==='custom'?'导入文件的自报结果':'内置模型的留出测试'}，不代表实战胜率。</p>`;
+      $('ModelCard').innerHTML=modelCard(p);
       if(compare.reason){
         $('Choices').innerHTML='';
         $('Insight').textContent=compare.reason;
@@ -276,15 +302,11 @@
       const top=ranked[0];
       const item=(q,title)=>`<button class="policy-choice" ${q.id?'data-id="'+q.id+'"':'disabled'}>
         <span>${title}</span><strong>${name(q)}${q.id?' ↗':''}</strong>
-        <span>估计塔伤 ${q.damage} · 花费 ${q.cost}</span></button>`;
-      const agree=Math.abs(top.reference-best.reference)<1e-6;
+        <span>预计塔伤 ${q.damage} · ${q.cost} 费</span>
+        <span class="policy-scores"><span>预测回报 ${q.score.toFixed(3)}</span><span>规则回报 ${q.reference.toFixed(3)}</span></span></button>`;
       const splitName={train:'训练组',validation:'验证组',test:'留出测试组'}[split];
-      $('Choices').innerHTML=item(top,'模型首选 · 预测 '+top.score.toFixed(2))+
-        item(best,'规则对照 · 回报 '+best.reference.toFixed(2));
-      const difference=top.damage===best.damage?
-        '塔伤相同，模型多用 '+(top.cost-best.cost)+' 费。':
-        '选择不同，建议点卡名核对命中记录。';
-      $('Insight').textContent=(agree?'两者在规则下回报相同。':difference)+
+      $('Choices').innerHTML=item(top,'模型首选')+item(best,'规则对照 · 回报最高');
+      $('Insight').textContent=advice(top,best)+
         '进攻牌属于'+splitName+'。已比较 '+ranked.length+' 个动作（含不出牌）'+
         (excluded?'，另有 '+excluded+' 张不适用。':'。');
     }

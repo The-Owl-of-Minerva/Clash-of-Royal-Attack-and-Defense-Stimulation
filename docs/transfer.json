@@ -1,0 +1,386 @@
+{
+  "format": "defense-transfer-v1",
+  "difference": "new-minus-old",
+  "method": "paired-attack-cluster-percentile",
+  "dataSeed": 2026,
+  "oldDigest": "db5b72386ea08713cd552f8a413f56b1da7d7377f34f83cb0798a63bdf81f863",
+  "newDigest": "cf3f0ce460795b6350810d0de3a49dd6da8eadcfec678b5856b80c2e1fb1d59a",
+  "policies": {
+    "bandit": {
+      "oldBestEpoch": 25,
+      "newBestEpoch": 4,
+      "prefix": {
+        "attacks": [
+          "Battle Healer",
+          "Berserker",
+          "Dark Prince",
+          "Elite Barbarians",
+          "Goblinstein",
+          "Ice Spirit",
+          "Royal Delivery",
+          "Royal Giant",
+          "Valkyrie"
+        ],
+        "contexts": 1800,
+        "threatened": 1569,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": -20.33277777777778,
+            "interval95": [
+              -55.72312500000002,
+              4.679444444444396
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 308.1433333333333,
+            "old": 328.4761111111111
+          },
+          "meanCost": {
+            "difference": -0.043888888888888644,
+            "interval95": [
+              -0.20001388888888894,
+              0.10833333333333324
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.3333333333333335,
+            "old": 3.377222222222222
+          },
+          "zeroRate": {
+            "difference": 0.0022222222222222365,
+            "interval95": [
+              -0.003333333333333336,
+              0.008333333333333302
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.7233333333333334,
+            "old": 0.7211111111111111
+          },
+          "cleanTradeRate": {
+            "difference": 0.0025493945188017897,
+            "interval95": [
+              -0.012822349570200578,
+              0.018629407850964726
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.21606118546845124,
+            "old": 0.21351179094964945
+          },
+          "meanReward": {
+            "difference": 0.0071099117812183366,
+            "interval95": [
+              -0.0005929087421132272,
+              0.013871043319710421
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.4684198561559121,
+            "old": 0.46130994437469375
+          }
+        }
+      },
+      "additional": {
+        "attacks": [
+          "Battle Healer",
+          "Berserker",
+          "Dark Prince",
+          "Elite Barbarians",
+          "Goblinstein",
+          "Ice Spirit",
+          "Royal Delivery",
+          "Royal Giant",
+          "Valkyrie"
+        ],
+        "contexts": 7200,
+        "threatened": 6269,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": -19.557777777777744,
+            "interval95": [
+              -38.26760763888893,
+              -4.713118055555551
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 303.72305555555556,
+            "old": 323.2808333333333
+          },
+          "meanCost": {
+            "difference": -0.05888888888888877,
+            "interval95": [
+              -0.16861111111111107,
+              0.043614583333333
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.3983333333333334,
+            "old": 3.457222222222222
+          },
+          "zeroRate": {
+            "difference": 0.00694444444444442,
+            "interval95": [
+              0.0023611111111110977,
+              0.011666666666666646
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.7301388888888889,
+            "old": 0.7231944444444445
+          },
+          "cleanTradeRate": {
+            "difference": 0.01962035412346466,
+            "interval95": [
+              -0.001563482609840364,
+              0.04738873316963429
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.2116765034295741,
+            "old": 0.19205614930610942
+          },
+          "meanReward": {
+            "difference": 0.014057703841891589,
+            "interval95": [
+              0.007195334592937591,
+              0.020897326213307667
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.47806145374145775,
+            "old": 0.46400374989956616
+          }
+        }
+      }
+    },
+    "supervised": {
+      "oldBestEpoch": 25,
+      "newBestEpoch": 3,
+      "prefix": {
+        "attacks": [
+          "Battle Healer",
+          "Berserker",
+          "Dark Prince",
+          "Elite Barbarians",
+          "Goblinstein",
+          "Ice Spirit",
+          "Royal Delivery",
+          "Royal Giant",
+          "Valkyrie"
+        ],
+        "contexts": 1800,
+        "threatened": 1569,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": -20.476111111111095,
+            "interval95": [
+              -36.588374999999985,
+              -6.866250000000002
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 294.7188888888889,
+            "old": 315.195
+          },
+          "meanCost": {
+            "difference": 0.14444444444444438,
+            "interval95": [
+              -0.009999999999999747,
+              0.27055555555555544
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.587222222222222,
+            "old": 3.4427777777777777
+          },
+          "zeroRate": {
+            "difference": 0.004444444444444362,
+            "interval95": [
+              -0.0022222222222222244,
+              0.012777777777777787
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.7277777777777777,
+            "old": 0.7233333333333334
+          },
+          "cleanTradeRate": {
+            "difference": -0.007010834926704901,
+            "interval95": [
+              -0.030556372549019616,
+              0.01918474076827099
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.18929254302103252,
+            "old": 0.19630337794773742
+          },
+          "meanReward": {
+            "difference": 0.005700662765238007,
+            "interval95": [
+              -0.005217236363639454,
+              0.01755762213220195
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.47087586652901436,
+            "old": 0.46517520376377636
+          }
+        }
+      },
+      "additional": {
+        "attacks": [
+          "Battle Healer",
+          "Berserker",
+          "Dark Prince",
+          "Elite Barbarians",
+          "Goblinstein",
+          "Ice Spirit",
+          "Royal Delivery",
+          "Royal Giant",
+          "Valkyrie"
+        ],
+        "contexts": 7200,
+        "threatened": 6269,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": -17.545277777777756,
+            "interval95": [
+              -34.38611111111111,
+              -3.1169479166666667
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 292.37847222222223,
+            "old": 309.92375
+          },
+          "meanCost": {
+            "difference": 0.14416666666666655,
+            "interval95": [
+              0.0381944444444444,
+              0.2466701388888888
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.6679166666666667,
+            "old": 3.52375
+          },
+          "zeroRate": {
+            "difference": 0.008888888888888835,
+            "interval95": [
+              0.002500000000000033,
+              0.016527777777777794
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.7319444444444444,
+            "old": 0.7230555555555556
+          },
+          "cleanTradeRate": {
+            "difference": -0.004306907002711746,
+            "interval95": [
+              -0.02283180732223051,
+              0.0123662337798862
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.1783378529271016,
+            "old": 0.18264475992981336
+          },
+          "meanReward": {
+            "difference": 0.011154629486716472,
+            "interval95": [
+              0.0008223360998866336,
+              0.023846503674777024
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.47557559039650693,
+            "old": 0.46442096090979046
+          }
+        }
+      }
+    }
+  },
+  "trainingSeed": 2026,
+  "attacks": {
+    "train": [
+      "Archer Queen",
+      "Archers",
+      "Baby Dragon",
+      "Barbarian Barrel",
+      "Barbarians",
+      "Bats",
+      "Battle Ram",
+      "Bomber",
+      "Dart Goblin",
+      "Electro Dragon",
+      "Electro Spirit",
+      "Fire Spirit",
+      "Flying Machine",
+      "Giant",
+      "Goblin Barrel",
+      "Goblin Gang",
+      "Goblins",
+      "Golden Knight",
+      "Golem",
+      "Guards",
+      "Hog Rider",
+      "Ice Golem",
+      "Knight",
+      "Lava Hound",
+      "Mega Minion",
+      "Miner",
+      "Mini P.E.K.K.A",
+      "Minion Giant",
+      "Minion Horde",
+      "Musketeer",
+      "P.E.K.K.A",
+      "Prince",
+      "Rascals",
+      "Ronin",
+      "Royal Hogs",
+      "Rune Giant",
+      "Skeleton Army",
+      "Skeleton Dragons",
+      "Skeleton King",
+      "Spear Goblins",
+      "Spirit Empress",
+      "Wall Breakers",
+      "Wizard",
+      "X-Bow",
+      "Zappies"
+    ],
+    "validation": [
+      "Balloon",
+      "Barbarian King",
+      "Electro Wizard",
+      "Executioner",
+      "Heal Spirit",
+      "Magic Archer",
+      "Minions",
+      "Skeletons",
+      "Three Musketeers"
+    ],
+    "test": [
+      "Battle Healer",
+      "Berserker",
+      "Dark Prince",
+      "Elite Barbarians",
+      "Goblinstein",
+      "Ice Spirit",
+      "Royal Delivery",
+      "Royal Giant",
+      "Valkyrie"
+    ]
+  }
+}

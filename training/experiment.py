@@ -8,6 +8,28 @@ import numpy as np
 
 FORMAT = "defense-policy-v1"
 REWARD = "clear-sqrt-cost-v1"
+DAMAGE_FORMAT = "defense-policy-v2"
+
+
+def policy_format(config):
+    # Older readers must not silently treat a damage prediction as net reward.
+    head = config.get('head', 'reward')
+    if head not in ('reward', 'damage'):
+        raise ValueError('未知的模型输出')
+    return DAMAGE_FORMAT if head == 'damage' else FORMAT
+
+
+def cost_penalty(states):
+    # duel-v1: defense_cost = C/10, known before choosing the action.
+    return 0.03 * np.rint(10 * states[..., 15])
+
+
+def action_values(raw, states, head):
+    if head == 'reward':
+        return raw
+    if head != 'damage':
+        raise ValueError('未知的模型输出')
+    return np.clip(raw, -1, 1) - cost_penalty(states.astype(raw.dtype, copy=False))
 
 
 @dataclass
@@ -88,29 +110,84 @@ def scores(model, states):
     return pred.reshape(states.shape[:2])
 
 
+def learning_rate(config, epoch):
+    """Use a fixed horizon so that resuming never changes an earlier epoch."""
+    lr = config['lr']
+    if config.get('schedule', 'constant') == 'cosine':
+        t = min(1.0, (epoch - 1) / (config['decay_epochs'] - 1))
+        lr *= 0.1 + 0.45 * (1 + np.cos(np.pi * t))
+    return float(lr)
+
+
 def train_epoch(model, x, u, rows, config, epoch):
-    # Epoch-specific generators make interrupted and uninterrupted CPU runs comparable.
+    # Interleave a full sweep over the hands with updates on high-error observations.
+    # Never re-query actions during replay: targets are copied from observed labels.
     rng = np.random.default_rng([config['seed'], epoch])
     order = rng.permutation(rows)
     bandit = config['algorithm'] == 'bandit'
     epsilon = max(0.12, 0.85 * 0.91 ** (epoch - 1)) if bandit else 0.0
-    batch = config['batch']
+    batch = min(config['batch'], len(rows))
+    fraction = config.get('replay', 0.0)
+    head = config.get('head', 'reward')
+    k = 1 if bandit else x.shape[1]
     total = observations = 0
+    if fraction:
+        # Collect one full replay minibatch at a time, not an epoch of features.
+        replay_x = np.empty((batch, k, x.shape[-1]), x.dtype)
+        replay_y = np.empty((batch, k), u.dtype)
+        buffered = replayed = 0
+        replay_loss = 0.0
     for start in range(0, len(order), batch):
         indices = order[start:start + batch]
         if bandit:
-            # The learner observes only the reward of the sampled action.
-            q = scores(model, x[indices])
+            hand = x[indices]
+            q = scores(model, hand)
+            values = action_values(q, hand, head)
             actions = np.where(rng.random(len(indices)) < epsilon,
-                               rng.integers(0, q.shape[1], len(indices)), q.argmax(axis=1))
+                               rng.integers(0, q.shape[1], len(indices)), values.argmax(axis=1))
             features, targets = x[indices, actions], u[indices, actions]
         else:
             features = x[indices].reshape(-1, x.shape[-1])
             targets = u[indices].reshape(-1)
-        total += model.update(features, targets) * len(targets)
+        if head == 'damage':
+            # Add back only the known cost of each observed action.
+            targets = targets + cost_penalty(features)
+        if fraction and not bandit:
+            loss, errors = model.update(features, targets, return_errors=True)
+            difficulty = errors.reshape(-1, k).max(axis=1)
+        else:
+            if fraction:
+                difficulty = np.abs(q[np.arange(len(indices)), actions] - targets)
+            loss = model.update(features, targets)
+        total += loss * len(targets)
         observations += len(targets)
-    return {'epoch': epoch, 'epsilon': epsilon, 'mse': total / observations,
-            'observations': observations}
+        if not fraction:
+            continue
+        # Cumulative quotas avoid rounding drift even for a partial last batch.
+        end = start + len(indices)
+        count = int(fraction * end) - int(fraction * start)
+        hard = np.argsort(-difficulty, kind='stable')[:count]
+        offset = 0
+        while offset < count:
+            take = min(count - offset, batch - buffered)
+            chosen = hard[offset:offset+take]
+            replay_x[buffered:buffered+take] = features.reshape(-1, k, x.shape[-1])[chosen]
+            replay_y[buffered:buffered+take] = targets.reshape(-1, k)[chosen]
+            buffered += take
+            offset += take
+            if buffered == batch:
+                replay_loss += model.update(replay_x.reshape(-1, x.shape[-1]), replay_y.ravel()) * buffered
+                replayed += buffered
+                buffered = 0
+    log = dict(epoch=epoch, epsilon=epsilon, mse=total / observations, observations=observations)
+    if fraction:
+        if buffered:
+            replay_loss += model.update(replay_x[:buffered].reshape(-1, x.shape[-1]),
+                                        replay_y[:buffered].ravel()) * buffered
+            replayed += buffered
+        log.update(replayedContexts=replayed, replayedLabels=replayed * k,
+                   replayMse=replay_loss / replayed if replayed else None)
+    return log
 
 
 def evaluate(data, rows, utilities, policy_actions):
@@ -145,14 +222,14 @@ def evaluate(data, rows, utilities, policy_actions):
             'oracle': metrics(u.argmax(axis=1))}
 
 
-def export_scores(layers, states):
+def export_scores(layers, states, head="reward"):
     """Match JS double-precision inference on the portable, rounded JSON weights."""
     z = states.astype(np.float64)
     for i, layer in enumerate(layers):
         z = z @ np.asarray(layer['w']) + np.asarray(layer['b'])
         if i < len(layers) - 1:
             np.maximum(z, 0, out=z)
-    return z[..., 0]
+    return action_values(z[..., 0], states, head)
 
 
 def compact_layers(model):

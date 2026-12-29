@@ -1,0 +1,386 @@
+{
+  "format": "defense-transfer-v1",
+  "difference": "new-minus-old",
+  "method": "paired-attack-cluster-percentile",
+  "dataSeed": 2026,
+  "oldDigest": "db5b72386ea08713cd552f8a413f56b1da7d7377f34f83cb0798a63bdf81f863",
+  "newDigest": "cf3f0ce460795b6350810d0de3a49dd6da8eadcfec678b5856b80c2e1fb1d59a",
+  "policies": {
+    "bandit": {
+      "oldBestEpoch": 17,
+      "newBestEpoch": 12,
+      "prefix": {
+        "attacks": [
+          "Dark Prince",
+          "Dart Goblin",
+          "Guards",
+          "Magic Archer",
+          "Miner",
+          "Musketeer",
+          "Rune Giant",
+          "Three Musketeers",
+          "Wizard"
+        ],
+        "contexts": 1800,
+        "threatened": 1800,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": -3.76111111111112,
+            "interval95": [
+              -25.312972222222214,
+              21.085736111111068
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 358.4144444444444,
+            "old": 362.17555555555555
+          },
+          "meanCost": {
+            "difference": -0.09444444444444411,
+            "interval95": [
+              -0.3733472222222222,
+              0.19222222222222216
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.088888888888889,
+            "old": 3.183333333333333
+          },
+          "zeroRate": {
+            "difference": -0.0011111111111110628,
+            "interval95": [
+              -0.004444444444444443,
+              0.0022222222222222244
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.4216666666666667,
+            "old": 0.42277777777777775
+          },
+          "cleanTradeRate": {
+            "difference": 0.023888888888888876,
+            "interval95": [
+              0.0016666666666666618,
+              0.04944444444444443
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.17222222222222222,
+            "old": 0.14833333333333334
+          },
+          "meanReward": {
+            "difference": 0.004193176039391094,
+            "interval95": [
+              -0.0025665464831723214,
+              0.011139687987044454
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.10135538573894236,
+            "old": 0.09716220969955126
+          }
+        }
+      },
+      "additional": {
+        "attacks": [
+          "Dark Prince",
+          "Dart Goblin",
+          "Guards",
+          "Magic Archer",
+          "Miner",
+          "Musketeer",
+          "Rune Giant",
+          "Three Musketeers",
+          "Wizard"
+        ],
+        "contexts": 7200,
+        "threatened": 7200,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": -13.149861111111079,
+            "interval95": [
+              -35.98877430555557,
+              11.381753472222192
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 363.4113888888889,
+            "old": 376.56125
+          },
+          "meanCost": {
+            "difference": -0.1033333333333335,
+            "interval95": [
+              -0.40528472222222245,
+              0.21874999999999983
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.13875,
+            "old": 3.2420833333333334
+          },
+          "zeroRate": {
+            "difference": 0.0012500000000000289,
+            "interval95": [
+              -0.000694444444444467,
+              0.003472222222222228
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.42736111111111114,
+            "old": 0.4261111111111111
+          },
+          "cleanTradeRate": {
+            "difference": 0.022777777777777786,
+            "interval95": [
+              0.004305555555555553,
+              0.04417013888888883
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.16402777777777777,
+            "old": 0.14125
+          },
+          "meanReward": {
+            "difference": 0.009711633490191565,
+            "interval95": [
+              0.00430436267569247,
+              0.015355038237861466
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.10464830456922451,
+            "old": 0.09493667107903295
+          }
+        }
+      }
+    },
+    "supervised": {
+      "oldBestEpoch": 14,
+      "newBestEpoch": 2,
+      "prefix": {
+        "attacks": [
+          "Dark Prince",
+          "Dart Goblin",
+          "Guards",
+          "Magic Archer",
+          "Miner",
+          "Musketeer",
+          "Rune Giant",
+          "Three Musketeers",
+          "Wizard"
+        ],
+        "contexts": 1800,
+        "threatened": 1800,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": 2.6655555555555566,
+            "interval95": [
+              -9.886277777777787,
+              12.090666666666662
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 341.33944444444444,
+            "old": 338.6738888888889
+          },
+          "meanCost": {
+            "difference": 0.061666666666666536,
+            "interval95": [
+              -0.18388888888888888,
+              0.28448611111111055
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.601111111111111,
+            "old": 3.5394444444444444
+          },
+          "zeroRate": {
+            "difference": 0.002222222222222181,
+            "interval95": [
+              -0.0016666666666666588,
+              0.006111111111111116
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.42388888888888887,
+            "old": 0.4216666666666667
+          },
+          "cleanTradeRate": {
+            "difference": 0.0005555555555555314,
+            "interval95": [
+              -0.014999999999999998,
+              0.016666666666666673
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.14888888888888888,
+            "old": 0.14833333333333334
+          },
+          "meanReward": {
+            "difference": 1.0025385353301663e-05,
+            "interval95": [
+              -0.007348764714888387,
+              0.0071202381648537375
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.09621611962715784,
+            "old": 0.09620609424180454
+          }
+        }
+      },
+      "additional": {
+        "attacks": [
+          "Dark Prince",
+          "Dart Goblin",
+          "Guards",
+          "Magic Archer",
+          "Miner",
+          "Musketeer",
+          "Rune Giant",
+          "Three Musketeers",
+          "Wizard"
+        ],
+        "contexts": 7200,
+        "threatened": 7200,
+        "draws": 5000,
+        "seed": 2026,
+        "metrics": {
+          "meanDamage": {
+            "difference": 1.8656944444445003,
+            "interval95": [
+              -11.826222222222238,
+              11.918743055555558
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 358.1043055555556,
+            "old": 356.2386111111111
+          },
+          "meanCost": {
+            "difference": 0.08361111111111086,
+            "interval95": [
+              -0.13875694444444425,
+              0.28569444444444453
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 3.647361111111111,
+            "old": 3.56375
+          },
+          "zeroRate": {
+            "difference": -0.001527777777777739,
+            "interval95": [
+              -0.003055555555555527,
+              -0.00041666666666666393
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.4255555555555556,
+            "old": 0.4270833333333333
+          },
+          "cleanTradeRate": {
+            "difference": -0.003888888888888886,
+            "interval95": [
+              -0.021670138888888888,
+              0.01444444444444444
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.14069444444444446,
+            "old": 0.14458333333333334
+          },
+          "meanReward": {
+            "difference": -0.004859577411164842,
+            "interval95": [
+              -0.010312633242044171,
+              0.0008041139302981935
+            ],
+            "validDraws": 5000,
+            "supportingAttacks": 9,
+            "new": 0.09220535778957936,
+            "old": 0.0970649352007442
+          }
+        }
+      }
+    }
+  },
+  "trainingSeed": 2028,
+  "attacks": {
+    "train": [
+      "Archer Queen",
+      "Archers",
+      "Baby Dragon",
+      "Balloon",
+      "Barbarian Barrel",
+      "Barbarian King",
+      "Barbarians",
+      "Bats",
+      "Battle Ram",
+      "Berserker",
+      "Bomber",
+      "Electro Dragon",
+      "Electro Spirit",
+      "Electro Wizard",
+      "Elite Barbarians",
+      "Executioner",
+      "Fire Spirit",
+      "Flying Machine",
+      "Giant",
+      "Goblin Barrel",
+      "Goblins",
+      "Goblinstein",
+      "Golden Knight",
+      "Heal Spirit",
+      "Hog Rider",
+      "Ice Golem",
+      "Ice Spirit",
+      "Knight",
+      "Lava Hound",
+      "Mini P.E.K.K.A",
+      "Minion Giant",
+      "Minion Horde",
+      "Minions",
+      "P.E.K.K.A",
+      "Prince",
+      "Royal Delivery",
+      "Royal Giant",
+      "Royal Hogs",
+      "Skeleton Army",
+      "Spear Goblins",
+      "Spirit Empress",
+      "Valkyrie",
+      "Wall Breakers",
+      "X-Bow",
+      "Zappies"
+    ],
+    "validation": [
+      "Battle Healer",
+      "Goblin Gang",
+      "Golem",
+      "Mega Minion",
+      "Rascals",
+      "Ronin",
+      "Skeleton Dragons",
+      "Skeleton King",
+      "Skeletons"
+    ],
+    "test": [
+      "Dark Prince",
+      "Dart Goblin",
+      "Guards",
+      "Magic Archer",
+      "Miner",
+      "Musketeer",
+      "Rune Giant",
+      "Three Musketeers",
+      "Wizard"
+    ]
+  }
+}

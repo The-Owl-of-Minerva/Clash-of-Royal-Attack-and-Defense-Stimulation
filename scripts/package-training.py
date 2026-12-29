@@ -8,7 +8,8 @@ FILES = [
     '__init__.py', 'benchmark.py', 'build_data.py', 'cards.json', 'duel.py',
     'experiment.py', 'features.py', 'network.py', 'paired.py', 'requirements.txt',
     'run.py', 'sequence.py', 'sequence_benchmark.py', 'waves.py', 'test_build_data.py',
-    'test_duel.py', 'test_experiment.py', 'test_network.py', 'test_paired.py', 'test_sequence.py'
+    'test_duel.py', 'test_experiment.py', 'test_network.py', 'test_paired.py', 'test_sequence.py',
+    'transfer.py', 'test_transfer.py', 'test_intensive.py'
 ]
 
 

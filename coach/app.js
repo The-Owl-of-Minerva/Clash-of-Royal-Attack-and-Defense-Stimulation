@@ -36,6 +36,7 @@
   const initial=()=>fresh()[0] ?? missed()[0] ?? 0;
 
   function switchTo(name) {
+    if(page==='challenge') window.DefenseChallenge.pause();
     if(page==='cycle') window.CyclePractice.pause();
     if(page==='replay') window.ReplayNotes.pause();
     page=name;
@@ -46,6 +47,7 @@
     }
     if(name==='series') window.DefenseSeries.mount($('seriesPanel'));
     if(name==='cycle') window.CyclePractice.mount($('cyclePanel'));
+    if(name==='challenge') window.DefenseChallenge.mount();
     if(name==='replay') window.ReplayNotes.mount($('replayPanel'));
     window.scrollTo(0,0);
   }
@@ -173,6 +175,7 @@
   });
   $('references').innerHTML=['deck','costs','cycle','champ','update','spot','barrel'].map(sourceLink).join('');
   $('help').onclick=()=>{
+    window.DefenseChallenge.pause();
     window.CyclePractice.pause();
     window.ReplayNotes.pause();
     $('confirmBox').hidden=true;

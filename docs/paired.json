@@ -2,16 +2,16 @@
   "format": "defense-paired-v1",
   "difference": "left-minus-right",
   "method": "paired-attack-cluster-percentile",
-  "dataDigest": "db5b72386ea08713cd552f8a413f56b1da7d7377f34f83cb0798a63bdf81f863",
+  "dataDigest": "cf3f0ce460795b6350810d0de3a49dd6da8eadcfec678b5856b80c2e1fb1d59a",
   "left": {
     "algorithm": "bandit",
     "trainingSeed": 2026,
-    "bestEpoch": 25
+    "bestEpoch": 4
   },
   "right": {
     "algorithm": "supervised",
     "trainingSeed": 2026,
-    "bestEpoch": 25
+    "bestEpoch": 3
   },
   "attacks": [
     "Battle Healer",
@@ -24,62 +24,62 @@
     "Royal Giant",
     "Valkyrie"
   ],
-  "contexts": 1800,
-  "threatened": 1569,
+  "contexts": 9000,
+  "threatened": 7838,
   "draws": 5000,
   "seed": 2026,
   "metrics": {
     "meanDamage": {
-      "left": 328.4761111111111,
-      "right": 315.195,
-      "difference": 13.281111111111102,
+      "left": 304.6071111111111,
+      "right": 292.84655555555554,
+      "difference": 11.760555555555584,
       "interval95": [
-        -2.5682222222222024,
-        31.513805555555564
+        4.470666666666674,
+        22.220866666666666
       ],
       "validDraws": 5000,
       "supportingAttacks": 9
     },
     "meanCost": {
-      "left": 3.377222222222222,
-      "right": 3.4427777777777777,
-      "difference": -0.06555555555555559,
+      "left": 3.3853333333333335,
+      "right": 3.651777777777778,
+      "difference": -0.26644444444444426,
       "interval95": [
-        -0.16388888888888872,
-        0.03277777777777774
+        -0.42100555555555536,
+        -0.1352111111111114
       ],
       "validDraws": 5000,
       "supportingAttacks": 9
     },
     "zeroRate": {
-      "left": 0.7211111111111111,
-      "right": 0.7233333333333334,
-      "difference": -0.0022222222222222365,
+      "left": 0.7287777777777777,
+      "right": 0.7311111111111112,
+      "difference": -0.0023333333333334094,
       "interval95": [
-        -0.010555555555555528,
-        0.004444444444444449
+        -0.004222222222222226,
+        -0.0005555555555555561
       ],
       "validDraws": 5000,
       "supportingAttacks": 9
     },
     "cleanTradeRate": {
-      "left": 0.21351179094964945,
-      "right": 0.19630337794773742,
-      "difference": 0.017208413001912032,
+      "left": 0.21255422301607552,
+      "right": 0.180530747639704,
+      "difference": 0.03202347537637151,
       "interval95": [
-        0.0011267605633802796,
-        0.04319371727748691
+        0.004734055858077431,
+        0.06547807903086235
       ],
       "validDraws": 5000,
       "supportingAttacks": 9
     },
     "meanReward": {
-      "left": 0.46130994437469375,
-      "right": 0.46517520376377636,
-      "difference": -0.0038652593890826092,
+      "left": 0.4761331342243486,
+      "right": 0.4746356456230084,
+      "difference": 0.0014974886013401911,
       "interval95": [
-        -0.012929060988956033,
-        0.0038087523149119415
+        -0.005498022410521907,
+        0.008490882326828075
       ],
       "validDraws": 5000,
       "supportingAttacks": 9

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="coach/duel.css">
   <link rel="stylesheet" href="coach/evidence.css">
   <link rel="stylesheet" href="coach/series.css">
+  <link rel="stylesheet" href="coach/challenge.css">
   <script defer src="coach/catalog.js"></script>
   <script defer src="coach/duel.js"></script>
   <script defer src="coach/features.js"></script>
@@ -24,7 +25,9 @@
   <script defer src="coach/cycle.js"></script>
   <script defer src="coach/replay.js"></script>
   <script defer src="coach/sequence-example.js"></script>
+  <script defer src="coach/sequence-intensive.js"></script>
   <script defer src="coach/series.js"></script>
+  <script defer src="coach/challenge.js"></script>
   <script defer src="coach/app.js"></script>
 </head>
 <body>
@@ -35,11 +38,12 @@
         <path d="M18 1 34 7V19Q33 30 18 37Q3 30 2 19V7Z" fill="#116951"/>
         <path d="M9 19 16 25 27 12M9 11H17" fill="none" stroke="#e8f5d1" stroke-width="3" stroke-linejoin="round"/>
       </svg>
-      <div>皇室战争防守训练室<small>DEFENSE LAB　/　07</small></div>
+      <div>皇室战争防守训练室<small>DEFENSE LAB　/　08</small></div>
     </div>
     <nav aria-label="训练模式" id="nav">
       <button data-tab="duel" aria-pressed="true">单防计算</button>
       <button data-tab="series" aria-pressed="false">连续防守</button>
+      <button data-tab="challenge" aria-pressed="false">限时盲选</button>
       <button data-tab="drill" aria-pressed="false">实战判断</button>
       <button data-tab="cycle" aria-pressed="false">记牌盲练</button>
       <button data-tab="replay" aria-pressed="false">录像复盘</button>
@@ -181,7 +185,7 @@
         <div id="duelChoices"></div>
         <p id="duelInsight"></p>
         <details>
-          <summary>训练结果与使用范围</summary>
+          <summary>查看训练规模、留出测试与使用范围</summary>
           <div id="duelModelCard"></div>
           <p>模型学习的是规则估算，分数代表预测回报。候选含不出牌，排除需要复核、缺少条件和未生效的动作。先按预测回报排序，再用相同候选的规则计算复查。训练与测试为四张手牌，八张或全卡比较是额外应用。</p>
           <p>可在本地或自己的服务器训练，导入输出目录中的 policy.json 即可。本页只在当前标签页内读取参数，刷新后恢复内置模型。</p>
@@ -209,6 +213,36 @@
     </dialog>
   </section>
   <section id="seriesPanel" aria-label="连续防守" hidden></section>
+  <section id="challengePanel" aria-label="限时盲选" hidden>
+    <article class="exercise">
+      <div class="ch-head">
+        <div class="lessonMeta"><span id="chRound">限时盲选　/　11 级</span><b id="chClock" role="timer">准备</b></div>
+        <h1 id="chTitle" tabindex="-1">四张手牌，你会交哪张？</h1>
+        <div id="chDetails">先让塔伤最低，同伤选费用最低的方案。塔能自行解掉时，记得省下这张牌。</div>
+      </div>
+      <div class="ch-body">
+        <div id="chSetup">
+          <label>每题限时<select id="chSeconds">
+            <option value="0">不限时</option><option value="8">8 秒</option>
+            <option value="4" selected>4 秒</option><option value="2">2 秒</option>
+          </select></label>
+          <label>每组题数<select id="chSize">
+            <option value="10">10 题</option><option value="20" selected>20 题</option><option value="40">40 题</option>
+          </select></label>
+          <button class="primary" id="chStart">开始盲选</button>
+          <button class="ghost" id="chReview" hidden>重练错题</button>
+        </div>
+        <div id="chHand" role="group" aria-label="选一项防守方案" hidden></div>
+        <div id="chFeedback" role="status"></div>
+        <div class="ch-actions">
+          <button class="plain" id="chEnd" hidden>提前结算</button>
+          <button class="primary" id="chNext" hidden>下一题 →</button>
+          <button class="primary" id="chResume" hidden>继续计时</button>
+        </div>
+      </div>
+    </article>
+    <div class="caption">候选守牌最多 6 费，均可支付。按普通卡、未冲锋、聚拢和默认距离估算。生效时间从进入塔射程或落地算起，与答题用时无关。电脑按 1–4 选牌，0 不出牌，N 下一题。</div>
+  </section>
   <section id="drillPanel" class="trainer" hidden>
     <div class="work">
       <article class="exercise">
@@ -264,7 +298,9 @@
     <p>单防页下方的 AI 选牌实验提供两个已训练的模型。先想好你的防守方案，再比较模型、规则和自己的选择。两种模型都只学习单次出牌，未训练整场对局。点击卡名可以回看计算过程。自训模型从本机读取，不上传视频或笔记。</p>
     <h3>连续防守 · 四波共享圣水</h3>
     <p>每波从手牌里选一张，或选择不出牌。每次作答后，比较你与 Double DQN 在同一条件下的选择。留意下一张牌、可回复的费用和剩余塔血，后面的进攻不会提前展示。每波都是独立单防题，单位不进入下一波。可点「重做本组」检验另一种出牌顺序。</p>
-    <p>在服务器用 Python 训练后，连续防守页导入 sequence-policy.json。单防页仍用 policy.json。两个模型的输入和训练目标不同。</p>
+    <p>使用内置卡组时，答完一波可以比较标准和加练模型面对同一手牌的选择。两者只作对照，后续牌序和塔血按你的选择推进。在服务器用 Python 训练后，连续防守页导入 sequence-policy.json。单防页仍用 policy.json。两个模型的输入和训练目标不同。</p>
+    <h3>限时盲选</h3>
+    <p>每题随机给出进攻牌、生效延迟与四张守牌。先比总塔伤，再比出费，并列最优都算对。此处以保塔为先，漏伤时和 AI 的回报排序可能不同。切换页面会暂停倒计时。答错或超时的题可以在结算后不限时重练，手牌会重新排列。新开一组或刷新页面会清除本组错题。</p>
     <h3>先做决定，再找证据</h3>
     <p>第一遍先看局面和四张手牌。选定后，比较三种方案各自的代价。第二遍勾选“先口述”，说出第一张牌、落点、时机和追加防守的条件，再展开选项。</p>
     <p>电脑上可以按 1、2、3 选择，按 N 跳到下一题。错题重做时选项会重新排列。首次判断和最近一次表现分别统计。</p>

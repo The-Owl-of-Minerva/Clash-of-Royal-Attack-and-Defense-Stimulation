@@ -3,8 +3,7 @@ import argparse
 import csv
 import json
 from pathlib import Path
-import subprocess
-import sys
+from .build_data import generate
 from .run import arguments, run
 
 METHODS = ('bandit', 'supervised')
@@ -47,13 +46,13 @@ def main():
     p.add_argument('--contexts',type=int,default=12600)
     p.add_argument('--epochs',type=int,default=50)
     args=p.parse_args()
-    if args.epochs<1 or args.contexts<10 or len(set(args.seeds))!=len(args.seeds):
+    if (args.epochs<1 or args.contexts<10 or len(set(args.seeds))!=len(args.seeds)
+            or any(not 0 <= seed < 2**32 for seed in args.seeds)):
         p.error('需要正轮次、至少 10 个情境和不重复的随机种子')
     if args.out.exists() and any(args.out.iterdir()):
         p.error('输出目录非空，请选择其他目录')
     data=args.out/'benchmark.jsonl'
-    subprocess.run(['node',str(Path(__file__).with_name('build-data.js')),'--seed','2026',
-                    '--contexts',str(args.contexts),'--out',str(data)],check=True)
+    generate(data, args.contexts, 2026)
     for seed in args.seeds:
         for name in METHODS:
             run(arguments(['--out',str(args.out/f'{name}-{seed}'),'--data',str(data),

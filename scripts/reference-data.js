@@ -106,7 +106,7 @@ function* records({seed,contexts},features=require('../coach/features.js')) {
 async function main() {
   const options=parse(process.argv.slice(2));
   if(options.help){
-    process.stdout.write('node training/build-data.js [--contexts 6000] [--seed 2026] [--out data.jsonl]\n'+
+    process.stdout.write('node scripts/reference-data.js [--contexts 6000] [--seed 2026] [--out data.jsonl]\n'+
       '每个情境包含不出牌和四张不同的防守牌。省略 --out 时写入标准输出，已有文件不会被覆盖。\n');
     return;
   }

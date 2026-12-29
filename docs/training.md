@@ -1,4 +1,6 @@
-# 在本地或租用的服务器训练单防模型 · 0.6
+# 在本地或租用的服务器训练单防模型 · 0.7
+
+本页讲单步选牌。要训练四波 Double DQN、在服务器后台运行、换卡组或使用独立 Python 包，请看[服务器手册](server.md)。两类模型的输入和导入位置不同。
 
 给定一张进攻牌、四张手牌、塔火、建筑能否拉扯和生效延迟，模型给每种防守动作打分。第五个动作是「不出牌」。最终目的是学会看出什么时候能省下圣水，什么时候多花一费能保住塔血。
 
@@ -18,7 +20,7 @@
 
 ## 本地 CPU
 
-建议先用 CPU。小模型的规则数据生成也在 CPU 上完成，租高端显卡通常无法缩短这一部分。以下命令从仓库根目录执行。建议 Python 3.11 或 3.12、Node.js 20 或更新版本。CPU 训练只需 NumPy，不需要 npm install。
+建议先用 CPU。小模型的规则数据生成也在 CPU 上完成，租高端显卡通常无法缩短这一部分。以下命令从仓库根目录执行。建议 Python 3.11 或 3.12。CPU 训练只需 NumPy。所有训练与数据生成命令均可在 [Python 独立包](../dist/DefenseTraining.zip) 内执行。
 
 获取项目可以下载并解压 [源码 ZIP](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/archive/refs/heads/main.zip)，或者运行下面的命令。
 
@@ -50,15 +52,15 @@ python -m training.run --device cpu --algorithm bandit --contexts 6000 --epochs 
 
 ## 租用服务器或现成 GPU
 
-可直接使用上面的 CPU 步骤，也可使用预装 PyTorch 和 NVIDIA 驱动的 Linux 实例。小规模实验建议先在本地产出数据，只上传仓库和数据文件，能节省租机等待时间。仅训练和下载参数，无需开放 Web 端口。
+可直接使用上面的 CPU 步骤，也可使用预装 PyTorch 和 NVIDIA 驱动的 Linux 实例。上传独立包或 `training/` 文件夹即可。若已在本机生成数据，也可单独上传后复用。仅训练和下载参数，无需开放 Web 端口。
 
-**在本机准备一份共用数据。** 已运行本地训练时也可以直接复用 `runs/local/data.jsonl`。
+**在服务器或本机准备一份共用数据。** 已运行本地训练时也可以直接复用 `runs/local/data.jsonl`。
 
 ```bash
-node training/build-data.js --contexts 12600 --seed 2026 --out runs/shared.jsonl
+python -m training.build_data --contexts 12600 --seed 2026 --out runs/shared.jsonl
 ```
 
-在服务器的项目根目录放好同一份 `runs/shared.jsonl`。若供货商提供的环境已有 GPU 版 PyTorch，请用该环境的 Python。否则先按 [PyTorch 安装选择器](https://pytorch.org/get-started/locally/)选择匹配的平台和 CUDA 构建。使用已有数据文件时，训练和复评不需要服务器安装 Node.js。
+在服务器的项目根目录放好同一份 `runs/shared.jsonl`。若供货商提供的环境已有 GPU 版 PyTorch，请用该环境的 Python。否则先按 [PyTorch 安装选择器](https://pytorch.org/get-started/locally/)选择匹配的平台和 CUDA 构建。生成数据、训练和复评均无需 Node.js。
 
 ```bash
 python -m pip install -r training/requirements.txt
@@ -75,11 +77,10 @@ python -m training.run --device cuda --data runs/shared.jsonl --algorithm superv
 ```bash
 python -m training.run --device cpu --out runs/local --resume --epochs 80
 python -m training.run --out runs/local --evaluate
-node scripts/verify-policy.js runs/local/policy.json runs/local/data.jsonl
 python -m training.run --device cpu --data runs/local/data.jsonl --algorithm supervised --epochs 40 --out runs/full-feedback
 ```
 
-复评使用导出的最佳轮次模型和留出组，在 CPU 上计算。复评或续训时如果数据文件搬家，用 `--data` 指向新位置。数据摘要不一致会拒绝使用。JS 复评按浏览器端特征和推理代码重新计算留出组零塔伤率和平均塔伤，并检查是否与导出报告一致。
+复评使用导出的最佳轮次模型和留出组，在 CPU 上计算。复评或续训时如果数据文件搬家，用 `--data` 指向新位置。数据摘要不一致会拒绝使用。在完整仓库开发网页时，可以另用 `node scripts/verify-policy.js runs/local/policy.json runs/local/data.jsonl` 核对 JavaScript 推理。该步骤只用于前端开发。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -96,7 +97,7 @@ python -m training.run --device cpu --data runs/local/data.jsonl --algorithm sup
 
 每个情境固定一张进攻牌，随机抽取 4 张互不重复的适用防守牌，外加不出牌。生成器轮换进攻牌。可用塔数按无塔、单塔、双塔权重 1、6、1 采样，拉扯开关以 75% 概率打开。延迟从攻方仍然存活的 0.1 秒档位里抽样，最长 4 秒。同一进攻牌的不同延迟和手牌全部划到同一组。分组按**进攻角色**，一张留出的进攻牌仍可能作为防守牌出现在训练集。
 
-输入为 60 个静态特征，包含双方费用、血量、目标类型、接敌时间、塔火和粗略伤害预算。特征逻辑见 [features.js](../coach/features.js)。本次算例的网络为 60 → 64 → 32 → 1，两层 ReLU，线性输出一个动作价值。每种模型都对输入动作产生一个标量。
+输入为 60 个静态特征，包含双方费用、血量、目标类型、接敌时间、塔火和粗略伤害预算。Python 训练用 [features.py](../training/features.py)，网页推理用 [features.js](../coach/features.js)。v0.7 的 Python 生成器以种子 2026 生成 12,600 条数据，与旧版 JSONL 逐字节一致。旧版 JavaScript 生成器移至 [scripts/reference-data.js](../scripts/reference-data.js)，只用于前端交叉检验。本次算例的网络为 60 → 64 → 32 → 1，两层 ReLU，线性输出一个动作价值。每种模型都对输入动作产生一个标量。
 
 设这一波估算塔伤为 D，防守花费为 C。零伤回报为 `1 − 0.03 × C`，有伤时为 `−√(D / 3052) − 0.03 × C`。所以同一手牌内优先无伤，再省费。无伤无法实现时，少掉血和少花费之间存在权衡。圣水返还、未来轮转和残兵价值不在这里计分。
 
@@ -142,7 +143,7 @@ python -m training.paired --data runs/benchmark/benchmark.jsonl --left runs/benc
 
 ### 重新打包和测试
 
-只在想替换仓库内置示例时运行前两行。日常练习用「导入模型」即可。
+仅限完整仓库，前端开发需 Node.js 20+。只在想替换仓库内置示例时运行前两行。日常练习用「导入模型」即可。
 
 ```bash
 node scripts/embed-models.js runs/benchmark/bandit-2026/policy.json runs/benchmark/supervised-2026/policy.json

@@ -1,16 +1,20 @@
 # Defense Lab · 皇室战争防守训练室
 
-**v0.6**　[下载离线版 · Download HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)　·　[中文](#中文)　·　[English](#english)　·　[数学模型 · Methods](#methods)　·　[实验结果 · Results](#results)　·　[复现 · Reproduce](#reproduce)
+**v0.7**　[下载离线版 · Download HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)　·　[中文](#中文)　·　[English](#english)　·　[数学模型 · Methods](#methods)　·　[实验结果 · Results](#results)　·　[复现 · Reproduce](#reproduce)
+
+**[Python 服务器训练包 · DefenseTraining.zip](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseTraining.zip)**　·　[服务器运行说明 · Server guide](docs/server.md)　·　[四波结果 · Four-wave results](docs/sequence.csv)
 
 **同样花 3 费下加农炮，晚 0.1 秒会多吃一锤吗？** 选好攻守牌，先判断自己能不能无伤赚费，再用命中记录、神经网络和自己的录像核对。
 
-**Can a tenth of a second cost you a tower hit?** Choose a defense, inspect the hit sequence, compare two learned policies, and check the estimate against your own replay.
+**Can a tenth of a second cost you a tower hit?** Choose a defense, inspect the hit sequence, compare learned policies, and check the estimate against your own replay.
 
 ![同费防守的五档时机对比。在规则模型中，目标从 1.0 秒提前到 0.8 秒，无伤档数由三档增至五档。Changing the target from 1.0 to 0.8 seconds increases modelled zero-damage outcomes from three to five.](docs/timing.svg)
 
 ## 中文
 
-用浏览器打开 [DefenseCoach.html](dist/DefenseCoach.html) 即可离线练习。若 GitHub 显示源码，点 **Download raw file** 后再打开。开发者也可解压[源码](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/archive/refs/heads/main.zip)，直接打开 `index.html`。网页含两份训练好的权重，无需 Python、服务器或账号。
+用浏览器打开 [DefenseCoach.html](dist/DefenseCoach.html) 即可离线练习。若 GitHub 显示源码，点 **Download raw file** 后再打开。开发者也可解压[源码](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/archive/refs/heads/main.zip)，直接打开 `index.html`。网页内置两份单步模型和一份四波 Double DQN 模型，无需 Python、服务器或账号。
+
+**先试新版「连续防守」。** 如果第一波用火球能无伤解掉，但打完只剩一费，你会交吗？每次先选牌，作答后才能看到模型在同一手牌、塔血和费用下会怎么选。「重做本组」复用起手和进攻顺序，可以只改变一次出牌决定，观察后面几波的差异。默认只抽取留出组，还可以切到全部适用进攻牌。
 
 ### 第一练　让加农炮多打一发
 
@@ -27,6 +31,7 @@
 | 功能 | 练习内容 |
 | --- | --- |
 | 单防计算 | 124 张基础卡，任意攻守配对。比较自选八卡或全部卡牌、41 档生效时间、命中记录与出费差。可导出 CSV |
+| 连续防守 | 四波共用塔血、费用和八卡队列。手牌随决策变化，支持导入 Python 训练的 `sequence-policy.json` |
 | AI 选牌 | 在单步强化学习与监督学习间切换，查看同一组候选下的规则最优动作。可导入自己的 `policy.json` |
 | 实战判断 | 经典 2.6 速猪的 20 道情境题。先口述位置、时机和补牌条件，再看三种方案的代价 |
 | 记牌盲练 | 练习速猪和飞桶的四卡循环。分别判断关键牌是否回手，以及对手有没有费用打出 |
@@ -40,7 +45,9 @@
 
 ## English
 
-Download the [standalone HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html) and open it in a browser. If GitHub shows source, choose **Download raw file**. Alternatively, open `index.html` from the extracted repository. Both editions include two trained policies and work offline. The interface is in Chinese. Card search accepts English names.
+Download the [standalone HTML](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html) and open it in a browser. If GitHub shows source, choose **Download raw file**. Alternatively, open `index.html` from the extracted repository. Both editions include two one-step policies and a four-wave Double DQN and work offline. The interface is in Chinese. Card search accepts English names.
+
+**Open 连续防守 (four-wave defense).** Decide how much elixir to save for later. The model reveals its choice only after you commit. Use **重做本组** to replay the same opening hand and attacks with a different sequence of decisions. Practice on held-out attacks or on the full eligible pool. The Python training package runs independently of the browser.
 
 ### Try the timing drill
 
@@ -57,6 +64,7 @@ To see the workflow without a video, open **录像校准 → 查看合成示例*
 | Feature | What to try |
 | --- | --- |
 | Single-card defense | Pair any two of 124 base cards. Compare your deck or the entire catalog across 41 delay settings. Inspect hits and export CSV |
+| 连续防守 · Four-wave drill | Share tower HP, elixir and card order across four decisions. Import `sequence-policy.json` from Python |
 | AI 选牌 · Policy comparison | Switch between a neural contextual bandit and supervised regression. Compare the top choice to the rule-based optimum or import `policy.json` |
 | 实战判断 · Decisions | Work through 20 scenarios for Classic 2.6 Hog. Plan placement, timing and a follow-up before revealing three alternatives |
 | 记牌盲练 · Card cycle | Track a key card in a Hog or Barrel deck and check whether the opponent can afford to play it |
@@ -189,7 +197,66 @@ $$
 {\sum_i\mathbf 1\{\hat y_i=0\}}.
 $$
 
+### 5. 连续防守 · Masked Double DQN
+
+一次练习含四个独立的单防情境。每波至多出一张牌，也可跳过。上一波的单位不进入下一波。塔血、圣水和手牌队列跨波保留。初始塔血 3,052，圣水从 4 到 10 均匀抽取。每次使用一张牌，队首补到原槽，打出的牌排到队尾。前三波结束时各回复 1–4 费，回复量在当前决策前公开。我方塔血归零或答完四波即结束。
+
+Each episode contains up to four separate one-card exercises. Only tower HP, elixir and card order carry over. Drawing a card replaces the played slot and moves the used card to the back of the queue. Passing preserves the hand. Starting elixir is uniform from 4 to 10. Recovery is an abstract 1–4 elixir between waves, known before choosing. Later attacks are hidden.
+
+令 $H_t$、$B_t$ 为剩余塔血与圣水，$I_t$ 为本波后的回费，$d_t$ 为实际扣除的塔血。
+
+Let $H_t$ denote tower HP, $B_t$ the elixir balance and $I_t$ the recovery budget. The last wave has no recovery.
+
+$$
+d_t=\min(H_t,D_t),\qquad H_{t+1}=H_t-d_t,\qquad
+B_{t+1}=\min(10,B_t-C_t+I_t\mathbf 1\{H_{t+1}>0\}).
+$$
+
+$$
+r_t=R(d_t,C_t)-\mathbf 1\{H_{t+1}=0\},\qquad
+G_0=\sum_{t=0}^{T-1}\gamma^t r_t,\quad T\le4,\quad\gamma=0.95.
+$$
+
+[规则表](training/waves.py)屏蔽无法确认结果、未生效或付不起费用的动作。可选动作集始终包含不出牌。网络输入为单步的 60 项特征加 16 项资源与手牌特征，包括在手标记及下一张牌费用。模型看不到完整抽牌顺序、未来进攻或当前的结算标签。
+
+[Action masks](training/waves.py) require supported outcomes, successful activation and affordable cost. Pass is always available. The network gets 60 static features plus 16 resource and hand features, including the next draw's cost. The complete queue, upcoming attacks and outcome labels are hidden. Feasibility screening still depends on the rules.
+
+[在线网络](training/sequence.py)在合法动作中选择下一步，冻结的目标网络估计该动作的价值。终止时只用即时回报。
+
+The [online network](training/sequence.py) chooses a legal next action. The frozen target network values that action. Terminal steps receive no bootstrap contribution.
+
+$$
+a'=\arg\max_{a\in\mathcal A(s')}Q_\theta(s',a),\qquad
+y=r+\gamma(1-\mathrm{done})Q_{\bar\theta}(s',a').
+$$
+
+$$
+\mathcal L_{\mathrm{DDQN}}=\frac{1}{|\mathcal B|}\sum_{(s,a,r,s',\mathrm{done})\in\mathcal B}
+\left(Q_\theta(s,a)-y\right)^2.
+$$
+
+网络宽度为 76 → 48 → 24 → 1，采用 Adam，学习率 0.001，每 120 次更新同步目标网络。每轮按 $\epsilon_e=\max(0.08,0.85\cdot0.90^{e-1})$ 探索。缓存最多保留 16,384 条转移。
+
+The 76 → 48 → 24 → 1 network uses Adam at 0.001, hard target updates every 120 optimizer steps and uniform replay from the latest 16,384 transitions. Each collection step covers up to 128 active episodes, followed by two updates from batches of 256 once the buffer is ready.
+
 ## Results
+
+### 四波任务 · Four-wave benchmark
+
+经典速猪卡组、单塔支援、允许建筑拉扯，保留至少四张守牌有完整时序且能生效的场景。默认有 2,270 个进攻牌与延迟组合，60 种进攻牌按 42 / 9 / 9 分组。三个种子各训练 40 轮，每轮 1,024 组。按验证集平均折扣回报选轮次，再用每种子 1,800 组留出问题比较四种策略。
+
+Classic 2.6 Hog, one supporting tower and successful pulls give 2,270 attack–delay pairs. Each retains at least four supported defenders in the full deck. The 60 attacking cards split into 42 / 9 / 9 identities. Each seed runs 40 epochs of 1,024 episodes. Validation return selects the checkpoint. All strategies see the same 1,800 test schedules within each seed. The table averages [three splits](docs/sequence.csv).
+
+| 策略 · Policy | 守完四波 · Survival | 整组无伤 · Clean | 总塔伤 · HP lost | 总花费 · Cost | 折扣回报 · Return |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Double DQN | 49.09% | 1.13% | 2,337.29 | 7.95 | −0.696 |
+| 即时规则贪心 · Greedy | 56.07% | 1.69% | 2,211.21 | 7.04 | −0.534 |
+| 随机合法动作 · Random legal | 23.52% | 0.09% | 2,779.28 | 5.27 | −1.610 |
+| 始终不出牌 · Pass | 8.13% | 0.00% | 2,986.62 | 0.00 | −2.107 |
+
+**解读。** Double DQN 比随机选牌更常守完四波，但仍落后于能直接读取本波所有合法动作回报的贪心策略。后者不看未来。提前掉塔的组也进入分母，因此低花费可能来自较早结束。网页内置 2026 种子模型，显示单一划分结果。回费和进攻序列都是合成设定。
+
+**Interpretation.** Double DQN survived more often than random play. The greedy baseline did better using privileged access to every current legal action's immediate reward. Neither policy sees future attacks. Early losses remain in the denominator and can lower total spend. The page bundles the 2026 checkpoint and reports that split alone. These figures measure synthetic exercises.
 
 ### 三组实验均值 · Three paired splits
 
@@ -244,12 +311,23 @@ $$
 
 ## Reproduce
 
-**本地训练 · Local CPU.** 在项目根目录执行。建议 Python 3.11 / 3.12、Node.js 20+。CPU 只需 NumPy。每个新任务使用空目录。
+**本地训练 · Local CPU.** 在项目根目录执行。也可解压 [Python 训练包](dist/DefenseTraining.zip)，进入包含 `training/` 的目录。训练只需 Python 3.11 / 3.12 和 NumPy，服务器不需要 Node.js。每个新任务使用空目录。
 
-Run from the repository root with Python 3.11 or 3.12 and Node.js 20+. Use an empty output directory for each new run. NumPy is sufficient for CPU training.
+Run from the repository root or the extracted Python package with Python 3.11 or 3.12. Use an empty output directory for each new run. NumPy is sufficient for CPU training.
 
 ```bash
 python -m pip install -r training/requirements.txt
+python -u -m training.sequence --device cpu --epochs 40 --out runs/series
+python -m training.sequence --out runs/series --evaluate
+```
+
+连续防守页导入 `runs/series/sequence-policy.json`。要续训到 80 轮，使用 `python -m training.sequence --device cpu --resume --epochs 80 --out runs/series`。多种子实验用 `python -m training.sequence_benchmark --device cpu --out runs/four-wave`。
+
+Load `runs/series/sequence-policy.json` under **连续防守 → 导入模型**. The [server guide](docs/server.md) covers larger GPU batches, SSH sessions, custom decks, resuming and multi-seed runs.
+
+**单步模型 · Single-step policies**
+
+```bash
 python -m training.run --device cpu --algorithm bandit --epochs 40 --out runs/local
 python -m training.run --device cpu --data runs/local/data.jsonl --algorithm supervised --epochs 40 --out runs/full
 ```
@@ -263,12 +341,14 @@ python -m training.run --out runs/local --device cpu --resume --epochs 80
 python -m training.run --out runs/local --evaluate
 ```
 
-**服务器 · GPU.** 在本地生成数据，将仓库和 JSONL 上传到已配置 [PyTorch CUDA](https://pytorch.org/get-started/locally/) 的服务器。使用已有 JSONL 时服务器无需 Node.js。
+**服务器 · GPU.** 将 [DefenseTraining.zip](dist/DefenseTraining.zip) 上传并解压，在已配置 [PyTorch CUDA](https://pytorch.org/get-started/locally/) 的 Python 环境执行。前两行用于连续防守，后两行用于单防监督学习。
 
-Generate data locally, then transfer the repository and JSONL to a CUDA-enabled PyTorch environment with NumPy installed. No web port is required. The CUDA path has not been verified on physical GPU hardware in this release.
+Extract the training ZIP and run these commands in a CUDA-enabled PyTorch environment. Data generation and training both run in Python. No web port is required. The CUDA path has not been verified on physical GPU hardware in this release.
 
 ```bash
-node training/build-data.js --contexts 12600 --seed 2026 --out runs/shared.jsonl
+python -m pip install -r training/requirements.txt
+python -u -m training.sequence --device cuda --episodes 8192 --collect 512 --batch 1024 --capacity 65536 --epochs 100 --out runs/gpu-series
+python -m training.build_data --contexts 12600 --seed 2026 --out runs/shared.jsonl
 python -m training.run --device cuda --data runs/shared.jsonl --algorithm supervised --epochs 80 --batch 256 --out runs/gpu
 ```
 
@@ -280,6 +360,8 @@ The first command trains six policies. The second compares the first pair on the
 python -m training.benchmark --device cpu --out runs/benchmark
 python -m training.paired --data runs/benchmark/benchmark.jsonl --left runs/benchmark/bandit-2026/policy.json --right runs/benchmark/supervised-2026/policy.json --draws 5000 --seed 2026 --out runs/paired.json
 ```
+
+**网页开发工具 · Web development only.** 以下脚本位于完整仓库，需 Node.js 20+。训练包独立运行。 The following optional tools need the full repository and Node.js 20+. They are independent of server training.
 
 **单防与校准 · Timing and calibration.** 第三行直接使用合成示例。第四行读取个人校准数据。
 
@@ -299,6 +381,7 @@ Rebuild the offline bundle and the figure after source changes, then run the che
 ```bash
 node scripts/bundle.js
 node scripts/timing-figure.js
+python scripts/package-training.py
 node --test
 python -m unittest discover -s training -p "test_*.py" -v
 ```

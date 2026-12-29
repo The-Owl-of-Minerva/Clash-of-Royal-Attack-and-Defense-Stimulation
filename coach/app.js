@@ -44,6 +44,7 @@
       b.setAttribute('aria-pressed',String(shown));
       $(b.dataset.tab+'Panel').hidden=!shown;
     }
+    if(name==='series') window.DefenseSeries.mount($('seriesPanel'));
     if(name==='cycle') window.CyclePractice.mount($('cyclePanel'));
     if(name==='replay') window.ReplayNotes.mount($('replayPanel'));
     window.scrollTo(0,0);

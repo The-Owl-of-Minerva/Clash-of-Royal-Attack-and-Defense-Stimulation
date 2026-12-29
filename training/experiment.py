@@ -41,7 +41,7 @@ def load_data(path):
         n, width = meta['contexts'], len(meta['names'])
         if (meta['format'] != 'defense-data-v1' or meta['version'] != 'duel-v1'
                 or width != 60 or type(n) is not int or not 1 <= n <= path.stat().st_size // width):
-            raise ValueError("不兼容的数据头，请用配套的 build-data.js 生成数据")
+            raise ValueError("不兼容的数据头，请用配套的 python -m training.build_data 生成数据")
         x = np.empty((n, 5, width), np.float32)
         damage = np.empty((n, 5), np.int32)
         costs = np.empty((n, 5), np.int16)

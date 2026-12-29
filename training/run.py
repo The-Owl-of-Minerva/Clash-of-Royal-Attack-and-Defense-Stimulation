@@ -3,7 +3,6 @@ import argparse
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 from tempfile import NamedTemporaryFile
 
@@ -12,18 +11,18 @@ for key in ('OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'OMP_NUM_THREADS'):
     os.environ.setdefault(key, '1')
 
 import numpy as np
+from .build_data import generate
 from .network import build
 from .experiment import (FORMAT, REWARD, compact_layers, evaluate, export_scores,
                          load_data, partition, scores, train_epoch)
 
 DEFAULTS = dict(algorithm='bandit', seed=2026, batch=128, hidden=[64, 32], lr=0.002)
-HERE = Path(__file__).resolve().parent
 
 
 def arguments(argv=None):
     p = argparse.ArgumentParser(description='训练单防选牌策略，默认 CPU 或自动选用 CUDA')
     p.add_argument('--out', type=Path, default=Path('runs/local'), help='独立输出目录')
-    p.add_argument('--data', type=Path, help='用已有 JSONL，省略则调用 Node.js 生成')
+    p.add_argument('--data', type=Path, help='用已有 JSONL，省略则由 Python 生成')
     p.add_argument('--contexts', type=int, help='生成情境数，默认 6000')
     p.add_argument('--algorithm', choices=['bandit','supervised'])
     p.add_argument('--device', choices=['cpu','cuda','auto'], default='auto')
@@ -103,8 +102,7 @@ def data_file(args, meta, config):
     path = args.out / 'data.jsonl'
     n = args.contexts or 6000
     print(f'生成 {n} 个情境。规则计算使用 CPU。', flush=True)
-    command=['node', str(HERE/'build-data.js'), '--contexts', str(n), '--seed', str(config['seed'])]
-    atomic_write(path, lambda f: subprocess.run(command, stdout=f, check=True))
+    generate(path, n, config['seed'])
     return path
 
 
@@ -187,5 +185,5 @@ def run(args):
 if __name__ == '__main__':
     try:
         run(arguments())
-    except (OSError, ValueError, KeyError, RuntimeError, FloatingPointError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, KeyError, RuntimeError, FloatingPointError) as error:
         sys.exit(f'训练未完成 · {error}')

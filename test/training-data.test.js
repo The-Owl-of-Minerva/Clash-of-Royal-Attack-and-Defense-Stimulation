@@ -5,7 +5,7 @@ const {mkdtempSync,rmSync,readFileSync}=require('node:fs');
 const {tmpdir}=require('node:os');
 const {join}=require('node:path');
 const {spawnSync}=require('node:child_process');
-const {parse,records}=require('../training/build-data.js');
+const {parse,records}=require('../scripts/reference-data.js');
 const duel=require('../coach/duel.js');
 const features=require('../coach/features.js');
 
@@ -58,7 +58,7 @@ test('CLI emits UTF-8 JSON lines by default and refuses to replace a dataset',t=
   const dir=mkdtempSync(join(tmpdir(),'defense-build-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const path=join(dir,'data','rows.jsonl');
-  const run=(...args)=>spawnSync(process.execPath,[require.resolve('../training/build-data.js'),
+  const run=(...args)=>spawnSync(process.execPath,[require.resolve('../scripts/reference-data.js'),
     '--contexts','2','--seed','0',...args],{encoding:'utf8'});
   const stdout=run();
   assert.equal(stdout.status,0,stdout.stderr);

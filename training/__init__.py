@@ -1,1 +1,1 @@
-"""Offline experiments for the Defense Lab single-card practice model."""
+"""Python-only training for the offline Defense Lab decision exercises."""

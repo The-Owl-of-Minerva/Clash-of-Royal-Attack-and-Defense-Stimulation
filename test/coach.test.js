@@ -60,8 +60,8 @@ test('published file is reproducible and does not require online scripts or exte
   const file = fs.readFileSync(path.resolve(__dirname,'../dist/DefenseCoach.html'),'utf8');
   assert.equal(file,bundle());
   assert.doesNotMatch(file,/<script[^>]*src=|<link rel="stylesheet"|\bfetch\s*\(|\bXMLHttpRequest\b/i);
-  assert.equal((file.match(/<script>/g)||[]).length,13);
-  assert.equal((file.match(/<style>/g)||[]).length,5);
+  assert.equal((file.match(/<script>/g)||[]).length,15);
+  assert.equal((file.match(/<style>/g)||[]).length,6);
 });
 
 // Exercise only the document bindings used by the judgment panel. This is not a video decoder test.

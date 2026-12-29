@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="coach/replay.css">
   <link rel="stylesheet" href="coach/duel.css">
   <link rel="stylesheet" href="coach/evidence.css">
+  <link rel="stylesheet" href="coach/series.css">
   <script defer src="coach/catalog.js"></script>
   <script defer src="coach/duel.js"></script>
   <script defer src="coach/features.js"></script>
@@ -22,6 +23,8 @@
   <script defer src="coach/lessons.js"></script>
   <script defer src="coach/cycle.js"></script>
   <script defer src="coach/replay.js"></script>
+  <script defer src="coach/sequence-example.js"></script>
+  <script defer src="coach/series.js"></script>
   <script defer src="coach/app.js"></script>
 </head>
 <body>
@@ -32,10 +35,11 @@
         <path d="M18 1 34 7V19Q33 30 18 37Q3 30 2 19V7Z" fill="#116951"/>
         <path d="M9 19 16 25 27 12M9 11H17" fill="none" stroke="#e8f5d1" stroke-width="3" stroke-linejoin="round"/>
       </svg>
-      <div>皇室战争防守训练室<small>DEFENSE LAB　/　06</small></div>
+      <div>皇室战争防守训练室<small>DEFENSE LAB　/　07</small></div>
     </div>
     <nav aria-label="训练模式" id="nav">
       <button data-tab="duel" aria-pressed="true">单防计算</button>
+      <button data-tab="series" aria-pressed="false">连续防守</button>
       <button data-tab="drill" aria-pressed="false">实战判断</button>
       <button data-tab="cycle" aria-pressed="false">记牌盲练</button>
       <button data-tab="replay" aria-pressed="false">录像复盘</button>
@@ -204,6 +208,7 @@
       <div id="duelOptions"></div>
     </dialog>
   </section>
+  <section id="seriesPanel" aria-label="连续防守" hidden></section>
   <section id="drillPanel" class="trainer" hidden>
     <div class="work">
       <article class="exercise">
@@ -257,6 +262,9 @@
     <p>在录像里记下攻守两个时刻后，点「去校准」。回单防页核对攻守牌和实际塔伤，给每局一个匿名编号。系统会试算前后各 0.5 秒的偏移，逐局留出检验。校准只作对照，不会修改原始记录、单防规则或模型权重。</p>
     <h3>把模型当成另一位选手</h3>
     <p>单防页下方的 AI 选牌实验提供两个已训练的模型。先想好你的防守方案，再比较模型、规则和自己的选择。两种模型都只学习单次出牌，未训练整场对局。点击卡名可以回看计算过程。自训模型从本机读取，不上传视频或笔记。</p>
+    <h3>连续防守 · 四波共享圣水</h3>
+    <p>每波从手牌里选一张，或选择不出牌。每次作答后，比较你与 Double DQN 在同一条件下的选择。留意下一张牌、可回复的费用和剩余塔血，后面的进攻不会提前展示。每波都是独立单防题，单位不进入下一波。可点「重做本组」检验另一种出牌顺序。</p>
+    <p>在服务器用 Python 训练后，连续防守页导入 sequence-policy.json。单防页仍用 policy.json。两个模型的输入和训练目标不同。</p>
     <h3>先做决定，再找证据</h3>
     <p>第一遍先看局面和四张手牌。选定后，比较三种方案各自的代价。第二遍勾选“先口述”，说出第一张牌、落点、时机和追加防守的条件，再展开选项。</p>
     <p>电脑上可以按 1、2、3 选择，按 N 跳到下一题。错题重做时选项会重新排列。首次判断和最近一次表现分别统计。</p>

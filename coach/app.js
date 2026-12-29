@@ -17,7 +17,7 @@
     }
     return order;
   };
-  let page='drill', current=0, order=[], answer=null, history={}, reviewing=false;
+  let page='duel', current=0, order=[], answer=null, history={}, reviewing=false;
   try {
     const saved=JSON.parse(localStorage.getItem(key) || '{}');
     for(const {id} of items){
@@ -185,4 +185,5 @@
     history={}; reviewing=false; save(); present(0); $('guide').close(); switchTo('drill');
   };
   present(initial(),false);
+  window.DuelUI.mount();
 })();

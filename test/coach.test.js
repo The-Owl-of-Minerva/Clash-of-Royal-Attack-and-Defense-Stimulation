@@ -60,14 +60,14 @@ test('published file is reproducible and does not require online scripts or exte
   const file = fs.readFileSync(path.resolve(__dirname,'../dist/DefenseCoach.html'),'utf8');
   assert.equal(file,bundle());
   assert.doesNotMatch(file,/<script[^>]*src=|<link rel="stylesheet"|\bfetch\s*\(|\bXMLHttpRequest\b/i);
-  assert.equal((file.match(/<script>/g)||[]).length,4);
-  assert.equal((file.match(/<style>/g)||[]).length,3);
+  assert.equal((file.match(/<script>/g)||[]).length,7);
+  assert.equal((file.match(/<style>/g)||[]).length,4);
 });
 
 // Exercise only the document bindings used by the judgment panel. This is not a video decoder test.
 function load(storage) {
   const html=bundle(), nodes={}, tabs=[];
-  const node=()=>({hidden:false,style:{},dataset:{},scrollIntoView(){},setAttribute(k,v){this[k]=v;}});
+  const node=()=>({hidden:false,style:{},dataset:{},focus(){},showModal(){this.open=true;},close(){this.open=false;},scrollIntoView(){},setAttribute(k,v){this[k]=v;}});
   for(const [,id] of html.split('<script>')[0].matchAll(/ id="([^"]+)"/g)) {
     assert.equal(nodes[id],undefined);
     nodes[id]=node();
@@ -77,12 +77,15 @@ function load(storage) {
     assert.ok(nodes[id],'missing element '+id);
     return nodes[id];
   },querySelectorAll:()=>tabs,addEventListener(){}};
-  const g={document,localStorage:storage,scrollTo(){}};
+  const downloads=[];
+  document.body={appendChild(){}};
+  document.createElement=()=>({click(){downloads.push({name:this.download,blob:this.href});},remove(){}});
+  const g={document,localStorage:storage,scrollTo(){},Blob,URL:{createObjectURL:b=>b,revokeObjectURL(){}},setTimeout:f=>f()};
   g.window=g;
   const context=vm.createContext(g);
   for(const [,script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(script,context);
   const choose=index=>nodes.options.onclick({target:{closest:()=>({dataset:{index}})}});
-  return {nodes,choose};
+  return {nodes,choose,tabs,downloads};
 }
 
 test('offline edition honors blind practice, shuffled answers, first scores and retries',()=>{
@@ -114,4 +117,56 @@ test('all explanations are reachable when file storage is blocked',()=>{
   }
   assert.equal(nodes.progressNum.textContent,'20 / 20');
   assert.equal(nodes.memory.hidden,false);
+});
+
+test('single-file page supports search, switching roles, late defenses, ranking, custom decks and old tabs',()=>{
+  const storage=new Map();
+  const {nodes:n,tabs}=load({getItem:key=>storage.get(key),setItem:(key,v)=>storage.set(key,v)});
+  const click=(name,dataset)=>n['duel'+name].onclick({target:{closest:()=>({dataset})}});
+  assert.match(n.duelHeadline.innerHTML,/预计无伤，赚 1 费/);
+  n.duelAttack.onclick();
+  assert.ok(n.duelPicker.open);
+  n.duelSearch.value='飞桶';
+  n.duelSearch.oninput();
+  assert.match(n.duelOptions.innerHTML,/Goblin Barrel/);
+  click('Options',{id:'Goblin Barrel'});
+  assert.equal(n.duelPicker.open,false);
+  n.duelDefense.onclick();
+  click('Options',{id:'The Log'});
+  assert.match(n.duelStats.innerHTML,/3 − 2 费/);
+  n.duelDelay.value='1';n.duelDelay.oninput();
+  assert.match(n.duelStats.innerHTML,/375/);
+  n.duelSwap.onclick();
+  assert.match(n.duelStats.innerHTML,/35/);
+  n.duelReset.onclick();
+  click('Deck',{slot:'2'});click('Options',{id:'Tesla'});
+  assert.match(n.duelDeck.innerHTML,/特斯拉/);
+  assert.equal(JSON.parse(storage.get('defense-coach.single.deck.v1'))[2],'Tesla');
+  n.duelAll.onclick();
+  assert.equal((n.duelRanking.innerHTML.match(/data-id=/g)||[]).length,124);
+  click('Ranking',{id:'Mirror'});
+  assert.match(n.duelHeadline.innerHTML,/补充/);
+  click('Extras',{source:'defense'});
+  click('Options',{id:'Knight'});
+  assert.match(n.duelTrace.innerHTML,/镜像 · 骑士/);
+  tabs.find(b=>b.dataset.tab==='drill').onclick();
+  assert.equal(n.duelPanel.hidden,true);assert.equal(n.drillPanel.hidden,false);
+  tabs.find(b=>b.dataset.tab==='duel').onclick();
+  assert.equal(n.duelPanel.hidden,false);
+});
+
+test('browser CSV respects the active deck, the unplayed baseline and null cells',async()=>{
+  const {nodes:n,downloads}=load({getItem:()=>null});
+  await n.duelExport.onclick();
+  assert.equal(downloads[0].name,'Defense-Comparison.csv');
+  const rows=(await downloads[0].blob.text()).trim().split('\r\n');
+  assert.equal(rows.length,9);
+  assert.match(rows[0],/damage_no_play/);
+  assert.match(rows[3],/"野猪骑士","加农炮","4","3"/);
+  assert.match(rows[3],/"clear","0","[1-9]/);
+  n.duelAll.onclick();
+  await n.duelExport.onclick();
+  const all=(await downloads[1].blob.text()).trim().split('\r\n');
+  assert.equal(all.length,125);
+  assert.ok(all.some(row=>row.includes('"context",,')));
 });

@@ -8,6 +8,10 @@
   <link rel="stylesheet" href="coach/main.css">
   <link rel="stylesheet" href="coach/cycle.css">
   <link rel="stylesheet" href="coach/replay.css">
+  <link rel="stylesheet" href="coach/duel.css">
+  <script defer src="coach/catalog.js"></script>
+  <script defer src="coach/duel.js"></script>
+  <script defer src="coach/duel-ui.js"></script>
   <script defer src="coach/lessons.js"></script>
   <script defer src="coach/cycle.js"></script>
   <script defer src="coach/replay.js"></script>
@@ -21,10 +25,11 @@
         <path d="M18 1 34 7V19Q33 30 18 37Q3 30 2 19V7Z" fill="#116951"/>
         <path d="M9 19 16 25 27 12M9 11H17" fill="none" stroke="#e8f5d1" stroke-width="3" stroke-linejoin="round"/>
       </svg>
-      <div>皇室战争防守训练室<small>DEFENSE LAB　/　02</small></div>
+      <div>皇室战争防守训练室<small>DEFENSE LAB　/　03</small></div>
     </div>
     <nav aria-label="训练模式" id="nav">
-      <button data-tab="drill" aria-pressed="true">实战判断</button>
+      <button data-tab="duel" aria-pressed="true">单防计算</button>
+      <button data-tab="drill" aria-pressed="false">实战判断</button>
       <button data-tab="cycle" aria-pressed="false">记牌盲练</button>
       <button data-tab="replay" aria-pressed="false">录像复盘</button>
     </nav>
@@ -32,7 +37,76 @@
   </div>
 </header>
 <main class="frame">
-  <section id="drillPanel" class="trainer">
+  <section id="duelPanel" aria-label="单防计算">
+    <div class="duel-layout">
+      <div class="duel-inputs">
+        <div class="duel-pair">
+          <div class="duel-top"><span>单防计算　/　11 级</span><button id="duelReset">恢复默认</button></div>
+          <div class="duel-match">
+            <button class="card-choice" id="duelAttack" aria-haspopup="dialog"></button>
+            <button id="duelSwap" title="交换攻守" aria-label="交换攻守">⇄</button>
+            <button class="card-choice" id="duelDefense" aria-haspopup="dialog"></button>
+          </div>
+          <div id="duelExtras"></div>
+          <div id="duelCases" class="duel-presets">
+            <button data-case="0">单猪</button><button data-case="1">飞桶</button><button data-case="2">气球</button><button data-case="3">人海</button><button data-case="4">巨人</button>
+          </div>
+        </div>
+        <div class="duel-conditions">
+          <div class="duel-top"><h2>交战条件</h2><span>同路 · 满血 · 普通形态</span></div>
+          <div class="duel-control">
+            <label for="duelTowers">公主塔支援</label>
+            <select id="duelTowers"><option value="0">无塔火</option><option value="1" selected>单塔</option><option value="2">双塔集火</option></select>
+          </div>
+          <div class="duel-top"><label for="duelDelay">守牌生效延迟</label><b id="duelSec"></b></div>
+          <input id="duelDelay" type="range" min="0" max="4" value="0" step="0.1">
+          <div class="duel-top duel-scale"><span>立即生效</span><span>晚 4 秒</span></div>
+          <label class="duel-check"><input id="duelPull" type="checkbox" checked>建筑能成功拉走进攻单位</label>
+          <details class="duel-advanced">
+            <summary>调整距离、站位和冲锋</summary>
+            <div class="duel-control"><label for="duelGap">初始接敌距离</label><select id="duelGap"><option value="0">贴身</option><option value="2">2 格</option><option value="3.5" selected>3.5 格</option><option value="5">5 格</option><option value="7">7 格</option></select></div>
+            <div class="duel-control"><label for="duelApproach">无人阻拦时到塔时间</label><select id="duelApproach"><option value="">按移速估算</option><option value="0">已到塔边</option><option value="1">1 秒</option><option value="2">2 秒</option><option value="3">3 秒</option><option value="4">4 秒</option><option value="5">5 秒</option><option value="6">6 秒</option><option value="8">8 秒</option></select></div>
+            <label class="duel-check"><input id="duelCompact" type="checkbox" checked>敌我各自聚拢，范围伤害可覆盖多目标</label>
+            <label class="duel-check"><input id="duelCharged" type="checkbox">带冲锋伤害的单位首次接敌已冲锋</label>
+          </details>
+          <p id="duelOrigin"></p>
+        </div>
+      </div>
+      <article class="duel-report">
+        <div class="duel-top"><h2>本次推算</h2><span id="duelTag"></span></div>
+        <div id="duelHeadline" aria-live="polite"></div>
+        <div id="duelStats"></div>
+        <div id="duelTimeline"></div>
+        <div id="duelFindings"></div>
+        <details class="duel-details"><summary>查看数值和逐次命中</summary><div id="duelTrace"></div></details>
+      </article>
+    </div>
+    <section class="duel-comparison">
+      <div class="duel-top duel-tablehead"><h2 id="duelAgainst"></h2>
+        <div class="duel-tabs"><button id="duelMine" aria-pressed="true">我的八张</button><button id="duelAll" aria-pressed="false">全部 124 张</button></div>
+      </div>
+      <div id="duelEdit"><div class="duel-top"><span>点卡名替换，点下表的行查看单防过程。</span><button id="duelPreset" class="plain">还原经典速猪</button></div><div id="duelDeck"></div></div>
+      <p id="duelInfo"></p>
+      <div class="duel-list" id="duelRanking"></div>
+      <div class="duel-export">
+        <button class="ghost" id="duelExport">导出当前对比 CSV</button>
+        <button class="plain" id="duelMatrix">导出全部 15,376 组</button>
+        <span id="duelExportNote" role="status"></span>
+      </div>
+    </section>
+    <details class="duel-doc">
+      <summary>数据来源与估算方法</summary>
+      <p>收录 124 张基础卡，不含进化版、英雄变体和主动技能。11 级面板取自 <a target="_blank" rel="noopener" href="https://crtool.app/en/units/">crtool 12 月 3 日快照</a>，按 <a target="_blank" rel="noopener" href="https://supercell.com/en/games/clashroyale/blog/release-notes/december-2026-balance-changes/">Supercell 2026 年 12 月公告</a> 更新部分数值。首击参考 <a target="_blank" rel="noopener" href="https://www.royaletools.com/cards/stats/first-hit-speed">RoyaleTools</a>。</p>
+      <p>每 0.05 秒结算一次，最多观察 30 秒。同一时刻先算守方法术、塔火、守方单位，再算攻方单位。时间从进入塔射程或落地开始，生效延迟含你反应、部署和法术飞行的总时间。双塔假定全程覆盖，关闭支援时仍保留一座受击目标塔。</p>
+      <p>用接敌距离和到塔时间代替具体摆位。建筑拉扯成功时按额外绕行 1.5 格估算。范围覆盖关掉时每次只取一个目标。未复现寻路、碰撞、弹道、精确换锁和随机落点。费用仅看下牌，不计返费、残兵和反打。局部推算不能确认无伤赚费，建议用录像校准。</p>
+    </details>
+    <dialog id="duelPicker" aria-labelledby="duelPickerTitle">
+      <div class="modalHead"><h2 id="duelPickerTitle"></h2><button id="duelClose" aria-label="关闭选牌">×</button></div>
+      <div class="duel-search"><input type="search" id="duelSearch" placeholder="搜中文、英文或简称，如小皮卡" aria-label="搜索卡牌"><select id="duelType" aria-label="按类型筛选"><option value="">全部</option><option value="troop">部队</option><option value="building">建筑</option><option value="spell">法术</option></select></div>
+      <div id="duelOptions"></div>
+    </dialog>
+  </section>
+  <section id="drillPanel" class="trainer" hidden>
     <div class="work">
       <article class="exercise">
         <div id="case"></div>
@@ -76,6 +150,8 @@
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="modalHead"><h2 id="guideTitle">怎么练这套题</h2><button id="close" aria-label="关闭">×</button></div>
   <div class="info">
+    <h3>先用单防计算做对照</h3>
+    <p>点击进攻牌和防守牌，在全卡库中选择。先试单塔，再把生效延迟调晚半秒，对照塔伤和费用。可以替换自己的八张牌，也能在全部卡牌中比较。特殊效果仅部分计入时会标记“需复核”。</p>
     <h3>先做决定，再找证据</h3>
     <p>第一遍先看局面和四张手牌。选定后，比较三种方案各自的代价。第二遍勾选“先口述”，说出第一张牌、落点、时机和追加防守的条件，再展开选项。</p>
     <p>电脑上可以按 1、2、3 选择，按 N 跳到下一题。错题重做时选项会重新排列。首次判断和最近一次表现分别统计。</p>
@@ -83,11 +159,11 @@
     <p>在「录像复盘」选择自己的录屏，在对手刚下牌时定格。先写方案，再看后续。只统计这一波的实际费用、我方塔的主攻伤害、法术伤害和其他伤害。气球亡语等记入其他，别重复计入主攻。</p>
     <p>成功化解、总塔伤为零、对方出费高于我方，三个条件都满足才是无伤赚费。对手打出法术蹭塔时，建议把“主攻零命中”单列为训练目标。</p>
     <h3>题目与资料的边界</h3>
-    <p>经典 2.6 的八张牌为野猪骑士、火枪手、加农炮、火球、复仇滚木、戈仑冰人、冰雪精灵和骷髅兵。题面只显示当时手里四张。训练题没有连接游戏，也不预测真实伤害。</p>
+    <p>经典 2.6 的八张牌为野猪骑士、火枪手、加农炮、火球、复仇滚木、戈仑冰人、冰雪精灵和骷髅兵。题面只显示当时手里四张。单防计算独立于判断题，数值均为条件估计。</p>
     <p>数值题采用 crtool 2026 年 12 月 3 日的等级表快照。部分摆位来自较早的社区攻略，影片链接定位到 Ian77 在 2022 年发布的对应对局章节，题目是另行编写的练习。版本、塔兵、卡等、挤位与对方补牌都可能改变结论。</p>
     <div id="references"></div>
     <h3>本地记录</h3>
-    <p>本页不上传视频和作答。浏览器若允许，会在本地保存判断题进度和复盘笔记。更换浏览器、移动离线文件或清除网站数据后，记录可能不可用。记牌计分只保留本次练习。</p>
+    <p>本页不上传视频和作答。浏览器若允许，会在本地保存自选八卡、判断题进度和复盘笔记。更换浏览器、移动离线文件或清除网站数据后，记录可能不可用。记牌计分只保留本次练习。</p>
     <button class="ghost" id="clear">清除判断题进度</button>
     <div id="confirmBox" hidden>将清除判断题成绩，保留录像复盘笔记。<button id="yes">确认清除</button><button id="no">取消</button></div>
   </div>

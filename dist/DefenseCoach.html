@@ -417,6 +417,116 @@ dialog::backdrop { background:#132c2dc0; }
 }
 
 </style>
+  <style>
+#duelPanel { --deep:#153f38; --soft:#edf5ee; font-variant-numeric:tabular-nums; }
+.duel-layout { display:grid; grid-template-columns:minmax(340px,0.9fr) minmax(0,1.16fr); gap:22px; align-items:start; }
+.duel-inputs,.duel-report,.duel-comparison,.duel-doc { background:var(--paper); border-radius:19px; border:1px solid var(--line); overflow:hidden; }
+.duel-report,.duel-comparison { padding:26px 29px; }
+.duel-inputs h2,.duel-report h2,.duel-comparison h2 { font-size:17px; margin:0; }
+.duel-top,.duel-control,.duel-match,.duel-tabs,.duel-presets,.duel-search,.duel-key { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.duel-top>span,.duel-doc p,#duelInfo,#duelOrigin { font-size:13px; color:var(--muted); }
+.duel-pair { color:white; background:radial-gradient(ellipse at 100% 0%,#245b4d,transparent 67%),var(--deep); padding:22px 24px; }
+.duel-pair .duel-top span,.duel-pair .duel-top button { font-size:13px; color:#cae8d3; }
+.duel-pair button:hover { color:white; border-color:#a4d6b8; }
+.duel-match { margin:18px 0; gap:8px; }
+.card-choice { text-align:left; flex:1; min-width:0; background:#ffffff0d; padding:12px 15px; border-radius:12px; border:1px solid #ffffff3b; }
+.card-choice small { font-size:12px; color:#c1dcd2; display:flex; justify-content:space-between; }
+.card-choice em { color:#ecc9ff; font-style:normal; }
+.card-choice strong { display:flex; align-items:center; justify-content:space-between; font-size:clamp(17px,1.6vw,21px); margin:6px 0 3px; }
+.card-choice strong span { font:15px Arial; }
+#duelSwap { font-size:23px; width:32px; color:#cae8d3; }
+.duel-presets { justify-content:start; gap:7px; flex-wrap:wrap; }
+.duel-presets button,#duelExtras button { color:#e0f2e7; background:#ffffff12; border:1px solid transparent; border-radius:7px; font-size:13px; padding:3px 11px; }
+#duelExtras button { margin:0 6px 9px 0; }
+.duel-conditions { padding:22px 25px 18px; }
+.duel-control { margin:15px 0; }
+#duelPanel select,#duelSearch { padding:6px 12px; background:white; border:1px solid #cfdcd2; border-radius:9px; }
+#duelTowers { width:43%; }
+#duelDelay { width:100%; margin:16px 0 0; cursor:pointer; }
+#duelPanel input { accent-color:var(--green); }
+#duelSec { color:var(--green); }
+.duel-scale span { font-size:12px; }
+.duel-check { display:flex; align-items:center; gap:8px; margin:13px 0; font-size:14px; cursor:pointer; }
+.duel-check input { width:16px; height:16px; margin:0; }
+#duelPanel summary { color:var(--green); cursor:pointer; font-size:14px; font-weight:600; }
+.duel-advanced { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+#duelOrigin { margin:10px 0 0; }
+#duelTag { background:var(--soft); color:var(--green); padding:3px 10px; border-radius:7px; }
+#duelHeadline h1 { font-size:clamp(22px,2.25vw,29px); margin:15px 0 19px; color:var(--deep); line-height:1.4; }
+#duelStats { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+#duelStats>div { display:grid; align-content:start; gap:4px; border:1px solid var(--line); border-radius:13px; padding:13px 14px; }
+#duelStats>div:first-child { background:var(--soft); border-color:transparent; color:var(--deep); }
+#duelStats span,#duelStats small { color:#596e65; font-size:12px; }
+#duelStats b { font-size:clamp(22px,2.1vw,28px); line-height:1.4; }
+#duelTimeline { margin:27px 3px 20px; }
+.duel-track { position:relative; height:6px; border-radius:8px; background:#edf1ee; }
+.duel-track i { display:block; background:#c0ddc9; border-radius:8px; height:100%; }
+.duel-track b,.duel-track em { position:absolute; transform:translateX(-50%); top:-4px; height:14px; width:4px; border-radius:2px; background:var(--green); }
+.duel-track em { background:var(--red); }
+.duel-key { color:var(--muted); font-size:12px; margin-top:10px; flex-wrap:wrap; gap:4px; }
+.duel-key span:first-child { color:var(--green); }
+.duel-key span:nth-last-child(2):not(:first-child) { color:var(--red); }
+#duelFindings h3 { font-size:16px; margin:24px 0 9px; }
+#duelFindings ul { margin:0; padding-left:19px; font-size:14px; line-height:1.75; }
+#duelFindings li { padding-left:2px; margin:7px 0; }
+#duelFindings li::marker { color:var(--green); }
+.duel-details { border-top:1px solid var(--line); margin-top:20px; padding-top:17px; }
+#duelTrace { font-size:13px; }
+#duelTrace ol { list-style:none; padding:6px 14px; background:#f5f8f4; max-height:300px; overflow:auto; border-radius:10px; }
+#duelTrace li { display:flex; gap:12px; padding:7px 0; border-bottom:1px solid var(--line); }
+#duelTrace time { min-width:54px; color:var(--green); }
+.duel-comparison,.duel-doc { margin-top:22px; }
+.duel-tabs { border-radius:10px; background:var(--bg); padding:4px; gap:3px; }
+.duel-tabs button { padding:6px 13px; border-radius:8px; font-size:14px; }
+.duel-tabs [aria-pressed=true] { color:white; background:var(--green); }
+.duel-tablehead { flex-wrap:wrap; margin-bottom:15px; }
+#duelDeck { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; margin:8px 0 16px; }
+#duelDeck button { padding:8px 3px; border:1px solid var(--line); font-size:13px; border-radius:8px; }
+#duelDeck span { color:var(--green); }
+#duelEdit .plain { flex-shrink:0; }
+.duel-list { overflow:auto; max-height:472px; }
+.duel-row { width:100%; display:grid; align-items:center; grid-template-columns:2.1fr 1fr 1fr 1fr 1.4fr; gap:6px; min-height:44px; border-bottom:1px solid var(--line); text-align:right; padding:7px 14px; font-size:14px; }
+.duel-row>:first-child { text-align:left; }
+.duel-column { color:#4b6057; font-size:13px; background:#f3f6f2; position:sticky; top:0; }
+.duel-row:disabled { opacity:1; color:var(--muted); }
+.duel-row:enabled:hover,#duelDeck button:hover,#duelOptions button:enabled:hover,.duel-row[aria-pressed=true] { background:var(--pale); color:var(--green); }
+.duel-doc { padding:18px 26px; }
+#duelPicker { width:min(710px,95vw); overflow:hidden; }
+.duel-search { padding:14px 22px; }
+#duelSearch { width:100%; min-width:0; }
+#duelOptions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:4px 22px 22px; overflow:auto; height:min(53dvh,495px); align-content:start; }
+#duelOptions button { text-align:left; border:1px solid var(--line); padding:10px 13px; border-radius:10px; font-size:14px; }
+#duelOptions span { display:block; color:var(--muted); font-size:12px; }
+#duelOptions p { grid-column:1/-1; }
+@media(max-width:1000px){
+  .duel-report,.duel-comparison,.duel-pair,.duel-conditions { padding:19px; }
+  .card-choice { padding:10px; }
+  .duel-layout { gap:14px; }
+  #duelStats>div { padding:11px 9px; }
+  #duelDeck { grid-template-columns:repeat(4,1fr); }
+}
+@media(max-width:800px){
+  .duel-layout { grid-template-columns:1fr; }
+  .duel-comparison,.duel-doc { margin-top:14px; }
+  .duel-row { font-size:13px; padding:7px 4px; grid-template-columns:2fr .8fr 1fr .8fr 1.4fr; }
+}
+@media(max-width:540px){
+  .topbar nav { gap:5px; font-size:14px; }
+  #duelOptions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #duelDeck { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .duel-pair,.duel-conditions,.duel-report,.duel-comparison { padding:16px; }
+  .card-choice small { font-size:11px; }
+  .duel-match { gap:4px; }
+  .card-choice strong { font-size:16px; }
+  .duel-presets button { padding:3px 9px; }
+  .duel-row { font-size:12px; gap:3px; }
+  .duel-top>span { font-size:12px; }
+  #duelStats span { font-size:11px; }
+}
+.duel-export { display:flex; gap:10px 18px; flex-wrap:wrap; align-items:center; margin-top:18px; }
+#duelExportNote { font-size:12px; color:var(--muted); }
+
+</style>
 </head>
 <body>
 <header class="top">
@@ -426,10 +536,11 @@ dialog::backdrop { background:#132c2dc0; }
         <path d="M18 1 34 7V19Q33 30 18 37Q3 30 2 19V7Z" fill="#116951"/>
         <path d="M9 19 16 25 27 12M9 11H17" fill="none" stroke="#e8f5d1" stroke-width="3" stroke-linejoin="round"/>
       </svg>
-      <div>皇室战争防守训练室<small>DEFENSE LAB　/　02</small></div>
+      <div>皇室战争防守训练室<small>DEFENSE LAB　/　03</small></div>
     </div>
     <nav aria-label="训练模式" id="nav">
-      <button data-tab="drill" aria-pressed="true">实战判断</button>
+      <button data-tab="duel" aria-pressed="true">单防计算</button>
+      <button data-tab="drill" aria-pressed="false">实战判断</button>
       <button data-tab="cycle" aria-pressed="false">记牌盲练</button>
       <button data-tab="replay" aria-pressed="false">录像复盘</button>
     </nav>
@@ -437,7 +548,76 @@ dialog::backdrop { background:#132c2dc0; }
   </div>
 </header>
 <main class="frame">
-  <section id="drillPanel" class="trainer">
+  <section id="duelPanel" aria-label="单防计算">
+    <div class="duel-layout">
+      <div class="duel-inputs">
+        <div class="duel-pair">
+          <div class="duel-top"><span>单防计算　/　11 级</span><button id="duelReset">恢复默认</button></div>
+          <div class="duel-match">
+            <button class="card-choice" id="duelAttack" aria-haspopup="dialog"></button>
+            <button id="duelSwap" title="交换攻守" aria-label="交换攻守">⇄</button>
+            <button class="card-choice" id="duelDefense" aria-haspopup="dialog"></button>
+          </div>
+          <div id="duelExtras"></div>
+          <div id="duelCases" class="duel-presets">
+            <button data-case="0">单猪</button><button data-case="1">飞桶</button><button data-case="2">气球</button><button data-case="3">人海</button><button data-case="4">巨人</button>
+          </div>
+        </div>
+        <div class="duel-conditions">
+          <div class="duel-top"><h2>交战条件</h2><span>同路 · 满血 · 普通形态</span></div>
+          <div class="duel-control">
+            <label for="duelTowers">公主塔支援</label>
+            <select id="duelTowers"><option value="0">无塔火</option><option value="1" selected>单塔</option><option value="2">双塔集火</option></select>
+          </div>
+          <div class="duel-top"><label for="duelDelay">守牌生效延迟</label><b id="duelSec"></b></div>
+          <input id="duelDelay" type="range" min="0" max="4" value="0" step="0.1">
+          <div class="duel-top duel-scale"><span>立即生效</span><span>晚 4 秒</span></div>
+          <label class="duel-check"><input id="duelPull" type="checkbox" checked>建筑能成功拉走进攻单位</label>
+          <details class="duel-advanced">
+            <summary>调整距离、站位和冲锋</summary>
+            <div class="duel-control"><label for="duelGap">初始接敌距离</label><select id="duelGap"><option value="0">贴身</option><option value="2">2 格</option><option value="3.5" selected>3.5 格</option><option value="5">5 格</option><option value="7">7 格</option></select></div>
+            <div class="duel-control"><label for="duelApproach">无人阻拦时到塔时间</label><select id="duelApproach"><option value="">按移速估算</option><option value="0">已到塔边</option><option value="1">1 秒</option><option value="2">2 秒</option><option value="3">3 秒</option><option value="4">4 秒</option><option value="5">5 秒</option><option value="6">6 秒</option><option value="8">8 秒</option></select></div>
+            <label class="duel-check"><input id="duelCompact" type="checkbox" checked>敌我各自聚拢，范围伤害可覆盖多目标</label>
+            <label class="duel-check"><input id="duelCharged" type="checkbox">带冲锋伤害的单位首次接敌已冲锋</label>
+          </details>
+          <p id="duelOrigin"></p>
+        </div>
+      </div>
+      <article class="duel-report">
+        <div class="duel-top"><h2>本次推算</h2><span id="duelTag"></span></div>
+        <div id="duelHeadline" aria-live="polite"></div>
+        <div id="duelStats"></div>
+        <div id="duelTimeline"></div>
+        <div id="duelFindings"></div>
+        <details class="duel-details"><summary>查看数值和逐次命中</summary><div id="duelTrace"></div></details>
+      </article>
+    </div>
+    <section class="duel-comparison">
+      <div class="duel-top duel-tablehead"><h2 id="duelAgainst"></h2>
+        <div class="duel-tabs"><button id="duelMine" aria-pressed="true">我的八张</button><button id="duelAll" aria-pressed="false">全部 124 张</button></div>
+      </div>
+      <div id="duelEdit"><div class="duel-top"><span>点卡名替换，点下表的行查看单防过程。</span><button id="duelPreset" class="plain">还原经典速猪</button></div><div id="duelDeck"></div></div>
+      <p id="duelInfo"></p>
+      <div class="duel-list" id="duelRanking"></div>
+      <div class="duel-export">
+        <button class="ghost" id="duelExport">导出当前对比 CSV</button>
+        <button class="plain" id="duelMatrix">导出全部 15,376 组</button>
+        <span id="duelExportNote" role="status"></span>
+      </div>
+    </section>
+    <details class="duel-doc">
+      <summary>数据来源与估算方法</summary>
+      <p>收录 124 张基础卡，不含进化版、英雄变体和主动技能。11 级面板取自 <a target="_blank" rel="noopener" href="https://crtool.app/en/units/">crtool 12 月 3 日快照</a>，按 <a target="_blank" rel="noopener" href="https://supercell.com/en/games/clashroyale/blog/release-notes/december-2026-balance-changes/">Supercell 2026 年 12 月公告</a> 更新部分数值。首击参考 <a target="_blank" rel="noopener" href="https://www.royaletools.com/cards/stats/first-hit-speed">RoyaleTools</a>。</p>
+      <p>每 0.05 秒结算一次，最多观察 30 秒。同一时刻先算守方法术、塔火、守方单位，再算攻方单位。时间从进入塔射程或落地开始，生效延迟含你反应、部署和法术飞行的总时间。双塔假定全程覆盖，关闭支援时仍保留一座受击目标塔。</p>
+      <p>用接敌距离和到塔时间代替具体摆位。建筑拉扯成功时按额外绕行 1.5 格估算。范围覆盖关掉时每次只取一个目标。未复现寻路、碰撞、弹道、精确换锁和随机落点。费用仅看下牌，不计返费、残兵和反打。局部推算不能确认无伤赚费，建议用录像校准。</p>
+    </details>
+    <dialog id="duelPicker" aria-labelledby="duelPickerTitle">
+      <div class="modalHead"><h2 id="duelPickerTitle"></h2><button id="duelClose" aria-label="关闭选牌">×</button></div>
+      <div class="duel-search"><input type="search" id="duelSearch" placeholder="搜中文、英文或简称，如小皮卡" aria-label="搜索卡牌"><select id="duelType" aria-label="按类型筛选"><option value="">全部</option><option value="troop">部队</option><option value="building">建筑</option><option value="spell">法术</option></select></div>
+      <div id="duelOptions"></div>
+    </dialog>
+  </section>
+  <section id="drillPanel" class="trainer" hidden>
     <div class="work">
       <article class="exercise">
         <div id="case"></div>
@@ -481,6 +661,8 @@ dialog::backdrop { background:#132c2dc0; }
 <dialog id="guide" aria-labelledby="guideTitle">
   <div class="modalHead"><h2 id="guideTitle">怎么练这套题</h2><button id="close" aria-label="关闭">×</button></div>
   <div class="info">
+    <h3>先用单防计算做对照</h3>
+    <p>点击进攻牌和防守牌，在全卡库中选择。先试单塔，再把生效延迟调晚半秒，对照塔伤和费用。可以替换自己的八张牌，也能在全部卡牌中比较。特殊效果仅部分计入时会标记“需复核”。</p>
     <h3>先做决定，再找证据</h3>
     <p>第一遍先看局面和四张手牌。选定后，比较三种方案各自的代价。第二遍勾选“先口述”，说出第一张牌、落点、时机和追加防守的条件，再展开选项。</p>
     <p>电脑上可以按 1、2、3 选择，按 N 跳到下一题。错题重做时选项会重新排列。首次判断和最近一次表现分别统计。</p>
@@ -488,16 +670,783 @@ dialog::backdrop { background:#132c2dc0; }
     <p>在「录像复盘」选择自己的录屏，在对手刚下牌时定格。先写方案，再看后续。只统计这一波的实际费用、我方塔的主攻伤害、法术伤害和其他伤害。气球亡语等记入其他，别重复计入主攻。</p>
     <p>成功化解、总塔伤为零、对方出费高于我方，三个条件都满足才是无伤赚费。对手打出法术蹭塔时，建议把“主攻零命中”单列为训练目标。</p>
     <h3>题目与资料的边界</h3>
-    <p>经典 2.6 的八张牌为野猪骑士、火枪手、加农炮、火球、复仇滚木、戈仑冰人、冰雪精灵和骷髅兵。题面只显示当时手里四张。训练题没有连接游戏，也不预测真实伤害。</p>
+    <p>经典 2.6 的八张牌为野猪骑士、火枪手、加农炮、火球、复仇滚木、戈仑冰人、冰雪精灵和骷髅兵。题面只显示当时手里四张。单防计算独立于判断题，数值均为条件估计。</p>
     <p>数值题采用 crtool 2026 年 12 月 3 日的等级表快照。部分摆位来自较早的社区攻略，影片链接定位到 Ian77 在 2022 年发布的对应对局章节，题目是另行编写的练习。版本、塔兵、卡等、挤位与对方补牌都可能改变结论。</p>
     <div id="references"></div>
     <h3>本地记录</h3>
-    <p>本页不上传视频和作答。浏览器若允许，会在本地保存判断题进度和复盘笔记。更换浏览器、移动离线文件或清除网站数据后，记录可能不可用。记牌计分只保留本次练习。</p>
+    <p>本页不上传视频和作答。浏览器若允许，会在本地保存自选八卡、判断题进度和复盘笔记。更换浏览器、移动离线文件或清除网站数据后，记录可能不可用。记牌计分只保留本次练习。</p>
     <button class="ghost" id="clear">清除判断题进度</button>
     <div id="confirmBox" hidden>将清除判断题成绩，保留录像复盘笔记。<button id="yes">确认清除</button><button id="no">取消</button></div>
   </div>
 </dialog>
 <noscript>请开启 JavaScript 后使用本地训练室。</noscript>
+<script>
+// Base card measurements at level 11. Only changing fields are stored for a level 12 mirror.
+// Snapshot and balance notes, including approximations, are in docs/duels.md.
+(function(root) {
+  'use strict';
+  const cards = [
+    {"id":"Skeletons","name":"骷髅兵","aliases":["小骷髅","骷髅","1费骷髅","一费骷髅","小骷","骷髏兵","小骷髏"],"cost":1,"kind":"troop","units":[{"hp":81,"speed":"Fast","target":"ground","hit":81,"count":3,"range":0.8,"rate":1.1,"first":0.5,"lv12":{"hp":89,"hit":89}}]},
+    {"id":"Fire Spirit","name":"烈焰精灵","aliases":["火精灵","火豆","火灵","火仔","烈焰精靈"],"cost":1,"kind":"troop","units":[{"hp":215,"speed":"Very Fast","target":"both","hit":215,"splash":true,"range":2.5,"first":0.2,"lv12":{"hp":236,"hit":236}}]},
+    {"id":"Electro Spirit","name":"雷电精灵","aliases":["电精灵","电豆","电灵","闪电精灵","閃電精靈"],"cost":1,"kind":"troop","units":[{"hp":215,"speed":"Very Fast","target":"both","hit":99,"chain":9,"range":2.5,"first":0.2,"stun":0.5,"lv12":{"hp":236,"hit":109}}]},
+    {"id":"Ice Spirit","name":"冰雪精灵","aliases":["冰精灵","冰豆","冰灵","冰雪精靈"],"cost":1,"kind":"troop","units":[{"hp":215,"speed":"Very Fast","target":"both","hit":110,"splash":true,"range":2.5,"first":0.2,"stun":1.1,"lv12":{"hp":236,"hit":120}}]},
+    {"id":"Goblins","name":"哥布林","aliases":["刀哥","近战哥布林","刀哥布林","绿皮"],"cost":2,"kind":"troop","units":[{"hp":202,"speed":"Very Fast","target":"ground","hit":125,"count":4,"range":0.8,"rate":1.1,"first":0.6,"lv12":{"hp":221,"hit":137}}]},
+    {"id":"Spear Goblins","name":"哥布林投矛手","aliases":["投矛哥布林","矛哥","投矛手","长矛哥布林"],"cost":2,"kind":"troop","units":[{"hp":133,"speed":"Very Fast","target":"both","hit":81,"count":3,"range":5.0,"rate":1.6,"first":0.5,"lv12":{"hp":146,"hit":89}}]},
+    {"id":"Bomber","name":"炸弹兵","aliases":["投弹兵","炸弹骷髅","炸彈兵"],"cost":2,"kind":"troop","units":[{"hp":304,"speed":"Medium","target":"ground","hit":212,"splash":true,"range":4.5,"rate":1.8,"first":0.2,"lv12":{"hp":334,"hit":233}}]},
+    {"id":"Bats","name":"蝙蝠","aliases":["蝙蝠群","小蝙蝠"],"cost":2,"kind":"troop","units":[{"hp":81,"air":true,"speed":"Very Fast","target":"both","hit":81,"count":5,"range":1.2,"rate":1.2,"first":0.6,"lv12":{"hp":89,"hit":89}}]},
+    {"id":"Zap","name":"电击法术","aliases":["小电","电击","小闪","電擊法術"],"cost":2,"kind":"spell","units":[],"spell":{"hit":192,"crown":48,"waves":1,"stun":0.5,"lv12":{"hit":210,"crown":53}}},
+    {"id":"Giant Snowball","name":"大雪球","aliases":["雪球","巨型雪球","大雪"],"cost":2,"kind":"spell","units":[],"spell":{"hit":179,"crown":45,"waves":1,"lv12":{"hit":196,"crown":49}}},
+    {"id":"Berserker","name":"狂战士","aliases":["狂战","狂暴战士","狂戰士"],"cost":2,"kind":"troop","units":[{"hp":896,"speed":"Fast","target":"ground","hit":102,"range":0.8,"rate":0.6,"first":0.2,"lv12":{"hp":983,"hit":112}}]},
+    {"id":"Knight","name":"骑士","aliases":["白骑士","小骑士","騎士"],"cost":3,"kind":"troop","units":[{"hp":1766,"speed":"Medium","target":"ground","hit":202,"range":1.2,"rate":1.2,"first":0.5,"lv12":{"hp":1938,"hit":221}}]},
+    {"id":"Archers","name":"弓箭手","aliases":["弓手","弓箭","双弓"],"cost":3,"kind":"troop","units":[{"hp":304,"speed":"Medium","target":"both","hit":112,"count":2,"range":5.0,"rate":0.9,"first":0.5,"lv12":{"hp":334,"hit":123}}]},
+    {"id":"Minions","name":"亡灵","aliases":["苍蝇","三苍蝇","小苍蝇","三亡灵","亡靈"],"cost":3,"kind":"troop","units":[{"hp":230,"air":true,"speed":"Fast","target":"both","hit":107,"count":3,"range":2.5,"rate":1.2,"first":0.5,"lv12":{"hp":252,"hit":118}}]},
+    {"id":"Arrows","name":"万箭齐发","aliases":["箭雨","万箭","萬箭齊發"],"cost":3,"kind":"spell","units":[],"spell":{"hit":122,"crown":25,"waves":3,"lv12":{"hit":134,"crown":27}}},
+    {"id":"Cannon","name":"加农炮","aliases":["土炮","大炮","炮台","加农砲","加農炮"],"cost":3,"kind":"building","units":[{"hp":824,"building":true,"target":"ground","hit":202,"range":5.5,"rate":1.0,"first":0.9,"life":30,"lv12":{"hp":904,"hit":221}}]},
+    {"id":"Goblin Gang","name":"哥布林团伙","aliases":["团伙","哥布林大队","哥布林帮","哥布林大隊"],"cost":3,"kind":"troop","units":[{"part":"Goblin","hp":202,"speed":"Very Fast","target":"ground","hit":125,"range":0.8,"rate":1.1,"first":0.6,"lv12":{"hp":221,"hit":137},"count":3},{"part":"Spear Goblin","hp":133,"speed":"Very Fast","target":"both","hit":81,"range":5.0,"rate":1.6,"first":0.5,"lv12":{"hp":146,"hit":89},"count":3}]},
+    {"id":"Skeleton Barrel","name":"骷髅气球","aliases":["骷髅桶","骷髅飞桶","骷髅球","骷髅气球桶","骷髏氣球"],"cost":3,"kind":"troop","units":[{"hp":532,"air":true,"speed":"Fast","target":"building","hit":0,"first":0.1,"death":163,"lv12":{"hp":584,"death":179}},{"part":"Skeleton","hp":81,"speed":"Fast","target":"ground","hit":81,"range":0.8,"rate":1.1,"first":0.5,"lv12":{"hp":89,"hit":89}}]},
+    {"id":"Firecracker","name":"烟花炮手","aliases":["烟花","烟花女","烟火射手","鞭炮手","煙火射手"],"cost":3,"kind":"troop","units":[{"hp":304,"speed":"Fast","target":"both","hit":64,"shots":5,"range":6.0,"rate":3.0,"first":0.65,"lv12":{"hp":334,"hit":70}}]},
+    {"id":"Royal Delivery","name":"皇家速递","aliases":["皇家快递","快递","空投","速递","皇家快遞"],"cost":3,"kind":"spell","units":[{"part":"Royal Recruits","hp":547,"shield":240,"speed":"Medium","target":"ground","hit":133,"range":1.6,"rate":1.3,"first":0.5,"lv12":{"hp":601,"hit":146,"shield":264}}],"spell":{"hit":384,"crown":0,"waves":1,"lv12":{"hit":421}}},
+    {"id":"Skeleton Dragons","name":"骷髅飞龙","aliases":["骨龙","骷髅龙","双龙","骷髏飛龍"],"cost":4,"kind":"troop","units":[{"hp":560,"air":true,"speed":"Fast","target":"both","hit":151,"splash":true,"count":2,"range":3.5,"rate":2.0,"first":0.4,"lv12":{"hp":615,"hit":165}}]},
+    {"id":"Mortar","name":"迫击炮","aliases":["迫炮","迫击","迫砲","迫擊炮"],"cost":4,"kind":"building","units":[{"hp":1369,"building":true,"target":"ground","hit":266,"splash":true,"range":11.5,"rate":4.7,"first":1,"life":30,"lv12":{"hp":1503,"hit":292}}]},
+    {"id":"Tesla","name":"特斯拉电磁塔","aliases":["电塔","特斯拉","电磁塔","特斯拉電磁塔"],"cost":4,"kind":"building","units":[{"hp":1182,"building":true,"target":"both","hit":220,"range":5.5,"rate":1.1,"first":0.4,"life":25,"lv12":{"hp":1298,"hit":241}}]},
+    {"id":"Barbarians","name":"野蛮人","aliases":["黄毛","野蛮人小队","野蠻人"],"cost":5,"kind":"troop","units":[{"hp":716,"speed":"Medium","target":"ground","hit":192,"count":5,"range":0.8,"rate":1.4,"first":0.4,"lv12":{"hp":786,"hit":210}}]},
+    {"id":"Minion Horde","name":"亡灵大军","aliases":["六苍蝇","大苍蝇","苍蝇海","亡灵群","六亡灵","亡靈大軍"],"cost":5,"kind":"troop","units":[{"hp":230,"air":true,"speed":"Fast","target":"both","hit":107,"count":6,"range":2.5,"rate":1.2,"first":0.5,"lv12":{"hp":252,"hit":118}}]},
+    {"id":"Rascals","name":"绿林团伙","aliases":["绿林","恶棍小队","绿林三人组","惡棍小隊"],"cost":5,"kind":"troop","units":[{"part":"Rascal Boy","hp":1832,"speed":"Medium","target":"ground","hit":217,"range":0.8,"rate":1.5,"first":0.4,"lv12":{"hp":2011,"hit":238},"count":1},{"part":"Rascal Girl","hp":261,"speed":"Medium","target":"both","hit":125,"range":5.0,"rate":1.0,"first":0.5,"lv12":{"hp":286,"hit":137},"count":2}]},
+    {"id":"Royal Giant","name":"皇家巨人","aliases":["皇巨","家驹","黄家驹","rg"],"cost":6,"kind":"troop","units":[{"hp":3164,"speed":"Slow","target":"building","hit":307,"range":5.0,"rate":1.8,"first":0.9,"lv12":{"hp":3473,"hit":337}}]},
+    {"id":"Elite Barbarians","name":"野蛮人精锐","aliases":["精锐","精锐野蛮人","双精锐","精锐黄毛","ebarbs","精銳野蠻人"],"cost":6,"kind":"troop","units":[{"hp":1341,"speed":"Fast","target":"ground","hit":384,"count":2,"range":1.2,"rate":1.4,"first":0.5,"lv12":{"hp":1472,"hit":421}}]},
+    {"id":"Royal Recruits","name":"皇家卫队","aliases":["卫队","皇家卫兵","皇家招募兵","皇家军团","皇家衛隊"],"cost":7,"kind":"troop","units":[{"hp":547,"shield":240,"speed":"Medium","target":"ground","hit":133,"count":6,"range":1.6,"rate":1.3,"first":0.5,"lv12":{"hp":601,"hit":146,"shield":264}}]},
+    {"id":"Heal Spirit","name":"治疗精灵","aliases":["奶豆","奶精灵","治疗豆","治療精靈"],"cost":1,"kind":"troop","units":[{"hp":215,"speed":"Very Fast","target":"both","hit":110,"splash":true,"range":2.5,"first":0.2,"lv12":{"hp":236,"hit":120}}]},
+    {"id":"Ice Golem","name":"戈仑冰人","aliases":["冰人","冰胖","冰石头","戈侖冰人"],"cost":2,"kind":"troop","units":[{"hp":1228,"speed":"Slow","target":"building","hit":84,"range":0.8,"rate":2.5,"first":1,"death":84,"lv12":{"hp":1348,"hit":92,"death":92}}]},
+    {"id":"Suspicious Bush","name":"可疑草丛","aliases":["草丛","草精","灌木丛","可疑草叢"],"cost":2,"kind":"troop","units":[{"hp":81,"speed":"Medium","target":"building","hit":0,"lv12":{"hp":89}},{"part":"Bush Goblin","hp":337,"speed":"Medium","target":"ground","hit":256,"range":0.8,"rate":1.4,"lv12":{"hp":370,"hit":281}}]},
+    {"id":"Tombstone","name":"骷髅墓碑","aliases":["墓碑","骷髅房","骷髏墓碑"],"cost":3,"kind":"building","units":[{"hp":529,"building":true,"target":"none","hit":0,"life":30,"spawn":4.0,"lv12":{"hp":581}},{"part":"Skeleton","hp":81,"speed":"Fast","target":"ground","hit":81,"range":0.8,"rate":1.1,"first":0.5,"lv12":{"hp":89,"hit":89}}]},
+    {"id":"Mega Minion","name":"重甲亡灵","aliases":["铁苍蝇","铁蝇","铁皮苍蝇","重甲","重甲亡靈"],"cost":3,"kind":"troop","units":[{"hp":837,"air":true,"speed":"Medium","target":"both","hit":312,"range":1.6,"rate":1.5,"first":0.4,"lv12":{"hp":918,"hit":342}}]},
+    {"id":"Dart Goblin","name":"吹箭哥布林","aliases":["吹箭","吹箭手","吹哥","吹筒"],"cost":3,"kind":"troop","units":[{"hp":261,"speed":"Very Fast","target":"both","hit":143,"range":6.5,"rate":0.8,"first":0.35,"lv12":{"hp":286,"hit":157}}]},
+    {"id":"Earthquake","name":"地震法术","aliases":["地震","eq","地震法術"],"cost":3,"kind":"spell","units":[],"spell":{"hit":81,"crown":48,"waves":3,"buildingHit":286,"ground":true,"lv12":{"hit":89,"crown":53,"buildingHit":314}}},
+    {"id":"Elixir Golem","name":"圣水戈仑","aliases":["水人","水胖","水怪","圣水石头人","水傀儡","聖水戈侖"],"cost":3,"kind":"troop","units":[{"hp":1569,"speed":"Slow","target":"building","hit":253,"range":0.8,"rate":1.1,"first":0.8,"lv12":{"hp":1722,"hit":278}},{"part":"Elixir Golemite","hp":762,"speed":"Medium","target":"building","hit":128,"range":0.8,"rate":1.1,"lv12":{"hp":837,"hit":140}},{"part":"Elixir Blob","hp":360,"speed":"Fast","target":"building","hit":64,"range":0.8,"rate":1.1,"lv12":{"hp":396,"hit":70}}]},
+    {"id":"Musketeer","name":"火枪手","aliases":["火枪","单枪","枪手","女枪","火槍手"],"cost":4,"kind":"troop","units":[{"hp":721,"speed":"Medium","target":"both","hit":217,"range":6.0,"rate":1.0,"first":0.7,"lv12":{"hp":792,"hit":238}}]},
+    {"id":"Mini P.E.K.K.A","name":"迷你皮卡","aliases":["小皮卡","小皮","迷你皮","miniPekka"],"cost":4,"kind":"troop","units":[{"hp":1390,"speed":"Fast","target":"ground","hit":755,"range":0.8,"rate":1.6,"first":0.5,"lv12":{"hp":1525,"hit":828}}]},
+    {"id":"Goblin Hut","name":"哥布林小屋","aliases":["哥布林房子","哥布林屋","矛屋"],"cost":4,"kind":"building","units":[{"hp":1180,"building":true,"target":"both","hit":0,"range":6.0,"life":30,"spawn":2.4,"lv12":{"hp":1295}},{"part":"Spear Goblin","hp":133,"speed":"Very Fast","target":"both","hit":81,"range":5.0,"rate":1.6,"first":0.5,"lv12":{"hp":146,"hit":89}}]},
+    {"id":"Goblin Cage","name":"哥布林牢笼","aliases":["笼子","哥布林笼","牢笼","哥布林牢籠"],"cost":4,"kind":"building","units":[{"hp":780,"building":true,"target":"none","hit":0,"life":20,"lv12":{"hp":857}},{"part":"Goblin Brawler","hp":1121,"speed":"Fast","target":"ground","hit":337,"range":0.8,"rate":1.1,"lv12":{"hp":1230,"hit":370}}]},
+    {"id":"Fireball","name":"火球","aliases":["火球术","大火球"],"cost":4,"kind":"spell","units":[],"spell":{"hit":688,"crown":159,"waves":1,"lv12":{"hit":755,"crown":174}}},
+    {"id":"Valkyrie","name":"瓦基丽武神","aliases":["女武神","武神","瓦基里","瓦尔基里","女武","瓦基麗武神"],"cost":4,"kind":"troop","units":[{"hp":1907,"speed":"Medium","target":"ground","hit":266,"splash":true,"range":1.2,"rate":1.5,"first":0.1,"lv12":{"hp":2093,"hit":292}}]},
+    {"id":"Battle Ram","name":"野蛮人攻城槌","aliases":["攻城槌","攻城锤","冲车","野蛮人攻城锤","槌子","野蠻人攻城槌"],"cost":4,"kind":"troop","units":[{"hp":967,"speed":"Medium","target":"building","hit":286,"range":0.8,"first":0.05,"charge":573,"lv12":{"hp":1062,"hit":314,"charge":629}},{"part":"Barbarian","hp":716,"speed":"Medium","target":"ground","hit":192,"range":0.8,"rate":1.4,"first":0.4,"lv12":{"hp":786,"hit":210}}]},
+    {"id":"Bomb Tower","name":"炸弹塔","aliases":["炸弹楼","炸塔","炸彈塔"],"cost":4,"kind":"building","units":[{"hp":1356,"building":true,"target":"ground","hit":222,"splash":true,"range":6.0,"rate":1.8,"first":0.5,"life":30,"death":222,"lv12":{"hp":1489,"hit":244,"death":244}}]},
+    {"id":"Hog Rider","name":"野猪骑士","aliases":["猪","野猪","猪骑","野猪骑","猪骑士","hog","野豬騎士"],"cost":4,"kind":"troop","units":[{"hp":1697,"speed":"Very Fast","target":"building","hit":317,"range":0.8,"rate":1.6,"first":0.6,"lv12":{"hp":1863,"hit":348}}]},
+    {"id":"Flying Machine","name":"飞行器","aliases":["飞机","小飞机","飛行器"],"cost":4,"kind":"troop","units":[{"hp":614,"air":true,"speed":"Fast","target":"both","hit":179,"range":6.0,"rate":1.1,"first":0.5,"lv12":{"hp":674,"hit":196}}]},
+    {"id":"Minion Giant","name":"亡灵巨人","aliases":["苍蝇巨人","亡灵胖子","亡靈巨人"],"cost":4,"kind":"troop","units":[{"hp":1817,"air":true,"speed":"Medium","target":"building","hit":153,"range":4.0,"rate":1.7,"first":0.8,"lv12":{"hp":1995,"hit":168}}]},
+    {"id":"Battle Healer","name":"战斗天使","aliases":["天使","奶妈","治疗天使","战争天使","戰爭天使"],"cost":4,"kind":"troop","units":[{"hp":1920,"speed":"Medium","target":"ground","hit":268,"range":1.6,"rate":2.0,"first":0.4,"heal":100,"lv12":{"hp":2107,"hit":295,"heal":112}}]},
+    {"id":"Zappies","name":"电击车小队","aliases":["电车","电击车","三电车","小电车","電擊車小隊"],"cost":4,"kind":"troop","units":[{"hp":529,"speed":"Medium","target":"both","hit":117,"count":3,"range":4.5,"rate":2.3,"first":0.8,"stun":0.5,"lv12":{"hp":581,"hit":129}}]},
+    {"id":"Furnace","name":"烈焰熔炉","aliases":["熔炉","锅炉","火炉","烈焰熔爐"],"cost":4,"kind":"troop","units":[{"hp":727,"speed":"Medium","target":"both","hit":179,"range":5.5,"rate":1.7,"first":0.5,"spawn":6,"lv12":{"hp":798,"hit":196}},{"part":"Fire Spirit","hp":215,"speed":"Very Fast","target":"both","hit":215,"splash":true,"range":2.5,"first":0.2,"lv12":{"hp":236,"hit":236}}]},
+    {"id":"Goblin Demolisher","name":"哥布林爆破手","aliases":["爆破手","爆破哥","哥布林爆破狂"],"cost":4,"kind":"troop","units":[{"hp":1300,"speed":"Medium","target":"ground","hit":186,"splash":true,"range":5.0,"rate":1.1,"first":0.5,"lv12":{"hp":1427,"hit":205}}]},
+    {"id":"Giant","name":"巨人","aliases":["胖子","巨胖","胖"],"cost":5,"kind":"troop","units":[{"hp":3968,"speed":"Slow","target":"building","hit":253,"range":1.2,"rate":1.5,"first":0.5,"lv12":{"hp":4355,"hit":278}}]},
+    {"id":"Wizard","name":"法师","aliases":["火法","火法师","法師"],"cost":5,"kind":"troop","units":[{"hp":755,"speed":"Medium","target":"both","hit":304,"splash":true,"range":5.5,"rate":1.4,"first":0.5,"lv12":{"hp":828,"hit":334}}]},
+    {"id":"Inferno Tower","name":"地狱之塔","aliases":["地狱塔","地狱","火塔","地獄之塔"],"cost":5,"kind":"building","units":[{"hp":1748,"building":true,"target":"both","hit":43,"maxHit":847,"range":6.0,"rate":0.4,"life":30,"lv12":{"hp":1919,"hit":47,"maxHit":930}}]},
+    {"id":"Royal Hogs","name":"皇家野猪","aliases":["皇家猪","猪猪","四猪","小猪","皇家野豬"],"cost":5,"kind":"troop","units":[{"hp":837,"speed":"Very Fast","target":"building","hit":74,"count":4,"range":0.8,"rate":1.2,"first":0.4,"lv12":{"hp":918,"hit":81}}]},
+    {"id":"Rocket","name":"火箭","aliases":["火箭弹","大火箭"],"cost":6,"kind":"spell","units":[],"spell":{"hit":1484,"crown":342,"waves":1,"lv12":{"hit":1629,"crown":375}}},
+    {"id":"Barbarian Hut","name":"野蛮人小屋","aliases":["黄毛房","野蛮人房子","黄毛屋","野蠻人小屋"],"cost":6,"kind":"building","units":[{"hp":1164,"building":true,"target":"none","hit":0,"life":30,"spawn":15.0,"lv12":{"hp":1278}},{"part":"Barbarian","hp":716,"speed":"Medium","target":"ground","hit":192,"range":0.8,"rate":1.4,"first":0.4,"lv12":{"hp":786,"hit":210}}]},
+    {"id":"Elixir Collector","name":"圣水收集器","aliases":["采集器","收集器","水罐","圣水泵","水泵","聖水收集器"],"cost":6,"kind":"building","units":[{"hp":1070,"building":true,"target":"none","hit":0,"life":110,"lv12":{"hp":1174}}]},
+    {"id":"Three Musketeers","name":"三个火枪手","aliases":["三枪","三火枪","三火枪手","3m","三個火槍手"],"cost":9,"kind":"troop","units":[{"hp":906,"speed":"Medium","target":"both","hit":204,"count":3,"range":6.0,"rate":1.3,"first":0.6,"melee":314,"lv12":{"hp":994,"hit":224,"melee":345}}]},
+    {"id":"Mirror","name":"镜像法术","aliases":["镜子","镜像","鏡像法術"],"cost":null,"kind":"spell","units":[]},
+    {"id":"Barbarian Barrel","name":"野蛮人滚桶","aliases":["滚筒","滚桶","黄毛滚桶","黄毛桶","野蠻人滾桶"],"cost":2,"kind":"spell","units":[{"part":"Barbarian","hp":716,"speed":"Medium","target":"ground","hit":192,"range":0.8,"rate":1.4,"first":0.4,"lv12":{"hp":786,"hit":210}}],"spell":{"hit":215,"crown":0,"waves":1,"ground":true,"lv12":{"hit":236}}},
+    {"id":"Wall Breakers","name":"攻城炸弹人","aliases":["炸弹人","破墙者","破墙炸弹人","攻城炸弹","爆破兵","wb","攻城炸彈人"],"cost":2,"kind":"troop","units":[{"hp":330,"speed":"Very Fast","target":"building","hit":302,"splash":true,"count":2,"range":0.8,"first":0.2,"lv12":{"hp":362,"hit":331}}]},
+    {"id":"Rage","name":"狂暴法术","aliases":["狂暴","狂暴药水","狂暴法術"],"cost":2,"kind":"spell","units":[],"spell":{"hit":179,"crown":46,"waves":1,"lv12":{"hit":196,"crown":50}}},
+    {"id":"Goblin Curse","name":"哥布林魔咒","aliases":["诅咒","哥布林诅咒","魔咒","哥布林詛咒"],"cost":2,"kind":"spell","units":[{"part":"Goblin","hp":202,"speed":"Very Fast","target":"ground","hit":125,"range":0.8,"rate":1.1,"first":0.6,"lv12":{"hp":221,"hit":137}}],"spell":{"hit":35,"crown":10,"waves":6,"lv12":{"hit":39,"crown":11}}},
+    {"id":"Skeleton Army","name":"骷髅军团","aliases":["骷髅海","骷髅大军","骷髅群","骷髅军","骷髅大队","skarmy","骷髏軍團"],"cost":3,"kind":"troop","units":[{"part":"Skeleton","hp":81,"speed":"Fast","target":"ground","hit":81,"range":0.8,"rate":1.1,"first":0.5,"lv12":{"hp":89,"hit":89},"count":15}]},
+    {"id":"Guards","name":"骷髅守卫","aliases":["盾骷髅","盾牌骷髅","守卫","三盾","骷髏守衛"],"cost":3,"kind":"troop","units":[{"hp":81,"shield":256,"speed":"Fast","target":"ground","hit":117,"count":3,"range":1.6,"rate":1.0,"first":0.5,"lv12":{"hp":89,"hit":129,"shield":281}}]},
+    {"id":"Goblin Barrel","name":"哥布林飞桶","aliases":["飞桶","哥布林桶","哥布林飞筒","桶","哥布林飛桶","飞筒"],"cost":3,"kind":"spell","units":[{"part":"Goblin","hp":202,"speed":"Very Fast","target":"ground","hit":125,"range":0.8,"rate":1.1,"first":0.6,"lv12":{"hp":221,"hit":137},"count":3}]},
+    {"id":"Vines","name":"藤蔓法术","aliases":["藤蔓","藤条","藤蔓法術"],"cost":3,"kind":"spell","units":[],"spell":{"hit":153,"crown":35,"waves":2,"limit":3,"stun":1,"lv12":{"hit":168,"crown":39}}},
+    {"id":"Tornado","name":"飓风法术","aliases":["飓风","龙卷风","旋风","龙卷","nado","旋風法術"],"cost":3,"kind":"spell","units":[],"spell":{"hit":84,"crown":23,"waves":1,"lv12":{"hit":92,"crown":25}}},
+    {"id":"Clone","name":"克隆法术","aliases":["克隆","复制","复制法术","複製法術"],"cost":3,"kind":"spell","units":[]},
+    {"id":"Baby Dragon","name":"飞龙宝宝","aliases":["龙宝","小龙","龙宝宝","飞龙","飛龍寶寶"],"cost":4,"kind":"troop","units":[{"hp":1152,"air":true,"speed":"Fast","target":"both","hit":168,"splash":true,"range":3.5,"rate":1.5,"first":0.3,"lv12":{"hp":1264,"hit":185}}]},
+    {"id":"Dark Prince","name":"黑暗王子","aliases":["黑王","黑王子","暗黑王子"],"cost":4,"kind":"troop","units":[{"hp":1200,"shield":240,"speed":"Medium","target":"ground","hit":266,"splash":true,"range":1.2,"rate":1.4,"first":0.4,"charge":532,"lv12":{"hp":1317,"hit":292,"shield":264,"charge":584}}]},
+    {"id":"Freeze","name":"冰冻法术","aliases":["冰冻","大冰","冰冻术","冰凍法術"],"cost":4,"kind":"spell","units":[],"spell":{"hit":148,"crown":38,"waves":1,"stun":3.5,"lv12":{"hit":162,"crown":42}}},
+    {"id":"Rune Giant","name":"符文巨人","aliases":["符文","符文胖子"],"cost":4,"kind":"troop","units":[{"hp":2816,"speed":"Medium","target":"building","hit":153,"range":1.2,"rate":1.5,"first":0.5,"lv12":{"hp":3091,"hit":168}}]},
+    {"id":"Poison","name":"伤害药水法术","aliases":["毒药","毒","毒药法术","伤害药水","毒瓶","毒藥法術"],"cost":4,"kind":"spell","units":[],"spell":{"hit":92,"crown":20,"waves":8,"lv12":{"hit":101,"crown":22}}},
+    {"id":"Hunter","name":"猎人","aliases":["猎手","喷子","獵人"],"cost":4,"kind":"troop","units":[{"hp":885,"speed":"Medium","target":"both","hit":84,"shots":10,"range":4.0,"rate":2.2,"first":0.7,"lv12":{"hp":972,"hit":92}}]},
+    {"id":"Goblin Drill","name":"哥布林钻机","aliases":["钻机","哥布林钻地机","电钻","哥布林钻","哥布林鑽地機"],"cost":4,"kind":"building","units":[{"hp":1313,"building":true,"target":"none","hit":0,"first":0.5,"life":10,"spawn":3.0,"crown":20,"lv12":{"hp":1441,"crown":22}},{"hp":202,"speed":"Very Fast","target":"ground","hit":125,"range":0.8,"rate":1.1,"first":0.6,"lv12":{"hp":221,"hit":137},"part":"Goblin"}],"spell":{"hit":84,"crown":20,"waves":1,"ground":true,"lv12":{"hit":92,"crown":22}}},
+    {"id":"Witch","name":"女巫","aliases":["白女巫","巫婆"],"cost":5,"kind":"troop","units":[{"hp":839,"speed":"Medium","target":"both","hit":135,"splash":true,"range":5.5,"rate":1.1,"first":0.7,"spawn":7.0,"lv12":{"hp":921,"hit":148}},{"part":"Skeleton","hp":81,"speed":"Fast","target":"ground","hit":81,"range":0.8,"rate":1.1,"first":0.5,"lv12":{"hp":89,"hit":89}}]},
+    {"id":"Balloon","name":"气球兵","aliases":["气球","球","热气球","大气球","loon","氣球兵"],"cost":5,"kind":"troop","units":[{"hp":1676,"air":true,"speed":"Medium","target":"building","hit":640,"range":0.8,"rate":2.0,"first":0.2,"death":240,"lv12":{"hp":1840,"hit":702,"death":264}}]},
+    {"id":"Prince","name":"王子","aliases":["白王","白王子","骑枪王子"],"cost":5,"kind":"troop","units":[{"hp":1920,"speed":"Medium","target":"ground","hit":391,"range":1.6,"rate":1.4,"first":0.5,"charge":783,"lv12":{"hp":2107,"hit":429,"charge":859}}]},
+    {"id":"Electro Dragon","name":"雷电飞龙","aliases":["电龙","闪电飞龙","雷電飛龍"],"cost":5,"kind":"troop","units":[{"hp":1049,"air":true,"speed":"Medium","target":"both","hit":192,"chain":3,"range":3.5,"rate":2.1,"first":0.5,"stun":0.5,"lv12":{"hp":1152,"hit":210}}]},
+    {"id":"Bowler","name":"巨石投手","aliases":["蓝胖","蓝胖子","蓝巨人","滚石"],"cost":5,"kind":"troop","units":[{"hp":2081,"speed":"Medium","target":"ground","hit":289,"splash":true,"range":4.0,"rate":2.5,"first":0.5,"lv12":{"hp":2284,"hit":317}}]},
+    {"id":"Executioner","name":"飞斧屠夫","aliases":["屠夫","飞斧","斧哥","飛斧屠夫"],"cost":5,"kind":"troop","units":[{"hp":1280,"speed":"Medium","target":"both","hit":186,"shots":2,"splash":true,"range":4.5,"rate":2.4,"first":0.5,"lv12":{"hp":1405,"hit":205}}],"scaledMirror":true},
+    {"id":"Cannon Cart","name":"加农炮战车","aliases":["炮车","加农炮车","战车","加農炮戰車"],"cost":5,"kind":"troop","units":[{"hp":1809,"speed":"Medium","target":"ground","hit":202,"range":5.5,"rate":0.9,"first":0.5,"lv12":{"hp":1986,"hit":221}}]},
+    {"id":"Void","name":"虚空法术","aliases":["虚空","虛空法術"],"cost":5,"kind":"spell","units":[],"spell":{"hit":696,"crown":97,"waves":3,"middle":335,"crowd":168,"middleCrown":51,"crowdCrown":35,"lv12":{"hit":764,"crown":106,"middle":369,"crowd":185,"middleCrown":56,"crowdCrown":39}},"scaledMirror":true},
+    {"id":"Giant Skeleton","name":"骷髅巨人","aliases":["大骷髅","巨骷髅","巨型骷髅","骷髅巨","骷髏巨人"],"cost":6,"kind":"troop","units":[{"hp":3361,"speed":"Medium","target":"ground","hit":276,"range":0.8,"rate":1.3,"first":0.3,"death":688,"lv12":{"hp":3689,"hit":303,"death":755}}]},
+    {"id":"Lightning","name":"雷电法术","aliases":["大电","雷电","闪电","大闪","雷電法術"],"cost":6,"kind":"spell","units":[],"spell":{"hit":1057,"crown":265,"waves":1,"limit":3,"stun":0.5,"lv12":{"hit":1160,"crown":290}}},
+    {"id":"Goblin Giant","name":"哥布林巨人","aliases":["绿巨人","绿胖","哥布林胖子"],"cost":6,"kind":"troop","units":[{"hp":3110,"speed":"Medium","target":"building","hit":176,"range":1.2,"rate":1.5,"first":0.8,"lv12":{"hp":3414,"hit":193}},{"part":"Spear Goblin","hp":133,"speed":"Very Fast","target":"both","hit":81,"range":5.0,"rate":1.6,"first":0.5,"lv12":{"hp":146,"hit":89}}]},
+    {"id":"X-Bow","name":"十字连弩","aliases":["连弩","X弩","X连弩","弩","xbow","X連弩"],"cost":6,"kind":"building","units":[{"hp":1600,"building":true,"target":"ground","hit":61,"range":11.5,"rate":0.4,"life":30,"lv12":{"hp":1756,"hit":67}}]},
+    {"id":"P.E.K.K.A","name":"皮卡超人","aliases":["大皮卡","皮卡","大皮","pekka"],"cost":7,"kind":"troop","units":[{"hp":3891,"speed":"Slow","target":"ground","hit":867,"range":1.2,"rate":1.8,"first":0.5,"lv12":{"hp":4280,"hit":954}}],"scaledMirror":true},
+    {"id":"Electro Giant","name":"雷电巨人","aliases":["电巨人","电胖","电巨","闪电巨人","閃電巨人"],"cost":7,"kind":"troop","units":[{"hp":3952,"speed":"Slow","target":"building","hit":184,"range":1.2,"rate":1.8,"first":1,"reflectStun":0.5,"reflect":192,"lv12":{"hp":4338,"hit":202,"reflect":210}}]},
+    {"id":"Golem","name":"戈仑石人","aliases":["石头人","石人","石头","戈仑石头人","戈侖石人"],"cost":8,"kind":"troop","units":[{"hp":5120,"speed":"Slow","target":"building","hit":312,"range":0.8,"rate":2.5,"first":1,"death":225,"lv12":{"hp":5620,"hit":342,"death":247}},{"part":"Golemite","hp":1039,"speed":"Slow","target":"building","hit":84,"range":0.8,"death":99,"lv12":{"hp":1140,"hit":92,"death":109},"rate":2.5}]},
+    {"id":"The Log","name":"滚木","aliases":["木头","复仇滚木","滚木法术","log","復仇滾木","木棍"],"cost":2,"kind":"spell","units":[],"spell":{"hit":268,"crown":35,"waves":1,"ground":true,"lv12":{"hit":295,"crown":39}}},
+    {"id":"Princess","name":"公主","aliases":["公主卡","桥头公主"],"cost":3,"kind":"troop","units":[{"hp":261,"speed":"Medium","target":"both","hit":168,"splash":true,"range":9.0,"rate":3.0,"first":0.3,"lv12":{"hp":286,"hit":185}}]},
+    {"id":"Miner","name":"掘地矿工","aliases":["矿工","矿","小矿工","掘地礦工"],"cost":3,"kind":"troop","units":[{"hp":1210,"speed":"Fast","target":"ground","hit":194,"range":1.2,"rate":1.3,"first":0.5,"crown":39,"lv12":{"hp":1329,"hit":213,"crown":43}}]},
+    {"id":"Ice Wizard","name":"寒冰法师","aliases":["冰法","冰法师","寒冰法師"],"cost":3,"kind":"troop","units":[{"hp":688,"speed":"Medium","target":"both","hit":89,"splash":true,"range":5.5,"rate":1.7,"first":0.5,"entry":84,"lv12":{"hp":755,"hit":98,"entry":92}}]},
+    {"id":"Royal Ghost","name":"皇家幽灵","aliases":["幽灵","隐身鬼","鬼魂","皇家幽靈"],"cost":3,"kind":"troop","units":[{"hp":1152,"speed":"Fast","target":"ground","hit":263,"splash":true,"range":1.2,"rate":1.8,"first":0.6,"lv12":{"hp":1264,"hit":289}}]},
+    {"id":"Bandit","name":"幻影刺客","aliases":["刺客","黑妹","幻刺"],"cost":3,"kind":"troop","units":[{"hp":906,"speed":"Fast","target":"ground","hit":194,"range":0.8,"rate":1.0,"first":0.4,"lv12":{"hp":994,"hit":213}}]},
+    {"id":"Fisherman","name":"渔夫","aliases":["渔人","钓鱼佬","钩子","渔大师","漁大師"],"cost":3,"kind":"troop","units":[{"hp":870,"speed":"Medium","target":"ground","hit":194,"range":1.2,"rate":1.1,"lv12":{"hp":955,"hit":213}}]},
+    {"id":"Inferno Dragon","name":"地狱飞龙","aliases":["地狱龙","地龙","烤龙","地獄飛龍"],"cost":4,"kind":"troop","units":[{"hp":1295,"air":true,"speed":"Medium","target":"both","hit":35,"maxHit":422,"range":3.5,"rate":0.4,"lv12":{"hp":1421,"hit":39,"maxHit":463}}]},
+    {"id":"Electro Wizard","name":"闪电法师","aliases":["电法","电法师","雷电法师","閃電法師"],"cost":4,"kind":"troop","units":[{"hp":714,"speed":"Fast","target":"both","hit":117,"shots":2,"range":5.0,"rate":1.8,"first":0.6,"stun":0.5,"entry":192,"lv12":{"hp":783,"hit":129,"entry":210}}]},
+    {"id":"Phoenix","name":"凤凰","aliases":["火鸟","凤凰鸟","不死鸟","鳳凰"],"cost":4,"kind":"troop","units":[{"hp":1052,"air":true,"speed":"Medium","target":"both","hit":217,"range":1.6,"rate":1.0,"first":0.6,"lv12":{"hp":1154,"hit":238}},{"part":"Phoenix Egg","hp":317,"target":"none","hit":0,"life":3,"lv12":{"hp":348}}]},
+    {"id":"Magic Archer","name":"神箭游侠","aliases":["神箭","游侠","魔法弓箭手","魔弓","神箭射手"],"cost":4,"kind":"troop","units":[{"hp":529,"speed":"Medium","target":"both","hit":135,"splash":true,"range":7.0,"rate":1.1,"first":0.7,"lv12":{"hp":581,"hit":148}}]},
+    {"id":"Lumberjack","name":"狂暴樵夫","aliases":["樵夫","伐木工","狂暴伐木工"],"cost":4,"kind":"troop","units":[{"hp":1282,"speed":"Very Fast","target":"ground","hit":256,"range":0.8,"rate":0.8,"first":0.4,"lv12":{"hp":1407,"hit":281}}]},
+    {"id":"Night Witch","name":"暗夜女巫","aliases":["夜巫","暗巫","黑女巫"],"cost":4,"kind":"troop","units":[{"hp":906,"speed":"Medium","target":"ground","hit":314,"range":1.6,"rate":1.3,"first":0.75,"spawn":5.0,"lv12":{"hp":994,"hit":345}},{"part":"Bat","hp":81,"air":true,"speed":"Very Fast","target":"both","hit":81,"range":1.2,"rate":1.2,"first":0.6,"lv12":{"hp":89,"hit":89}}]},
+    {"id":"Mother Witch","name":"女巫婆婆","aliases":["婆婆","老巫婆","女巫姥姥","猪婆"],"cost":4,"kind":"troop","units":[{"hp":529,"speed":"Medium","target":"both","hit":133,"range":5.5,"rate":1.0,"first":0.3,"lv12":{"hp":581,"hit":146}},{"part":"Cursed Hog","hp":629,"speed":"Very Fast","target":"building","hit":53,"range":0.8,"rate":1.2,"lv12":{"hp":691,"hit":59}}]},
+    {"id":"Ram Rider","name":"蛮羊骑士","aliases":["羊","蛮羊","羊骑","羊骑士","骑羊","蠻羊騎士"],"cost":5,"kind":"troop","units":[{"hp":1861,"speed":"Medium","target":"building","hit":271,"range":0.8,"rate":1.7,"first":0.6,"charge":542,"lv12":{"hp":2047,"hit":297,"charge":595}},{"part":"Rider","hp":593,"speed":"Medium","target":"troop","hit":104,"range":5.5,"rate":1,"lv12":{"hp":651,"hit":115}}],"scaledMirror":true},
+    {"id":"Graveyard","name":"骷髅召唤","aliases":["墓园","骷髅墓园","蹦迪","墓地","骷髏召喚"],"cost":5,"kind":"spell","units":[{"part":"Skeleton","hp":81,"speed":"Fast","target":"ground","hit":81,"range":0.8,"rate":1.1,"first":0.5,"lv12":{"hp":89,"hit":89},"count":12}]},
+    {"id":"Ronin","name":"浪人","aliases":["浪客","武士"],"cost":5,"kind":"troop","units":[{"hp":1779,"speed":"Fast","target":"ground","hit":371,"range":1.2,"rate":1.3,"first":0.4,"lv12":{"hp":1952,"hit":407}}]},
+    {"id":"Goblin Machine","name":"哥布林机甲","aliases":["机甲","哥布林机器","哥布林機甲"],"cost":5,"kind":"troop","units":[{"hp":2265,"speed":"Medium","target":"ground","hit":232,"range":1.2,"rate":1.2,"first":0.5,"lv12":{"hp":2486,"hit":255}}]},
+    {"id":"Sparky","name":"电磁炮","aliases":["电炮","火花","大电车","电磁砲","電磁炮"],"cost":6,"kind":"troop","units":[{"hp":1451,"speed":"Slow","target":"ground","hit":1331,"splash":true,"range":5.0,"rate":4.0,"lv12":{"hp":1593,"hit":1461}}]},
+    {"id":"Spirit Empress","name":"精灵女王","aliases":["精灵女皇","灵后","灵界女王","精靈女王"],"cost":6,"kind":"troop","units":[{"hp":1121,"air":true,"speed":"Medium","target":"both","hit":320,"range":5.0,"rate":1.4,"first":0.5,"lv12":{"hp":1230,"hit":351}},{"part":"Spirit Empress (Ground)","hp":1121,"speed":"Fast","target":"ground","hit":320,"range":1.2,"rate":1.2,"lv12":{"hp":1230,"hit":351}}]},
+    {"id":"Mega Knight","name":"超级骑士","aliases":["超骑","MK","超級騎士"],"cost":7,"kind":"troop","units":[{"hp":3993,"speed":"Medium","target":"ground","hit":268,"splash":true,"range":1.2,"rate":1.7,"first":0.5,"entry":430,"lv12":{"hp":4383,"hit":295,"entry":472}}]},
+    {"id":"Lava Hound","name":"熔岩猎犬","aliases":["天狗","狗","大狗","熔岩犬","熔岩狗","熔岩獵犬"],"cost":7,"kind":"troop","units":[{"hp":3581,"air":true,"speed":"Slow","target":"building","hit":71,"range":3.5,"rate":1.5,"first":1,"lv12":{"hp":3931,"hit":78}},{"part":"Lava Pups","hp":215,"air":true,"speed":"Medium","target":"both","hit":81,"range":1.6,"rate":1.7,"lv12":{"hp":236,"hit":89}}]},
+    {"id":"Little Prince","name":"小王子","aliases":["小王","小皇子"],"cost":3,"kind":"troop","units":[{"hp":698,"speed":"Medium","target":"both","hit":110,"range":5.5,"rate":1.2,"first":0.4,"lv12":{"hp":767,"hit":121}}],"scaledMirror":true},
+    {"id":"Skeleton King","name":"骷髅帝王","aliases":["骷髅王","骷髅之王","骷髅皇帝","骨王","骷髏之王"],"cost":4,"kind":"troop","units":[{"hp":2298,"speed":"Medium","target":"ground","hit":222,"splash":true,"range":1.2,"rate":1.6,"first":0.3,"lv12":{"hp":2523,"hit":244}}],"scaledMirror":true},
+    {"id":"Golden Knight","name":"黄金圣骑","aliases":["金甲","金骑","金骑士","黄金骑士","金甲骑士","金甲騎士"],"cost":4,"kind":"troop","units":[{"hp":1799,"speed":"Medium","target":"ground","hit":184,"range":1.2,"rate":0.9,"first":0.2,"lv12":{"hp":1975,"hit":202}}],"scaledMirror":true},
+    {"id":"Mighty Miner","name":"威猛矿工","aliases":["大矿工","猛矿","威猛","大矿","威猛礦工"],"cost":4,"kind":"troop","units":[{"hp":2250,"speed":"Medium","target":"ground","hit":43,"maxHit":409,"range":1.6,"rate":0.4,"lv12":{"hp":2469,"hit":47,"maxHit":449}}]},
+    {"id":"Archer Queen","name":"弓箭女皇","aliases":["女皇","女王","弓箭女王","弓女","aq"],"cost":5,"kind":"troop","units":[{"hp":1000,"speed":"Medium","target":"both","hit":232,"range":5.0,"rate":1.2,"first":0.3,"lv12":{"hp":1098,"hit":255}}]},
+    {"id":"Monk","name":"盖世武僧","aliases":["和尚","武僧","大师","绝世武僧","絕世武僧"],"cost":5,"kind":"troop","units":[{"hp":2214,"speed":"Medium","target":"ground","hit":140,"range":1.2,"rate":0.8,"first":0.2,"combo":422,"lv12":{"hp":2430,"hit":154,"combo":463}}]},
+    {"id":"Goblinstein","name":"科学怪哥布林","aliases":["科学怪人","哥布林科学家","科学怪","哥布林斯坦","科學怪哥布林"],"cost":5,"kind":"troop","units":[{"part":"Monster","hp":2240,"speed":"Medium","target":"building","hit":128,"range":1.2,"rate":1.5,"lv12":{"hp":2458,"hit":140}},{"hp":721,"speed":"Medium","target":"both","hit":135,"range":5.5,"rate":1.8,"first":0.5,"stun":0.5,"lv12":{"hp":792,"hit":148}}]},
+    {"id":"Boss Bandit","name":"刺客头领","aliases":["刺客首领","大刺客","刺客老大","刺客首領"],"cost":6,"kind":"troop","units":[{"hp":2624,"speed":"Fast","target":"ground","hit":245,"range":0.8,"rate":1.1,"first":0.4,"lv12":{"hp":2880,"hit":269}}]},
+    {"id":"Barbarian King","name":"野蛮人之王","aliases":["蛮王","野蛮人王","黄毛王","男王","野蠻人之王"],"cost":7,"kind":"troop","units":[{"hp":3520,"speed":"Medium","target":"ground","hit":419,"range":1.6,"rate":1.4,"first":0.4,"lv12":{"hp":3863,"hit":461}}],"scaledMirror":true}
+  ];
+  if (typeof module !== 'undefined' && module.exports) module.exports = cards;
+  else root.DuelCards = cards;
+})(globalThis);
+
+</script>
+<script>
+// Offline, one-lane exposure model. All times are in seconds, all hits in HP.
+// No game process, game assets, networking, or random rollouts are involved.
+(function(root, factory) {
+  if (typeof module !== 'undefined' && module.exports) module.exports=factory(require('./catalog.js'));
+  else root.Duel=factory(root.DuelCards);
+})(globalThis, function(cards) {
+  'use strict';
+  const byId=new Map(cards.map(c=>[c.id,c]));
+  const tower={hp:3052,hit:109,rate:0.8,range:7.5,first:0.4};
+  const speeds={'Slow':0.9,'Medium':1.2,'Fast':1.8,'Very Fast':2.4};
+  const siege=['X-Bow','Mortar','Princess'];
+  const arrivals=['Miner','Goblin Barrel','Graveyard','Goblin Drill'];
+  const groups=['Goblin Gang','Rascals','Goblinstein'];
+  const champions=['Little Prince','Skeleton King','Golden Knight','Mighty Miner','Archer Queen','Monk','Goblinstein','Boss Bandit','Barbarian King'];
+  const split={Golem:2,'Elixir Golem':2,'Lava Hound':6,'Battle Ram':2,'Goblin Cage':1,
+    'Skeleton Barrel':7,'Suspicious Bush':2,'Goblin Giant':2,Tombstone:4,'Goblin Drill':2,
+    'Barbarian Hut':1,'Goblin Hut':1,'Night Witch':1};
+  const spawns={Tombstone:2,'Goblin Drill':1,'Goblin Hut':1,'Barbarian Hut':3,'Night Witch':2,Witch:4,Furnace:1};
+  // These omissions can reverse the result. Never promote their rows to a clean defense.
+  const caveats={
+    'Phoenix':'只算首次倒下，未推演凤凰蛋孵化。',
+    'Goblin Demolisher':'只计第一阶段，未计半血后的冲塔爆破。',
+    'Goblin Machine':'只算主拳，副火箭需要实际间距。',
+    'Cannon Cart':'按一段总血量计算，半血驻停和建筑换锁需复核。',
+    'Mother Witch':'未计诅咒产生的野猪。',
+    'Goblin Curse':'只计范围伤害，未生成转化后的哥布林。',
+    'Fisherman':'未计拉钩位移和开国王塔。',
+    'Tornado':'只计伤害，实际拉扯和开国王塔取决于落点。',
+    'Royal Ghost':'未计隐身窗口。',
+    'Bandit':'未计突袭及无敌帧。','Boss Bandit':'未计突袭及无敌帧。',
+    'Mega Knight':'计入防守落地伤害，未计后续跃击。',
+    'Bowler':'未计击退和重新接敌。',
+    'Giant Snowball':'未计击退和减速。',
+    'Ice Wizard':'计入防守登场伤害，未计持续减速。',
+    'Electro Giant':'近战反伤仅作近似，未计皇冠塔反伤。',
+    'Skeleton Barrel':'落点与亡语范围须核对。',
+    'Giant Skeleton':'亡语只按面板伤害估算，需核对炸弹与塔的距离及倍率。',
+    'Mortar':'未判定迫击炮盲区。','Ram Rider':'计入骑手副攻，未计套索减速。',
+    'Goblin Giant':'只计倒下后出现的投矛手，未计背上投矛。',
+    'Suspicious Bush':'草丛按隐身处理，现身位置需要复核。',
+    'Elixir Golem':'只比较下牌费用，分裂送费另计。',
+    'Firecracker':'按单轮散射命中估算，后坐和穿透未计。',
+    'Royal Recruits':'按同路三人估算，未计另一条路。',
+    'Poison':'假设全程在圈内，未计移速变化。','Earthquake':'假设全程在圈内，未计移速变化。',
+    'Graveyard':'按均匀间隔生成，随机落点可能影响锁定。',
+    'Goblin Drill':'按塔边出土、间隔产兵和两只亡语哥布林估算。',
+    'Lumberjack':'未计阵亡后的狂暴区域。','Rage':'只计直接伤害，未计加速。',
+    'Sparky':'按尚未蓄力计算，已蓄力或重置时需复核。',
+    'Monk':'计入第三击，未计击退和主动技能。',
+    'Hunter':'按贴脸弹丸全中估算，距离较远时会高估。',
+    'Goblin Hut':'按持续触发产兵估算，未判定实际感知距离。'
+  };
+  function get(id) {
+    const c=byId.get(id);
+    if(!c) throw RangeError('未知卡牌 '+id);
+    return c;
+  }
+  function find(query='') {
+    const norm=s=>s.toLowerCase().replace(/[.\s-]/g,'');
+    const q=norm(query);
+    return cards.filter(c=>[c.id,c.name,...c.aliases].some(s=>norm(s).includes(q)));
+  }
+  function prepare(id,source,ground) {
+    if(id==null) return null;
+    const mirror=id==='Mirror', clone=id==='Clone';
+    const base=get(id);
+    if((mirror||clone)&&(!source||['Mirror','Clone'].includes(source)||
+      (clone&&get(source).kind!=='troop'))) return {...base,needs:true};
+    const c=(mirror||clone)?get(source):base;
+    const land=c.id==='Spirit Empress'&&ground;
+    const upgrade=u=>mirror?{...u,...u.lv12}:u;
+    let units=(land?c.units.slice(1):c.units).map(upgrade);
+    if(clone)units=units.map(u=>({...u,hp:1,shield:u.shield?1:0,entry:0}));
+    const cost=clone?3:(land?3:c.cost)+(mirror?1:0);
+    const label=(mirror?'镜像 · ':clone?'克隆 · ':'')+c.name+(land?'（地面）':'');
+    return {...c,name:label,cost,units,mirror,clone,spell:c.spell?upgrade(c.spell):null};
+  }
+  function initial(c) {
+    if(!c || c.id==='Goblin Curse') return [];
+    return c.units.slice(0,groups.includes(c.id)?2:1);
+  }
+  const count=(c,p)=>c.id==='Royal Recruits'?3:(p.count||1);
+  const allowed=(p,q)=>p.target==='both'||(p.target==='ground'&&!q.air)||
+    (p.target==='building'&&q.building)||(p.target==='troop'&&!q.building);
+  function opening(c) {
+    if(!c||c.needs||!initial(c).length)return null;
+    if(arrivals.includes(c.id)||siege.includes(c.id))return 0;
+    const p=initial(c)[0];
+    return Math.round(10*Math.max(0,tower.range-(p.range||0.8))/(speeds[p.speed]||1.2))/10;
+  }
+  function spellHit(s,n,building) {
+    if(building&&s.buildingHit)return s.buildingHit;
+    if(s.middle&&n>1)return n>4?s.crowd:s.middle;
+    return s.hit;
+  }
+  // Independent arithmetic check. No movement, tower help or retaliation.
+  function preview(a,d) {
+    const p=initial(a)[0];
+    if(!p||!d||d.needs)return null;
+    const n=initial(a).reduce((sum,u)=>sum+count(a,u),0);
+    const s=d.spell;
+    const wave=s&&(!s.ground||!p.air)?spellHit(s,n,p.building):0;
+    const unit=initial(d).find(q=>q.hit&&allowed(q,p));
+    const shots=unit?.shots||1,hit=(unit?.hit||0)*shots;
+    const variable=!unit?.rate||unit.maxHit||unit.combo||unit.melee||unit.charge||unit.part==='Rider'||
+      ['Little Prince','Electro Wizard','Hunter','Firecracker','Sparky'].includes(d.id);
+    // Per-projectile ceilings avoid transferring shield overkill to the body.
+    const hits=hit&&!variable?Math.ceil((Math.ceil(p.hp/unit.hit)+Math.ceil((p.shield||0)/unit.hit))/shots):null;
+    const total=wave*(s?.waves||0);
+    return {wave,total,hits,hit,hp:p.hp,shield:p.shield||0,bodyCount:n,
+      seconds:hits&&unit.rate?(unit.first??0.5)+(hits-1)*unit.rate:null};
+  }
+  function calculate(attackId,defenseId,options={}) {
+    const {towers=1,delay=0,pull=true,approach,attackSource,defenseSource,attackGround=false,
+      defenseGround=false,compact=true,charged=false,gap=3.5,trace=false}=options;
+    if(!Number.isFinite(gap)||gap<0||gap>7||![0,1,2].includes(towers)||!Number.isFinite(delay)||delay<0||delay>4||
+       (approach!=null&&(!Number.isFinite(approach)||approach<0||approach>10)))throw RangeError('参数超出训练范围');
+    get(attackId);
+    const a=prepare(attackId,attackSource,attackGround), d=prepare(defenseId,defenseSource,defenseGround);
+    const delta=a.cost==null||d?.needs&&d.cost==null?null:a.cost-(d?.cost||0);
+    const events=[], notes=[];
+    const approachTime=arrivals.includes(a.id)||siege.includes(a.id)?0:approach??opening(a);
+    const report={attack:a,defense:d,delta,events,notes,approach:approachTime,preview:preview(a,d),
+      damage:null,time:null,hits:0,other:0,successful:false,status:'context',left:null,remaining:null};
+    if(a.needs||d?.needs) {
+      if([a,d].some(c=>c?.needs&&c.id==='Mirror'))notes.push('先指定镜像前一张牌。镜像费用按原牌加 1 计算。');
+      if([a,d].some(c=>c?.needs&&c.id==='Clone'))notes.push('空场没有克隆目标。可指定已有部队，单独估算其复制体。');
+      return report;
+    }
+    let uncertain=false;
+    function caution(message){uncertain=true;if(!notes.includes(message))notes.push(message);}
+    for(const c of [a,d])if(c){
+      if(c.mirror)notes.push(c.name+'按 12 级计算。');
+      if(c.mirror&&c.scaledMirror)caution('平衡调整后的 12 级改动项按 11 级数值的 1.1 倍估计。');
+      if(c.clone)caution('只计算 1 血复制体，不含本体和本体费用。');
+      if(champions.includes(c.id))notes.push(c.name+'未开启主动技能。');
+    }
+    if(a.kind==='building'&&!siege.includes(a.id)&&a.id!=='Goblin Drill'){
+      notes.push('该建筑本身不能主动过河。本题只对比面板和拆建筑能力，不把等待算作成功防守。');
+      if(a.units.length>1)notes.push('产兵和破笼后的进攻须另看释放时机。');
+      const p=report.preview;
+      if(p){
+        if(p.total)notes.push('忽略自然衰减并假设全中，建筑本体剩余 '+Math.max(0,p.hp-p.total)+' 血。');
+        else if(p.hits)notes.push('忽略反击和自然衰减，一名防守单位拆掉本体需要 '+p.hits+' 轮，约 '+Number(p.seconds.toFixed(2))+' 秒。');
+        else if(!p.hit)notes.push('守牌没有能直接伤害建筑本体的初始攻击。');
+      }
+      return {...report,status:'passive'};
+    }
+    if(a.kind==='spell'&&!['Goblin Barrel','Graveyard','Barbarian Barrel','Royal Delivery'].includes(a.id)){
+      const s=a.spell;
+      const damage=s.crown*s.waves;
+      notes.push('假设直击一座塔，全段命中，范围内没有其他目标。普通下牌无法抵消已落塔的直接法伤。');
+      if(['Void','Lightning','Vines'].includes(a.id))caution('额外目标可能改变法术分配，当前仅按单塔计算。');
+      if(trace)events.push([0,a.name+' · 每段塔伤 '+s.crown+' × '+s.waves]);
+      return {...report,damage,other:damage,status:uncertain?'partial':'leak'};
+    }
+    if(a.id==='Royal Delivery'||a.id==='Barbarian Barrel')notes.push('攻方按滚桶或速递结算后，幸存部队满血过河计算。');
+    for(const c of [a,d])if(c){
+      if(caveats[c.id])caution(c.name+' · '+caveats[c.id]);
+      if(c.units[0]?.maxHit)caution('递增攻击按分段升温近似，换目标或被晕时重算。');
+      if(c.units[0]?.spawn)caution('召唤物按固定批次与间隔进入交战区。');
+      if(c.units[0]?.charge)notes.push(charged?'假设第一次接触已冲锋。':'按第一次接触时没有冲锋计算。');
+      if(c.id==='Goblin Barrel')notes.push('飞桶按三只哥布林同时落地计算。');
+      if(c.id==='Little Prince')caution('小王子按持续站定逐步加速估算。');
+    }
+    if(a.id==='Goblin Barrel'&&d&&!d.spell)
+      caution('正中桶的三角站位可能让部分哥布林直接锁塔，守方站位需复核。');
+    if(a.id==='Balloon')notes.push('气球按剩余到塔时间不超过 0.5 秒时亡语能炸塔估算，临界值请用录像复核。');
+    if(a.id==='Battle Ram'||a.id==='Prince'||a.id==='Dark Prince')
+      notes.push('请按接敌状态设置冲锋开关。');
+    if(d?.id==='Vines')caution('藤蔓绑定首批目标，未计空中单位落地后的索敌变化。');
+    const far=siege.includes(a.id);
+    const distance=arrivals.includes(a.id)||far?0:gap;
+    const walkSpeed=speeds[initial(a)[0]?.speed]||1.2;
+    const contact=Math.min(distance,approachTime*walkSpeed);
+    report.gap=contact;
+    if(d?.kind==='building'&&pull&&contact>0)notes.push('成功拉扯时按额外绕行 1.5 格估算。');
+    if(far)notes.push('攻方已架好且位于塔射程外，守牌生效时即视为能接触攻方。');
+    if(d&&d.kind==='building'&&!pull)notes.push('假定攻方没有被建筑拉走，建筑仍可在射程内输出。');
+    if(d&&initial(a)[0]?.air&&!report.preview?.wave&&!report.preview?.hit)
+      notes.push('初始防守单位的主攻打不到空中目标。仍要考虑建筑吸引、召唤物及塔火。');
+    if(d?.id==='The Log')notes.push('只打地面，未折算击退带来的额外时间。');
+    if(d&&initial(d)[0]?.target==='building'&&!initial(a)[0]?.building)
+      notes.push('防守方主力只打建筑，不能主动攻击这支部队。');
+    if(d&&initial(d)[0]?.target==='building'&&initial(a)[0]?.target!=='building')
+      caution('只打建筑的守方部队按能短暂承伤估算，实际会继续移动。');
+    const step=0.05, limit=30, EPS=0.00001;
+    let now=0,damage=0,other=0,hits=0,towerNext=tower.first,defended=!d,spellIndex=0;
+    const sides=[[],[]],pending=[];
+    let bound=null;
+    const alive=i=>sides[i].filter(x=>x.hp>0);
+    const log=message=>{if(trace&&events.length<140)events.push([now,message]);};
+    const due=t=>t<=now+EPS;
+    const total=i=>alive(i).reduce((v,x)=>v+Math.ceil(x.hp)+x.shield,0);
+    function towerHit(amount,who,extra=false) {
+      if(!amount||damage>=tower.hp)return;
+      const taken=Math.min(amount,tower.hp-damage);
+      damage+=taken;
+      if(extra)other+=taken;else hits++;
+      log(who+' 命中塔 −'+taken+' HP');
+    }
+    function deploy(side,c,index,n,walk) {
+      const p=c.units[index];
+      if(!p)return;
+      for(let i=0;i<n;i++) {
+        const reach=p.range??0.8;
+        const approachLeft=Math.max(0,contact-now*walkSpeed);
+        const first=p.first??(c.id==='Sparky'?4:0.5);
+        const wait=side?Math.max(0,approachLeft-reach)/(walkSpeed+(speeds[p.speed]||0)):0;
+        sides[side].push({p,c,index,side,walk,hp:p.hp,shield:p.shield||0,born:now,first,
+          next:now+first+wait,stun:0,lock:null,chain:0,parry:0,
+          spawn:p.spawn?now+0.5:Infinity,aux:now+0.5,dead:false,hidden:c.id==='Suspicious Bush'&&!index});
+      }
+    }
+    function start(side,c) {
+      log((side?'守方生效 · ':'攻方进入窗口 · ')+c.name);
+      initial(c).forEach((p,i)=>{
+        if(c.id==='Graveyard'){
+          for(let j=0;j<p.count;j++)pending.push({at:now+j*0.75,side,c});
+        }else deploy(side,c,i,count(c,p),side?0:approachTime);
+      });
+      if(!side&&c.id==='Goblin Drill')towerHit(c.spell.crown,'钻机出土',true);
+    }
+    function hurt(x,value,stun=0) {
+      if(x.hp<=0)return;
+      if(x.shield>0)x.shield=Math.max(0,x.shield-value);
+      else x.hp=Math.max(0,x.hp-value);
+      if(stun>0){
+        const until=now+stun;
+        x.next+=Math.max(0,until-Math.max(now,x.stun));x.stun=Math.max(until,x.stun);x.chain=0;
+      }
+    }
+    function casualties() {
+      // Resolve a full damage wave before adding the units it releases.
+      let fallen;
+      while((fallen=sides.flat().filter(x=>!x.dead&&x.hp<=0)).length) {
+        for(const x of fallen){
+          x.dead=true;
+          const {p,c,side,index,walk}=x;
+          if(p.death){
+            if(!side&&walk<=0.5)towerHit(p.death,c.name+'亡语',true);
+            const targets=alive(1-side).filter(y=>{
+              if(y.p.air&&['Bomb Tower','Skeleton Barrel'].includes(c.id))return false;
+              return x.lock===y||y.lock===x&&(y.p.range||0)<=1.6||contact===0;
+            });
+            for(const y of targets.slice(0,compact?undefined:1))hurt(y,p.death);
+          }
+          const number=!index?split[c.id]:c.id==='Elixir Golem'&&index===1?2:0;
+          if(number){
+            deploy(side,c,index+1,number,walk);
+            log(c.name+' 释放 '+number+' 个后续单位');
+          }
+        }
+      }
+    }
+    function cast() {
+      const s=d?.spell;
+      const startAt=delay+(d?.id==='Void'?0.8:0);
+      if(!s||spellIndex>=s.waves||!due(startAt+spellIndex*(d.id==='Arrows'?0.15:1)))return;
+      const pool=alive(0).filter(x=>!s.ground||!x.p.air);
+      if(s.limit)pool.sort((x,y)=>y.hp-x.hp);
+      if(!bound&&(d.id==='Vines'||!compact&&d.id==='Arrows'))bound=pool.slice(0,compact?s.limit:1);
+      const victims=bound?bound.filter(x=>x.hp>0):pool.slice(0,compact?s.limit:1);
+      for(const x of victims)hurt(x,spellHit(s,pool.length,x.p.building),s.stun);
+      log(d.name+' 第 '+(++spellIndex)+' 段命中 '+victims.length+' 个目标');
+      casualties();
+    }
+    function targetable(x,y){
+      if(y.hidden||!allowed(x.p,y.p))return false;
+      if(!x.side&&(!pull&&y.p.building||x.lock==='tower'))return false;
+      return true;
+    }
+    function point(x,primary) {
+      const {p,c}=x;
+      let value=p.hit;
+      if(p.maxHit)value=x.chain>=10?p.maxHit:x.chain>=5?Math.round(p.maxHit/4):p.hit;
+      if(p.charge&&charged&&!x.spent)value=p.charge;
+      if(p.combo&&x.chain%3===2)value=p.combo;
+      if(p.melee&&primary&&primary.p.range<=1.6)value=p.melee;
+      return value;
+    }
+    function act(x){
+      if(x.hp<=0||!due(x.stun)||x.born>now)return;
+      const {c,p,side}=x;
+      const enemies=alive(1-side);
+      if(c.id==='Ram Rider'&&!x.index&&due(x.aux)){
+        const victim=enemies.find(y=>!y.p.building&&!y.hidden);
+        if(victim){hurt(victim,c.units[1].hit);x.aux=now+c.units[1].rate;}
+      }
+      if(!p.hit&&p.target!=='building')return;
+      const targets=enemies.filter(y=>y.hp>0&&targetable(x,y));
+      const target=targets[0];
+      if(!target&&side)return;
+      if(target&&!side&&!x.lock&&x.walk>EPS){
+        const reach=p.range??0.8;
+        const stepToContact=Math.max(0,contact-now*walkSpeed-reach);
+        if(stepToContact>EPS){
+          x.walk=Math.max(0,x.walk-step);
+          return;
+        }
+      }
+      if(!target&&x.walk>EPS){x.walk=Math.max(0,x.walk-step);return;}
+      const lock=target||'tower';
+      if(x.lock!==lock){
+        x.chain=0;
+        if(!side){
+          if(target?.p.building&&pull&&!x.detour&&x.walk>0){
+            x.walk+=1.5/walkSpeed;x.detour=true;
+          }
+          x.next=Math.max(x.next,now+x.first);
+        }
+        x.lock=lock;
+      }
+      if(!due(x.next))return;
+      const amount=point(x,target),shots=p.shots||1;
+      if(!target){
+        towerHit(p.crown??(amount*shots),c.name);
+      }else{
+        const centerBarrel=side&&a.id==='Goblin Barrel'&&c.id==='Fire Spirit';
+        const victims=(p.splash&&compact)?targets.slice(0,centerBarrel?2:undefined):targets.slice(0,p.chain||1);
+        const volleys=c.id==='Electro Wizard'?shots:1;
+        for(let i=0;i<volleys;i++){
+          const group=volleys===1?victims:[targets[i%targets.length]];
+          for(const y of group){
+            if(y.c.id==='Ronin'&&!p.air&&p.range<=1.6&&due(y.parry)){
+              hurt(x,amount*2);y.parry=now+3.5;log('浪人格挡并反击');continue;
+            }
+            for(let j=0;j<shots/volleys;j++)hurt(y,amount,p.stun);
+            if(y.p.reflect&&p.range<=1.6)hurt(x,y.p.reflect,y.p.reflectStun);
+          }
+        }
+        log(c.name+' → '+target.c.name+' · 首个目标余 '+(Math.ceil(target.hp)+target.shield)+' HP');
+      }
+      x.chain++;x.spent=true;
+      if(!p.rate)x.hp=0;
+      const rate=c.id==='Little Prince'?Math.max(0.4,1.2-Math.floor(x.chain/3)*0.4):p.rate;
+      x.next=Math.max(now,x.stun)+(rate||1);
+      casualties();
+    }
+    start(0,a);
+    for(let k=0;k<=limit/step;k++){
+      now=k/20;
+      if(!defended&&due(delay)){
+        defended=true;start(1,d);
+        const p=initial(d)[0];
+        if(p?.entry){
+          const victims=alive(0).filter(y=>allowed(p,y.p)).slice(0,compact?undefined:1);
+          for(const y of victims)hurt(y,p.entry,p.stun);
+          log(d.name+' 登场命中 '+victims.length+' 个目标');
+          casualties();
+        }
+      }
+      for(const q of pending)if(!q.done&&due(q.at)){deploy(q.side,q.c,0,1,0);q.done=true;}
+      for(const x of sides.flat()){
+        if(x.hp<=0)continue;
+        if(x.p.life&&now>x.born)x.hp=Math.max(0,x.hp-x.p.hp*step/x.p.life);
+        if(x.hp>0&&due(x.spawn)&&spawns[x.c.id]){
+          deploy(x.side,x.c,1,spawns[x.c.id],x.walk);
+          x.spawn=now+x.p.spawn;
+        }
+      }
+      casualties();
+      if(defended)cast();
+      if(towers&&!far&&due(towerNext)){
+        const target=alive(0).find(x=>!x.hidden);
+        if(target){
+          for(let i=0;i<towers;i++)hurt(target,tower.hit);
+          log('公主塔 × '+towers+' · 目标余 '+(Math.ceil(target.hp)+target.shield)+' HP');
+          towerNext=now+tower.rate;casualties();
+        }
+      }
+      for(const x of alive(1))act(x);
+      for(const x of alive(0))act(x);
+      if(damage>=tower.hp||(!alive(0).length&&!pending.some(q=>!q.side&&!q.done)))break;
+    }
+    const left=total(0), remaining=total(1);
+    const unresolved=left>0&&damage<tower.hp;
+    if(unresolved)caution('30 秒内仍有进攻单位存活，只记录窗口内伤害。');
+    if(a.id==='Balloon'&&damage===0&&other===0&&alive(0).length===0&&now>=approachTime-0.8&&now<approachTime&&d?.kind!=='building')
+      caution('气球亡语接近判定边界，请核对落点。');
+    if(damage>=tower.hp)notes.push('伤害按一座满血公主塔封顶。');
+    if(!defended&&d)notes.push('本次防守生效前结果已确定，费差仍按计划出费计算。');
+    const status=uncertain?'partial':damage?'leak':'clear';
+    log(left?'窗口结束，进攻方仍有单位':'进攻方已清空');
+    return {...report,status,damage,time:now,hits,other,left,remaining,successful:status==='clear'&&delta>0&&!!d&&defended};
+  }
+  return {cards,get,find,prepare,initial,opening,calculate,tower};
+});
+
+</script>
+<script>
+(function(root) {
+  'use strict';
+  const {cards,get,find,calculate,initial}=root.Duel;
+  const $=name=>document.getElementById('duel'+name);
+  const kind={troop:'部队',spell:'法术',building:'建筑'};
+  const goal={ground:'对地',both:'空地',building:'只打建筑',none:'无普攻'};
+  const labels={clear:'零塔伤',leak:'有塔伤',context:'待补条件',passive:'无直接进攻',partial:'需复核'};
+  const examples=[['Hog Rider','Cannon'],['Goblin Barrel','The Log'],['Balloon','Musketeer'],
+    ['Skeleton Army','Valkyrie'],['Giant','Mini P.E.K.K.A']];
+  const classic=['Hog Rider','Musketeer','Cannon','Fireball','The Log','Ice Golem','Ice Spirit','Skeletons'];
+  const storeKey='defense-coach.single.deck.v1';
+  const sign=n=>n==null?'—':(n>0?'+':'')+n;
+  const number=n=>n==null?'—':String(n);
+  const tag=c=>c.cost==null?'变费':c.id==='Spirit Empress'?'3 / 6 费':c.cost+' 费';
+  const rows=(name,value,detail)=>`<div><small>${name}</small><b>${value}</b><span>${detail}</span></div>`;
+  const targetLabel=p=>p.building?'建筑':p.air?'空中':'地面';
+  function summary(c) {
+    if(!c)return '未出牌';
+    if(c.needs)return '请选择前置牌';
+    const units=initial(c);
+    const lines=units.map(p=>[targetLabel(p),goal[p.target],p.hp+' 血',p.shield?'盾 '+p.shield:'',
+      p.hit?(p.shots?p.hit+' × '+p.shots:p.hit)+' 伤':'',p.rate?p.rate+' 秒/次':'',p.count?'共 '+p.count+' 个':''].filter(Boolean).join(' · '));
+    if(c.spell)lines.unshift('单体每段 '+c.spell.hit+' 伤 × '+c.spell.waves+(c.spell.ground?' · 只打地面':''));
+    return lines.join('<br>');
+  }
+  const fields=['attack','defense','attack_cost','defense_cost','towers','delay_s','pull','gap','approach_s',
+    'compact','charged','status','tower_damage','damage_no_play','elixir_delta','time_s','notes'];
+  const csvLine=arr=>arr.map(x=>x==null?'':'"'+String(x).replaceAll('"','""')+'"').join(',')+'\r\n';
+  function exportRows(a,defenders,o) {
+    const base=calculate(a,null,o);
+    return defenders.map(id=>{
+      const r=calculate(a,id,o);
+      return csvLine([r.attack.name,r.defense.name,r.attack.cost,r.defense.cost,o.towers,o.delay,o.pull,o.gap,
+        r.approach,o.compact,o.charged,r.status,r.damage,base.damage,r.delta,r.time,r.notes.join(' | ')]);
+    });
+  }
+  function mount() {
+    let deck=[...classic],volatile=false,all=false,picking=null;
+    try{
+      const saved=JSON.parse(localStorage.getItem(storeKey)||'null');
+      if(Array.isArray(saved)&&saved.length===8&&new Set(saved).size===8&&saved.every(id=>cards.some(c=>c.id===id)))deck=saved;
+    }catch{volatile=true;}
+    let attack,defense;
+    const side=id=>({id,source:null,ground:false});
+    const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(deck));}catch{volatile=true;}};
+    const options=()=>({delay:Number($('Delay').value),towers:Number($('Towers').value),pull:$('Pull').checked,
+      compact:$('Compact').checked,charged:$('Charged').checked,gap:Number($('Gap').value),
+      approach:$('Approach').value===''?null:Number($('Approach').value),attackSource:attack.source,
+      defenseSource:defense.source,attackGround:attack.ground,defenseGround:defense.ground});
+    function reset() {
+      [$('Delay').value,$('Towers').value,$('Gap').value,$('Approach').value]=['0','1','3.5',''];
+      $('Pull').checked=$('Compact').checked=true;$('Charged').checked=false;
+      choose(0);
+    }
+    function choose(index){
+      const [a,d]=examples[index];
+      attack=side(a);defense=side(d);render();
+    }
+    function cardButton(s,title) {
+      const c=get(s.id);
+      return `<small>${title} <em>${tag(c)}</em></small><strong>${c.name} <span>⌄</span></strong><small>${c.id}</small>`;
+    }
+    function extra(s,who,title){
+      let html='';
+      if(s.id==='Mirror'||s.id==='Clone')html+=`<button data-source="${who}">${title}${s.id==='Mirror'?'上张牌':'复制目标'} · ${s.source?get(s.source).name:'点此选择'}　⌄</button>`;
+      if((s.source||s.id)==='Spirit Empress')html+=`<button data-land="${who}">${title}精灵女王 · ${s.ground?'地面 3 费':'空中 6 费'} ⇄</button>`;
+      return html;
+    }
+    function factors(r,base,o){
+      const notes=[...r.notes],p=r.preview;
+      if(r.damage!=null&&base.damage!=null&&r.time!=null){
+        const saved=base.damage-r.damage;
+        notes.unshift('在相同条件下，不出牌预计掉 '+base.damage+' 点塔血。'+(saved>0?'这一手预计少掉 '+saved+' 点。':saved===0?'这一手没有减少塔伤。':'这一手预计多掉 '+(-saved)+' 点。'));
+      }
+      if(p){
+        const t=p.hp+' 血'+(p.shield?'、'+p.shield+' 护盾':'');
+        if(p.wave)notes.push('首个目标有 '+t+'。每段法术伤害 '+p.wave+'，若全中且目标数不变，合计 '+p.total+'。破盾溢出不穿透。');
+        else if(p.hits)notes.push('首个目标有 '+t+'。仅看一名防守单位的固定普攻，每轮 '+p.hit+'，需要 '+p.hits+' 轮。塔火、其他单位和额外伤害另算。');
+        else if(p.hit)notes.push('首个目标有 '+t+'。守方伤害会变化或只能出手一次，不按持续普攻折算。');
+      }
+      if(r.damage!=null&&r.time!=null&&r.defense&&o.delay<=3.5){
+        const later=calculate(attack.id,defense.id,{...o,delay:o.delay+0.5});
+        if(later.damage!=null)notes.push('晚 0.5 秒生效，预计塔伤从 '+r.damage+' 变成 '+later.damage+'。');
+      }
+      return notes;
+    }
+    function displayResult(r,base,o){
+      const {status,damage,delta,attack:a,defense:d}=r;
+      const noNeed=base.status==='clear'&&status==='clear';
+      const title=status==='context'?'先补充出牌条件':status==='passive'?'这张建筑不会主动过河':
+        status==='partial'?'有特殊机制，建议看录像复核':noNeed?'只靠塔火也能解掉':
+        r.successful?'预计无伤，赚 '+delta+' 费':status==='clear'?'预计无伤，'+(delta===0?'平费':'多花 '+(-delta)+' 费'):
+        r.time==null?'已落塔的法术伤害无法用普通下牌抵消':damage>=root.Duel.tower.hp?'预计守不住这座塔':'预计会掉塔血';
+      $('Tag').textContent=labels[status]+' · 条件估算';
+      $('Headline').innerHTML=`<h1>${title}</h1>`;
+      $('Stats').innerHTML=rows('预计塔伤',number(damage),damage==null?'未计算':r.time==null?'法术全中':r.hits+' 次主攻 · 其他 '+r.other)+
+        rows('出牌费差',sign(delta),number(a.cost)+' − '+number(d.cost)+' 费')+
+        rows('观察用时',r.time==null?'—':r.time+'s',r.left==null?'不适用':r.left?'攻方余 '+r.left+' 血':'守方余 '+r.remaining+' 血');
+      const finite=r.time!=null;
+      $('Timeline').hidden=!finite;
+      if(finite){
+        const max=Math.max(4,r.time,o.delay);
+        const spot=v=>Math.min(100,100*v/max).toFixed(2)+'%';
+        const first=r.events.find(e=>e[1].includes('命中塔'));
+        $('Timeline').innerHTML=`<div class="duel-track" role="img" aria-label="从进入窗口到本次结束">
+          <i style="width:${spot(r.time)}"></i><b style="left:${spot(o.delay)}"></b>
+          ${first?'<em style="left:'+spot(first[0])+'"></em>':''}</div>
+          <div class="duel-key"><span>守牌生效 ${o.delay} s</span>${first?'<span>首次塔伤 '+first[0]+' s</span>':''}<span>结束 ${r.time} s</span></div>`;
+      }
+      $('Findings').innerHTML='<h3>这手防守的关键</h3><ul>'+factors(r,base,o).map(n=>'<li>'+n+'</li>').join('')+'</ul>';
+      $('Trace').innerHTML=`<p><b>攻 · ${a.name}</b><br>${summary(a)}</p><p><b>守 · ${d.name}</b><br>${summary(d)}</p>`+
+        (r.events.length?'<ol>'+r.events.map(([t,v])=>`<li><time>${t.toFixed(2)}s</time> ${v}</li>`).join('')+'</ol>':'');
+      $('Approach').disabled=['Goblin Barrel','Goblin Drill','Graveyard','Miner','Princess','Mortar','X-Bow'].includes(a.id)||!finite;
+      $('Gap').disabled=$('Approach').disabled;
+      $('Origin').textContent=!finite?'当前情境不按行进时间计算。':r.approach===0?'从塔边落地、已进入射程或攻城就位起算。':'从进入塔射程起算。若不受阻，约 '+r.approach+' 秒进入对塔攻击距离，之后还要等首击。';
+    }
+    function compare(o,base) {
+      $('Against').textContent='防 '+get(attack.id).name+'，哪张更省费？';
+      $('All').setAttribute('aria-pressed',String(all));$('Mine').setAttribute('aria-pressed',String(!all));
+      $('Edit').hidden=all;
+      $('Deck').innerHTML=deck.map((id,i)=>`<button data-slot="${i}" aria-label="替换${get(id).name}">${get(id).name} <span>⌄</span></button>`).join('');
+      const list=(all?cards.map(c=>c.id):deck).map(id=>({id,r:calculate(attack.id,id,o)}));
+      const rank=r=>r.damage==null?2:r.status==='partial'?1:0;
+      list.sort((x,y)=>rank(x.r)-rank(y.r)||(x.r.damage??Infinity)-(y.r.damage??Infinity)||
+        (y.r.delta??-99)-(x.r.delta??-99));
+      const item=(id,r)=>{
+        const free=id===null;
+        const label=r.damage===null?labels[r.status]:free?'对照':r.status==='partial'?'需复核':
+          r.successful&&base.damage>0?'无伤赚费':labels[r.status];
+        const text=free?'不出牌':get(id).name;
+        return `<button class="duel-row" ${free?'disabled':'data-id="'+id+'"'} aria-pressed="${id===defense.id}">
+          <strong>${text}</strong><span>${free?'0':number(r.defense.cost)}</span>
+          <span>${number(r.damage)}</span><span>${free?'—':sign(r.delta)}</span><span>${label}</span></button>`;
+      };
+      $('Info').textContent=(volatile?'浏览器禁用本地保存，八卡选择仅本次有效。':'')+
+        '同组先看塔伤，再选费用低的。特殊机制需复核的牌单独排在后面。费差只算双方下牌。';
+      $('Ranking').innerHTML='<div class="duel-row duel-column"><span>防守选择</span><span>花费</span><span>塔伤</span><span>费差</span><span>判读</span></div>'+
+        item(null,base)+list.map(x=>item(x.id,x.r)).join('');
+    }
+    function render() {
+      const o=options();
+      $('Sec').textContent=o.delay.toFixed(1)+' 秒';
+      $('Attack').innerHTML=cardButton(attack,'对方进攻');
+      $('Defense').innerHTML=cardButton(defense,'我方防守');
+      $('Extras').innerHTML=extra(attack,'attack','攻方')+extra(defense,'defense','守方');
+      const r=calculate(attack.id,defense.id,{...o,trace:true}),base=calculate(attack.id,null,o);
+      displayResult(r,base,o);
+      compare(o,base);
+    }
+    function filter() {
+      const type=$('Type').value;
+      const list=find($('Search').value).filter(c=>!type||c.kind===type).filter(c=>{
+        if(!picking.source)return true;
+        return c.id!=='Mirror'&&c.id!=='Clone'&&(picking.source!=='Clone'||c.kind==='troop');
+      }).sort((x,y)=>(x.cost??10)-(y.cost??10));
+      $('Options').innerHTML=list.map(c=>{
+        const taken=picking.slot!=null&&deck.includes(c.id)&&deck[picking.slot]!==c.id;
+        return `<button ${taken?'disabled':''} data-id="${c.id}"><strong>${c.name}</strong><span>${taken?'已选':kind[c.kind]+' · '+tag(c)}</span></button>`;
+      }).join('')||'<p>没有匹配的牌，换个名称或类型试试。</p>';
+      $('Options').scrollTop=0;
+    }
+    function picker(mode) {
+      picking=mode;
+      $('PickerTitle').textContent=mode.slot!=null?'替换第 '+(mode.slot+1)+' 张牌':
+        mode.source?mode.source==='Mirror'?'选择镜像前一张牌':'选择已有的部队':mode.who==='attack'?'选择进攻牌':'选择防守牌';
+      $('Search').value='';$('Type').value='';filter();
+      $('Picker').showModal();$('Search').focus();
+    }
+    $('Search').oninput=filter;$('Type').onchange=filter;
+    $('Close').onclick=()=>$('Picker').close();
+    $('Options').onclick=e=>{
+      const b=e.target.closest('button[data-id]');
+      if(!b||b.disabled)return;
+      const id=b.dataset.id;
+      if(picking.slot!=null){deck[picking.slot]=id;save();}
+      else if(picking.source){
+        const s=picking.who==='attack'?attack:defense;s.source=id;s.ground=false;
+      }else if(picking.who==='attack')attack=side(id);
+      else defense=side(id);
+      $('Picker').close();render();
+    };
+    $('Attack').onclick=()=>picker({who:'attack'});
+    $('Defense').onclick=()=>picker({who:'defense'});
+    $('Swap').onclick=()=>{[attack,defense]=[defense,attack];render();};
+    $('Extras').onclick=e=>{
+      const b=e.target.closest('button');
+      if(!b)return;
+      const who=b.dataset.source||b.dataset.land,s=who==='attack'?attack:defense;
+      if(b.dataset.source)picker({who,source:s.id});
+      else{s.ground=!s.ground;render();}
+    };
+    $('Cases').onclick=e=>{const b=e.target.closest('button[data-case]');if(b)choose(Number(b.dataset.case));};
+    $('Deck').onclick=e=>{const b=e.target.closest('button[data-slot]');if(b)picker({slot:Number(b.dataset.slot)});};
+    $('Ranking').onclick=e=>{
+      const b=e.target.closest('button[data-id]');if(!b)return;
+      if(b.dataset.id!==defense.id)defense=side(b.dataset.id);
+      render();$('Headline').scrollIntoView({block:'center'});
+    };
+    $('Mine').onclick=()=>{all=false;render();};
+    $('All').onclick=()=>{all=true;render();};
+    $('Preset').onclick=()=>{deck=[...classic];save();render();};
+    async function download(full) {
+      const roster=cards.map(c=>c.id);
+      const attackers=full?roster:[attack.id],defenders=full||all?roster:[...deck];
+      const o=options(),parts=['\ufeff',csvLine(fields)];
+      // The complete product always leaves auxiliary cards unspecified.
+      if(full)Object.assign(o,{attackSource:null,defenseSource:null,attackGround:false,defenseGround:false});
+      $('Export').disabled=$('Matrix').disabled=true;
+      try{
+        for(let i=0;i<attackers.length;i++){
+          if(full&&i%3===0){
+            $('ExportNote').textContent='已计算 '+i*defenders.length+' 组…';
+            await new Promise(resolve=>setTimeout(resolve,0));
+          }
+          parts.push(...exportRows(attackers[i],defenders,o));
+        }
+        const url=URL.createObjectURL(new Blob(parts,{type:'text/csv;charset=utf-8'}));
+        const link=document.createElement('a');
+        link.href=url;link.download=full?'Defense-Matrix.csv':'Defense-Comparison.csv';
+        document.body.appendChild(link);link.click();link.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),30000);
+        $('ExportNote').textContent='已生成 '+(parts.length-2)+' 组。'+(full?'全矩阵使用基础形态，镜像、克隆留待指定。':'');
+      }catch{
+        $('ExportNote').textContent='无法导出。可用项目中的 scripts/matrix.js 生成 CSV。';
+      }finally{
+        $('Export').disabled=$('Matrix').disabled=false;
+      }
+    }
+    $('Export').onclick=()=>download(false);
+    $('Matrix').onclick=()=>download(true);
+    $('Reset').onclick=reset;
+    for(const id of ['Towers','Pull','Gap','Approach','Compact','Charged'])$(id).onchange=render;
+    $('Delay').oninput=render;
+    reset();
+  }
+  root.DuelUI={mount,exportRows};
+})(globalThis);
+
+</script>
 <script>
 // Written coaching situations. No simulated combat, inferred hit counts or match telemetry.
 (function (root, factory) {
@@ -1488,7 +2437,7 @@ dialog::backdrop { background:#132c2dc0; }
     }
     return order;
   };
-  let page='drill', current=0, order=[], answer=null, history={}, reviewing=false;
+  let page='duel', current=0, order=[], answer=null, history={}, reviewing=false;
   try {
     const saved=JSON.parse(localStorage.getItem(key) || '{}');
     for(const {id} of items){
@@ -1656,6 +2605,7 @@ dialog::backdrop { background:#132c2dc0; }
     history={}; reviewing=false; save(); present(0); $('guide').close(); switchTo('drill');
   };
   present(initial(),false);
+  window.DuelUI.mount();
 })();
 
 </script>

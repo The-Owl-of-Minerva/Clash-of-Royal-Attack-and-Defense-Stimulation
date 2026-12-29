@@ -1,6 +1,10 @@
 # 皇室战争防守训练室
 
-**[下载 DefenseCoach.html](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)**　·　[第一堂训练课](docs/practice.md)　·　[题库与资料索引](coach/lessons.js)
+**[下载 DefenseCoach.html](https://github.com/The-Owl-of-Minerva/Clash-of-Royal-Attack-and-Defense-Stimulation/raw/refs/heads/main/dist/DefenseCoach.html)**　·　[单防计算与数据说明](docs/duels.md)　·　[第一堂训练课](docs/practice.md)　·　[题库与资料索引](coach/lessons.js)
+
+**0.3 版新增全卡单防计算。** 在 124 张基础卡里任选攻守各一张，调整塔火、时机、接敌距离、拉扯和范围覆盖。比较自选八卡、全部单卡与不出牌的代价，查看逐次命中记录。浏览器可直接导出 CSV，Node.js 也能批量计算。
+
+先试「单猪」，把加农炮生效延迟从 0 调到 2 秒。默认模型会从零塔伤变成漏一锤，双方费差始终是 +1。你可以拿真实录像检验这条时机分界。**11 级条件估算，未经过实战校准。** 15,376 组含 8,202 组局部估计、1,098 组普通建筑进攻和 492 组需指定前置牌的情况，详细口径见[覆盖表](docs/duels.md#读懂结果)。
 
 如果你看到右桥一只野猪，手里有炮和冰精灵，你会两张同时下吗？先想想对方的地震回手了没有。多交 1 费有时能保住一座塔，有时只是把原本能赚的那 1 费花掉了。
 
@@ -12,6 +16,7 @@
 
 | 模式 | 怎么练 | 怎么判断有进步 |
 | --- | --- | --- |
+| 单防计算 | 选择攻守牌，以同一条件比较自选八卡或全部 124 张 | 先判断能否无伤，再看费差。比较晚半秒、失去拉扯或减少塔火的结果 |
 | 实战判断 | 20 道题，每题给出当时已知条件、四张手牌和当前圣水。选择后比较三种解法 | 记录首次答对数和最近答错的题。开启「先口述」，说出下牌位置、时机和补牌条件 |
 | 记牌盲练 | 选速猪或飞桶作为对手，盯一张关键牌。逐张点击或选择 1.6 秒、0.9 秒节奏 | 看到 8–13 张合法出牌后，报出目标还差几张回手。复查最近一次出现位置以及实际过牌费用 |
 | 录像复盘 | 打开自己的对局录屏，定格、写下判断，再看结局。没有视频也可手动填 | 分别记是否化解、主攻伤害、法术伤害、亡语等其他塔伤和双方出费。可以跳回原录像重练，导出 JSON |
@@ -43,9 +48,18 @@
 - [2.6 Hog Guide](https://github.com/thaibm/2.6-hog-guide/blob/main/hog-2.6-guide.md#cannon-placements)、[实战对局笔记](https://github.com/thaibm/2.6-hog-guide/blob/main/hog-2.6-matchups.md)、[6Dad 飞桶观察方法](https://ddocs.royaleapi.com/strategy/goblin-barrel-defense.html) 和 [Ian77 对局教学](https://www.youtube.com/watch?v=3CfB2vCnPOo) 提供练习思路。部分站位资料较早，建议在当前版本用友谊战校准。
 - 数值题注明卡等，采用 [crtool](https://crtool.app/en/units/earthquake/) 2026 年 12 月 3 日的基础卡数据快照。每题下有对应等级表。版本变化可对照 [Supercell 平衡公告](https://supercell.com/en/games/clashroyale/blog/release-notes/december-2026-balance-changes/)。进化炮、英雄火枪手、特殊塔兵等交互不能直接套用普通卡结论。
 
+## 批量分析
+
+```bash
+node scripts/matrix.js --attack 野猪骑士 --defense 加农炮 --delay 0.5
+node scripts/matrix.js --out single-defense.csv
+```
+
+[基础卡参数](coach/catalog.js) · [单防计算](coach/duel.js) · [批量导出](scripts/matrix.js) · [版本、误差与研究建议](docs/duels.md)
+
 ## 隐私和开发
 
-录像只通过浏览器本地文件接口播放。作答和笔记在浏览器允许时存到本机，记牌计分只在当前会话有效。JSON 导出会包含笔记及关联录像的文件名、大小、修改时间和决策点，不含视频。重开页面要重新选择原录像。移动单文件、清理数据或更换浏览器可能丢失记录，重要笔记请提前导出。
+录像只通过浏览器本地文件接口播放。自选八卡、作答和笔记在浏览器允许时存到本机，记牌计分只在当前会话有效。JSON 导出会包含笔记及关联录像的文件名、大小、修改时间和决策点，不含视频。重开页面要重新选择原录像。移动单文件、清理数据或更换浏览器可能丢失记录，重要笔记请提前导出。
 
 本项目不连接游戏客户端，不采集实时画面，不依赖外部 AI 服务。判断题的反馈来自题库，录像内容与费用由玩家自行核对。此前的虚构规则实验保留在 [archive/v0.1](archive/v0.1/)，与本版课程分开。
 

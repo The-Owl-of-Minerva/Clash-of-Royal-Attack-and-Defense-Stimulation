@@ -1,6 +1,6 @@
 (function(root) {
   'use strict';
-  const {cards,get,find,calculate,initial}=root.Duel;
+  const {cards,get,find,calculate,initial,sweep,delaySteps}=root.Duel;
   const $=name=>document.getElementById('duel'+name);
   const kind={troop:'部队',spell:'法术',building:'建筑'};
   const goal={ground:'对地',both:'空地',building:'只打建筑',none:'无普攻'};
@@ -26,15 +26,16 @@
   const fields=['attack','defense','attack_cost','defense_cost','towers','delay_s','pull','gap','approach_s',
     'compact','charged','status','tower_damage','damage_no_play','elixir_delta','time_s','notes'];
   const csvLine=arr=>arr.map(x=>x==null?'':'"'+String(x).replaceAll('"','""')+'"').join(',')+'\r\n';
+  const csvFields=(r,base,o)=>[r.attack.name,r.defense.name,r.attack.cost,r.defense.cost,o.towers,o.delay,o.pull,o.gap,
+    r.approach,o.compact,o.charged,r.status,r.damage,base.damage,r.delta,r.time,r.notes.join(' | ')];
   function exportRows(a,defenders,o) {
     const base=calculate(a,null,o);
     return defenders.map(id=>{
       const r=calculate(a,id,o);
-      return csvLine([r.attack.name,r.defense.name,r.attack.cost,r.defense.cost,o.towers,o.delay,o.pull,o.gap,
-        r.approach,o.compact,o.charged,r.status,r.damage,base.damage,r.delta,r.time,r.notes.join(' | ')]);
+      return csvLine(csvFields(r,base,o));
     });
   }
-  function mount() {
+  function mount(openPanel=()=>{}) {
     let deck=[...classic],volatile=false,all=false,picking=null;
     try{
       const saved=JSON.parse(localStorage.getItem(storeKey)||'null');
@@ -48,6 +49,7 @@
       approach:$('Approach').value===''?null:Number($('Approach').value),attackSource:attack.source,
       defenseSource:defense.source,attackGround:attack.ground,defenseGround:defense.ground});
     function reset() {
+      $('TimingNote').textContent='';
       [$('Delay').value,$('Towers').value,$('Gap').value,$('Approach').value]=['0','1','3.5',''];
       $('Pull').checked=$('Compact').checked=true;$('Charged').checked=false;
       choose(0);
@@ -78,12 +80,124 @@
         else if(p.hits)notes.push('首个目标有 '+t+'。仅看一名防守单位的固定普攻，每轮 '+p.hit+'，需要 '+p.hits+' 轮。塔火、其他单位和额外伤害另算。');
         else if(p.hit)notes.push('首个目标有 '+t+'。守方伤害会变化或只能出手一次，不按持续普攻折算。');
       }
-      if(r.damage!=null&&r.time!=null&&r.defense&&o.delay<=3.5){
-        const later=calculate(attack.id,defense.id,{...o,delay:o.delay+0.5});
-        if(later.damage!=null)notes.push('晚 0.5 秒生效，预计塔伤从 '+r.damage+' 变成 '+later.damage+'。');
+      if(r.time!=null){
+        const i=Math.round(o.delay*10),{points,changes}=activeScan;
+        const boundaries=changes.filter(j=>points[j-1].damage!==points[j].damage);
+        const change=boundaries.find(j=>j>=i)??boundaries[boundaries.length-1];
+        if(change!=null){
+          const after=points[change],before=points[change-1];
+          const label=after.status==='partial'||before.status==='partial'?'（需复核）':'';
+          let reason='';
+          if(before.buildingLock!=null&&after.buildingLock==null&&after.firstTowerLock!=null){
+            reason='后一档没能吸引目标，攻方在 '+after.firstTowerLock.toFixed(2)+' 秒锁塔。';
+          }else if(before.hits===after.hits&&before.other!==after.other){
+            reason='主攻命中次数不变，其他塔伤从 '+before.other+' 变为 '+after.other+'。';
+          }else if(before.defenseAttacks!==after.defenseAttacks){
+            reason='守方单位从出手 '+before.defenseAttacks+' 次变为 '+after.defenseAttacks+' 次。';
+            if(before.defenseAttacks>after.defenseAttacks)
+              reason+='前一档最后一次出手在 '+before.lastDefenseAttack.toFixed(2)+' 秒。';
+          }else if(before.hits!==after.hits){
+            reason='攻方主攻命中从 '+before.hits+' 次变为 '+after.hits+' 次。';
+          }
+          notes.splice(1,0,'生效延迟 '+before.delay.toFixed(1)+' → '+after.delay.toFixed(1)+' 秒，预计塔伤从 '+before.damage+' 变为 '+after.damage+' 点。'+reason+label);
+        }
+        if(r.effectiveDelay!=null&&r.firstTowerLock!=null&&r.firstTowerLock<r.effectiveDelay&&r.defense.kind!=='building')
+          notes.push('对方在 '+r.firstTowerLock.toFixed(2)+' 秒就已锁塔。留意守牌生效时，首击是否已经出手。');
       }
       return notes;
     }
+    // A sweep depends on the matchup and every condition except the current cursor.
+    let activeScan,scanKey,previousChange,nextChange;
+    function timing(o,r,base){
+      const key=JSON.stringify([attack.id,defense.id,{...o,delay:0}]);
+      if(key!==scanKey){
+        activeScan=sweep(attack.id,defense.id,o);
+        scanKey=key;
+      }
+      const {points,windows,changes}=activeScan;
+      const tick=Math.round(10*o.delay);
+      $('Earlier').disabled=tick===0;
+      $('Later').disabled=tick===delaySteps;
+      $('Sec').value=o.delay.toFixed(1);
+      $('Delay').setAttribute('aria-valuetext',o.delay.toFixed(1)+' 秒');
+      $('Timing').hidden=$('Neighbors').hidden=!points.length;
+      $('TimingOff').hidden=!!points.length;
+      if(!points.length){
+        $('TimingOff').textContent=r.status==='context'?'选择前置牌后再比较生效时间。':
+          r.status==='passive'?'静态建筑拆除不计算攻塔时机。':'直接法术按已命中塔处理，调整守牌时机不改变法伤。';
+        return;
+      }
+      const at=i=>(i/10).toFixed(1);
+      const label=p=>p.effectiveDelay==null?'未生效':p.status==='partial'?'需复核':p.damage===0?'零塔伤':p.damage+' 点塔伤';
+      const peak=Math.max(1,...points.map(p=>p.damage));
+      $('Bars').innerHTML=points.map((p,i)=>{
+        const type=p.effectiveDelay==null?'idle':p.status==='partial'?'review':p.damage?'hurt':'clean';
+        const title=at(i)+' 秒 · '+p.damage+' 点塔伤'+(type==='review'||type==='idle'?' · '+label(p):'');
+        return `<button type="button" data-tick="${i}" class="${type}" tabindex="-1" aria-pressed="${i===tick}"
+          title="${title}" aria-label="${title}"><i style="height:${(p.damage/peak*90).toFixed(2)}%"></i></button>`;
+      }).join('');
+      const text=windows.map(({start,end})=>{
+        const value=(start===end?'':at(start)+'–')+at(end)+' 秒';
+        return `<button data-tick="${end}" title="跳到这一段的最后一档">${value}</button>`;
+      }).join(' ');
+      const hasReview=points.some(p=>p.status==='partial');
+      const message=base.status==='clear'?'只靠公主塔就能无伤，可省下这张牌。':
+        windows.length?'预计无伤 '+text:hasReview?'没有可确认的无伤档位。':'这 41 档都未能无伤。';
+      const legend=['柱高表示塔伤','绿色为零'].concat(hasReview?['斜纹需复核']:[],
+        points.some(p=>p.effectiveDelay==null)?['灰色为未生效']:[]);
+      $('Windows').innerHTML=message+'<small>'+legend.join('，')+'。同一时刻按防守先结算。</small>';
+      const prior=changes.filter(i=>i<=tick).pop();
+      previousChange=prior==null?null:prior-1;
+      nextChange=changes.find(i=>i>tick)??null;
+      $('Before').disabled=previousChange==null;
+      $('After').disabled=nextChange==null;
+      $('Neighbors').innerHTML=[tick-1,tick,tick+1].map(i=>{
+        if(!points[i])return '<span></span>';
+        const p=points[i];
+        return `<button data-tick="${i}" aria-pressed="${i===tick}"><small>${i===tick?'当前 ':''}${at(i)} 秒</small>
+          <strong>${p.damage} 塔伤</strong>${p.status==='partial'||p.effectiveDelay==null?'<small>'+label(p)+'</small>':''}</button>`;
+      }).join('');
+    }
+    function setTick(i,note=''){
+      if(i==null||!Number.isInteger(i))return;
+      $('Delay').value=(Math.max(0,Math.min(delaySteps,i))/10).toFixed(1);
+      $('TimingNote').textContent=note;
+      render();
+    }
+    const stepBy=n=>setTick(Math.round(Number($('Delay').value)*10)+n);
+    $('Earlier').onclick=()=>stepBy(-1);
+    $('Later').onclick=()=>stepBy(1);
+    $('Before').onclick=()=>setTick(previousChange);
+    $('After').onclick=()=>setTick(nextChange);
+    $('Sec').onchange=()=>{
+      const input=$('Sec').value;
+      const value=Number(input);
+      if(!input.trim()||!Number.isFinite(value)||value<0||value>4){
+        $('Sec').value=Number($('Delay').value).toFixed(1);
+        $('TimingNote').textContent='请输入 0.0 到 4.0 秒，已保留上一档。';
+        return;
+      }
+      const tick=Math.round(value*10+1e-9);
+      setTick(tick,value===tick/10?'':'已四舍五入到最近的 0.1 秒。');
+    };
+    $('Sec').onkeydown=e=>{
+      if(e.key==='Enter'){e.preventDefault();$('Sec').blur();}
+    };
+    for(const id of ['Bars','Neighbors','Windows'])$(id).onclick=e=>{
+      const b=e.target.closest('button[data-tick]');
+      if(b){
+        const keyboard=e.detail===0;
+        setTick(Number(b.dataset.tick));
+        if(keyboard)$('Delay').focus();
+      }
+    };
+    root.DuelUI.applyDelay=seconds=>{
+      if(!Number.isFinite(seconds)||seconds<0||seconds>4)return false;
+      const tick=Math.round(seconds*10+1e-9);
+      setTick(tick,'已带入录像间隔 '+(tick/10).toFixed(1)+' 秒。请核对攻守牌和交战条件。');
+      openPanel();
+      return true;
+    };
     function displayResult(r,base,o){
       const {status,damage,delta,attack:a,defense:d}=r;
       const noNeed=base.status==='clear'&&status==='clear';
@@ -101,11 +215,11 @@
       if(finite){
         const max=Math.max(4,r.time,o.delay);
         const spot=v=>Math.min(100,100*v/max).toFixed(2)+'%';
-        const first=r.events.find(e=>e[1].includes('命中塔'));
+        const first=r.firstTowerHit;
         $('Timeline').innerHTML=`<div class="duel-track" role="img" aria-label="从进入窗口到本次结束">
-          <i style="width:${spot(r.time)}"></i><b style="left:${spot(o.delay)}"></b>
-          ${first?'<em style="left:'+spot(first[0])+'"></em>':''}</div>
-          <div class="duel-key"><span>守牌生效 ${o.delay} s</span>${first?'<span>首次塔伤 '+first[0]+' s</span>':''}<span>结束 ${r.time} s</span></div>`;
+          <i style="width:${spot(r.time)}"></i>${r.effectiveDelay==null?'':'<b style="left:'+spot(r.effectiveDelay)+'"></b>'}
+          ${first!=null?'<em style="left:'+spot(first)+'"></em>':''}</div>
+          <div class="duel-key"><span>${r.effectiveDelay==null?'结束前未生效':'守牌生效 '+r.effectiveDelay.toFixed(1)+' s'}</span>${first!=null?'<span>首次塔伤 '+first.toFixed(2)+' s</span>':''}<span>结束 ${r.time} s</span></div>`;
       }
       $('Findings').innerHTML='<h3>这手防守的关键</h3><ul>'+factors(r,base,o).map(n=>'<li>'+n+'</li>').join('')+'</ul>';
       $('Trace').innerHTML=`<p><b>攻 · ${a.name}</b><br>${summary(a)}</p><p><b>守 · ${d.name}</b><br>${summary(d)}</p>`+
@@ -139,11 +253,12 @@
     }
     function render() {
       const o=options();
-      $('Sec').textContent=o.delay.toFixed(1)+' 秒';
+
       $('Attack').innerHTML=cardButton(attack,'对方进攻');
       $('Defense').innerHTML=cardButton(defense,'我方防守');
       $('Extras').innerHTML=extra(attack,'attack','攻方')+extra(defense,'defense','守方');
       const r=calculate(attack.id,defense.id,{...o,trace:true}),base=calculate(attack.id,null,o);
+      timing(o,r,base);
       displayResult(r,base,o);
       compare(o,base);
     }
@@ -199,6 +314,26 @@
     $('Mine').onclick=()=>{all=false;render();};
     $('All').onclick=()=>{all=true;render();};
     $('Preset').onclick=()=>{deck=[...classic];save();render();};
+    function saveCsv(parts,name){
+      const url=URL.createObjectURL(new Blob(parts,{type:'text/csv;charset=utf-8'}));
+      const link=document.createElement('a');
+      link.href=url;link.download=name;
+      document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    }
+    $('SweepExport').onclick=()=>{
+      if(!activeScan.points.length)return;
+      const o=options();
+      const columns=[...fields,'effective_delay_s','main_hits','other_damage','first_tower_lock_s','first_tower_hit_s','first_building_lock_s','defense_attacks','last_defense_attack_s'];
+      const rows=activeScan.points.map(p=>csvLine([...csvFields(p,activeScan.base,{...o,delay:p.delay.toFixed(1)}),
+        p.effectiveDelay?.toFixed(1),p.hits,p.other,p.firstTowerLock,p.firstTowerHit,p.buildingLock,p.defenseAttacks,p.lastDefenseAttack]));
+      try{
+        saveCsv(['\ufeff',csvLine(columns),...rows],'Defense-Timing.csv');
+        $('TimingNote').textContent='已生成 41 档时机对比表。';
+      }catch{
+        $('TimingNote').textContent='无法下载，可用 scripts/matrix.js --sweep 导出。';
+      }
+    };
     async function download(full) {
       const roster=cards.map(c=>c.id);
       const attackers=full?roster:[attack.id],defenders=full||all?roster:[...deck];
@@ -214,11 +349,7 @@
           }
           parts.push(...exportRows(attackers[i],defenders,o));
         }
-        const url=URL.createObjectURL(new Blob(parts,{type:'text/csv;charset=utf-8'}));
-        const link=document.createElement('a');
-        link.href=url;link.download=full?'Defense-Matrix.csv':'Defense-Comparison.csv';
-        document.body.appendChild(link);link.click();link.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),30000);
+        saveCsv(parts,full?'Defense-Matrix.csv':'Defense-Comparison.csv');
         $('ExportNote').textContent='已生成 '+(parts.length-2)+' 组。'+(full?'全矩阵使用基础形态，镜像、克隆留待指定。':'');
       }catch{
         $('ExportNote').textContent='无法导出。可用项目中的 scripts/matrix.js 生成 CSV。';
@@ -230,7 +361,7 @@
     $('Matrix').onclick=()=>download(true);
     $('Reset').onclick=reset;
     for(const id of ['Towers','Pull','Gap','Approach','Compact','Charged'])$(id).onchange=render;
-    $('Delay').oninput=render;
+    $('Delay').oninput=()=>setTick(Math.round(Number($('Delay').value)*10));
     reset();
   }
   root.DuelUI={mount,exportRows};

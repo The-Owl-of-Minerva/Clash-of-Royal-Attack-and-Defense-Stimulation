@@ -85,7 +85,7 @@ function load(storage) {
   const context=vm.createContext(g);
   for(const [,script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(script,context);
   const choose=index=>nodes.options.onclick({target:{closest:()=>({dataset:{index}})}});
-  return {nodes,choose,tabs,downloads};
+  return {nodes,choose,tabs,downloads,ui:g.DuelUI};
 }
 
 test('offline edition honors blind practice, shuffled answers, first scores and retries',()=>{
@@ -169,4 +169,59 @@ test('browser CSV respects the active deck, the unplayed baseline and null cells
   const all=(await downloads[1].blob.text()).trim().split('\r\n');
   assert.equal(all.length,125);
   assert.ok(all.some(row=>row.includes('"context",,')));
+});
+
+test('timing steps, graph, export, replay handoff and invalid input stay synchronized',()=>{
+  const {nodes:n,downloads,ui,tabs}=load({getItem:()=>null});
+  const jump=(el,tick)=>el.onclick({target:{closest:()=>({dataset:{tick:String(tick)}})}});
+  assert.equal(n.duelSec.value,'0.0');
+  assert.equal(n.duelEarlier.disabled,true);
+  assert.equal((n.duelBars.innerHTML.match(/data-tick=/g)||[]).length,41);
+  assert.match(n.duelWindows.innerHTML,/0.0–1.0 秒/);
+  n.duelAfter.onclick();
+  assert.equal(n.duelDelay.value,'1.1');
+  assert.match(n.duelStats.innerHTML,/317/);
+  assert.match(n.duelFindings.innerHTML,/4 次变为 3 次/);
+  n.duelBefore.onclick();
+  assert.equal(n.duelSec.value,'1.0');
+  assert.match(n.duelHeadline.innerHTML,/无伤/);
+  n.duelLater.onclick();
+  assert.equal(n.duelSec.value,'1.1');
+  n.duelEarlier.onclick();
+  assert.equal(n.duelDelay.value,'1.0');
+  jump(n.duelBars,29);
+  assert.match(n.duelStats.innerHTML,/951/);
+  jump(n.duelNeighbors,28);
+  assert.equal(n.duelSec.value,'2.8');
+  jump(n.duelWindows,10);
+  assert.equal(n.duelSec.value,'1.0');
+  n.duelSec.value='3.96';n.duelSec.onchange();
+  assert.equal(n.duelDelay.value,'4.0');
+  assert.equal(n.duelLater.disabled,true);
+  n.duelSec.value='4.1';n.duelSec.onchange();
+  assert.equal(n.duelSec.value,'4.0');
+  n.duelSweepExport.onclick();
+  assert.equal(downloads[0].name,'Defense-Timing.csv');
+  tabs.find(b=>b.dataset.tab==='drill').onclick();
+  assert.equal(ui.applyDelay(0.7),true);
+  assert.equal(n.duelPanel.hidden,false);
+  assert.equal(n.duelDelay.value,'0.7');
+  assert.equal(ui.applyDelay(Infinity),false);
+  assert.equal(n.duelSec.value,'0.7');
+  assert.match(n.duelTimingNote.textContent,/录像/);
+  n.duelPull.checked=false;n.duelPull.onchange();
+  assert.match(n.duelWindows.innerHTML,/未能无伤/);
+  n.duelAttack.onclick();
+  n.duelOptions.onclick({target:{closest:()=>({dataset:{id:'Fireball'}})}});
+  assert.equal(n.duelTiming.hidden,true);
+  assert.equal(n.duelNeighbors.hidden,true);
+  assert.match(n.duelTimingOff.textContent,/直接法术/);
+  return downloads[0].blob.text().then(csv=>{
+    const rows=csv.trim().split('\r\n');
+    assert.equal(rows.length,42);
+    assert.match(rows[0],/first_tower_hit_s/);
+    assert.match(rows[1],/"0.0"/);
+    assert.match(rows[12],/"1.1".*"317"/);
+    assert.match(rows[41],/"4.0"/);
+  });
 });

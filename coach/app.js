@@ -185,5 +185,5 @@
     history={}; reviewing=false; save(); present(0); $('guide').close(); switchTo('drill');
   };
   present(initial(),false);
-  window.DuelUI.mount();
+  window.DuelUI.mount(()=>switchTo('duel'));
 })();

@@ -7,6 +7,10 @@
   'use strict';
   const byId=new Map(cards.map(c=>[c.id,c]));
   const tower={hp:3052,hit:109,rate:0.8,range:7.5,first:0.4};
+  // Two engine ticks per displayed tenth. Keep sub-tenth events (e.g. arrow waves)
+  // on the original clock; quantize a requested start only once, never early.
+  const ticksPerSecond=20, delaySteps=40;
+  const startTick=seconds=>Math.ceil(seconds*ticksPerSecond-1e-9);
   const speeds={'Slow':0.9,'Medium':1.2,'Fast':1.8,'Very Fast':2.4};
   const siege=['X-Bow','Mortar','Princess'];
   const arrivals=['Miner','Goblin Barrel','Graveyard','Goblin Drill'];
@@ -121,6 +125,8 @@
     const events=[], notes=[];
     const approachTime=arrivals.includes(a.id)||siege.includes(a.id)?0:approach??opening(a);
     const report={attack:a,defense:d,delta,events,notes,approach:approachTime,preview:preview(a,d),
+      delay,effectiveDelay:null,firstTowerHit:null,firstTowerLock:null,buildingLock:null,
+      defenseAttacks:0,lastDefenseAttack:null,
       damage:null,time:null,hits:0,other:0,successful:false,status:'context',left:null,remaining:null};
     if(a.needs||d?.needs) {
       if([a,d].some(c=>c?.needs&&c.id==='Mirror'))notes.push('先指定镜像前一张牌。镜像费用按原牌加 1 计算。');
@@ -174,7 +180,7 @@
     const walkSpeed=speeds[initial(a)[0]?.speed]||1.2;
     const contact=Math.min(distance,approachTime*walkSpeed);
     report.gap=contact;
-    if(d?.kind==='building'&&pull&&contact>0)notes.push('成功拉扯时按额外绕行 1.5 格估算。');
+    if(d?.id==='Void')notes.push('虚空法术的延迟指区域生效，首次伤害另等 0.8 秒。');
     if(far)notes.push('攻方已架好且位于塔射程外，守牌生效时即视为能接触攻方。');
     if(d&&d.kind==='building'&&!pull)notes.push('假定攻方没有被建筑拉走，建筑仍可在射程内输出。');
     if(d&&initial(a)[0]?.air&&!report.preview?.wave&&!report.preview?.hit)
@@ -184,7 +190,7 @@
       notes.push('防守方主力只打建筑，不能主动攻击这支部队。');
     if(d&&initial(d)[0]?.target==='building'&&initial(a)[0]?.target!=='building')
       caution('只打建筑的守方部队按能短暂承伤估算，实际会继续移动。');
-    const step=0.05, limit=30, EPS=0.00001;
+    const step=1/ticksPerSecond, limit=30, EPS=0.00001, scheduled=startTick(delay);
     let now=0,damage=0,other=0,hits=0,towerNext=tower.first,defended=!d,spellIndex=0;
     const sides=[[],[]],pending=[];
     let bound=null;
@@ -194,6 +200,7 @@
     const total=i=>alive(i).reduce((v,x)=>v+Math.ceil(x.hp)+x.shield,0);
     function towerHit(amount,who,extra=false) {
       if(!amount||damage>=tower.hp)return;
+      report.firstTowerHit??=now;
       const taken=Math.min(amount,tower.hp-damage);
       damage+=taken;
       if(extra)other+=taken;else hits++;
@@ -238,7 +245,7 @@
           x.dead=true;
           const {p,c,side,index,walk}=x;
           if(p.death){
-            if(!side&&walk<=0.5)towerHit(p.death,c.name+'亡语',true);
+            if(!side&&walk<=0.5+EPS)towerHit(p.death,c.name+'亡语',true);
             const targets=alive(1-side).filter(y=>{
               if(y.p.air&&['Bomb Tower','Skeleton Barrel'].includes(c.id))return false;
               return x.lock===y||y.lock===x&&(y.p.range||0)<=1.6||contact===0;
@@ -255,7 +262,7 @@
     }
     function cast() {
       const s=d?.spell;
-      const startAt=delay+(d?.id==='Void'?0.8:0);
+      const startAt=report.effectiveDelay+(d?.id==='Void'?0.8:0);
       if(!s||spellIndex>=s.waves||!due(startAt+spellIndex*(d.id==='Arrows'?0.15:1)))return;
       const pool=alive(0).filter(x=>!s.ground||!x.p.air);
       if(s.limit)pool.sort((x,y)=>y.hp-x.hp);
@@ -304,7 +311,15 @@
       if(x.lock!==lock){
         x.chain=0;
         if(!side){
-          if(target?.p.building&&pull&&!x.detour&&x.walk>0){
+          if(!target&&report.firstTowerLock==null){
+            report.firstTowerLock=now;
+            log(c.name+' 首次锁定公主塔');
+          }
+          if(target?.p.building&&report.buildingLock==null){
+            report.buildingLock=now;
+            log(c.name+' 首次锁定防守建筑');
+          }
+          if(target?.p.building&&pull&&!x.detour&&x.walk>EPS){
             x.walk+=1.5/walkSpeed;x.detour=true;
           }
           x.next=Math.max(x.next,now+x.first);
@@ -316,6 +331,11 @@
       if(!target){
         towerHit(p.crown??(amount*shots),c.name);
       }else{
+        // Count each defender's attack once, regardless of projectiles or splash targets.
+        if(side){
+          report.defenseAttacks++;
+          report.lastDefenseAttack=now;
+        }
         const centerBarrel=side&&a.id==='Goblin Barrel'&&c.id==='Fire Spirit';
         const victims=(p.splash&&compact)?targets.slice(0,centerBarrel?2:undefined):targets.slice(0,p.chain||1);
         const volleys=c.id==='Electro Wizard'?shots:1;
@@ -338,9 +358,10 @@
       casualties();
     }
     start(0,a);
-    for(let k=0;k<=limit/step;k++){
-      now=k/20;
-      if(!defended&&due(delay)){
+    for(let k=0;k<=limit*ticksPerSecond;k++){
+      now=k/ticksPerSecond;
+      if(!defended&&k>=scheduled){
+        report.effectiveDelay=now;
         defended=true;start(1,d);
         const p=initial(d)[0];
         if(p?.entry){
@@ -380,9 +401,42 @@
       caution('气球亡语接近判定边界，请核对落点。');
     if(damage>=tower.hp)notes.push('伤害按一座满血公主塔封顶。');
     if(!defended&&d)notes.push('本次防守生效前结果已确定，费差仍按计划出费计算。');
+    if(defended&&d?.kind==='building'&&pull){
+      if(report.buildingLock!=null){
+        const detour=sides[0].some(x=>x.detour);
+        notes.push('攻方在 '+report.buildingLock.toFixed(2)+' 秒首次锁定建筑。'+(detour?'绕行按额外 1.5 格估算。':''));
+      }else if(report.firstTowerLock!=null&&report.firstTowerLock<report.effectiveDelay){
+        notes.push('攻方在 '+report.firstTowerLock.toFixed(2)+' 秒已经锁塔，建筑生效太晚，未能拉走目标。');
+      }
+    }
     const status=uncertain?'partial':damage?'leak':'clear';
     log(left?'窗口结束，进攻方仍有单位':'进攻方已清空');
-    return {...report,status,damage,time:now,hits,other,left,remaining,successful:status==='clear'&&delta>0&&!!d&&defended};
+    // A tower-only clear never earns credit for spending an extra card.
+    const successful=status==='clear'&&delta>0&&!!d&&defended&&
+      calculate(attackId,null,{...options,trace:false}).damage>0;
+    return {...report,status,damage,time:now,hits,other,left,remaining,successful};
   }
-  return {cards,get,find,prepare,initial,opening,calculate,tower};
+  function sweep(attackId,defenseId,options={}) {
+    const settings={...options,trace:false,delay:0};
+    const base=calculate(attackId,null,settings);
+    const first=calculate(attackId,defenseId,settings);
+    const points=[],windows=[],changes=[];
+    const scan={points,windows,changes,base};
+    if(!defenseId||first.time==null)return scan;
+    // Evaluate every point. In particular, a later spirit jump may catch more units.
+    for(let i=0;i<=delaySteps;i++){
+      const p=i===0?first:calculate(attackId,defenseId,{...settings,delay:i/10});
+      const prev=points[i-1];
+      points.push(p);
+      if(prev&&(prev.damage!==p.damage||prev.status!==p.status||
+        prev.hits!==p.hits||prev.other!==p.other||
+        (prev.effectiveDelay==null)!==(p.effectiveDelay==null)))changes.push(i);
+      if(p.status!=='clear'||p.effectiveDelay==null||base.status!=='leak')continue;
+      const last=windows[windows.length-1];
+      if(last&&last.end===i-1)last.end=i;
+      else windows.push({start:i,end:i});
+    }
+    return scan;
+  }
+  return {cards,get,find,prepare,initial,opening,calculate,tower,sweep,delaySteps};
 });

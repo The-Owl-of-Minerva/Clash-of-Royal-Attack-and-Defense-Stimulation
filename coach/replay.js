@@ -31,11 +31,31 @@
     };
   }
 
-  function clock(seconds) {
-    const tenths = Math.round(seconds * 10);
-    const mm = Math.floor(tenths / 600);
-    const ss = (tenths % 600 / 10).toFixed(1);
-    return String(mm).padStart(2, '0') + ':' + ss.padStart(4, '0');
+  function clock(seconds, digits = 1) {
+    const scale = 10 ** digits;
+    const ticks = Math.round(seconds * scale);
+    const mm = Math.floor(ticks / (60 * scale));
+    const ss = (ticks % (60 * scale) / scale).toFixed(digits);
+    return String(mm).padStart(2, '0') + ':' + ss.padStart(3 + digits, '0');
+  }
+
+  function measureDelay(start, end) {
+    if (![start, end].every(t => Number.isFinite(t) && t >= 0)) {
+      return {delay:null, label:'请标记两个时刻'};
+    }
+    // Round each value independently. Subtracting long timestamps can turn a
+    // half-tenth into e.g. 0.2499999999999, so allow for floating-point error.
+    const gap = end - start;
+    const precision = Math.min(1e-9, Number.EPSILON * Math.max(1, start, end));
+    const round = scale => Math.sign(gap) * Math.round((Math.abs(gap) + precision) * scale) / scale;
+    const hundredths = round(100);
+    const tooLate = gap > 4 + precision;
+    const prefix = gap < 0 && hundredths === 0 ? '< ' : tooLate && hundredths === 4 ? '> ' : '';
+    const label = '相差 ' + prefix + hundredths.toFixed(2) + ' 秒';
+    if (end < start) return {delay:null, label:label + ' · 守牌早于零点'};
+    if (tooLate) return {delay:null, label:label + ' · 超出 4 秒'};
+    const delay = round(10);
+    return {delay, label:label + ' → ' + delay.toFixed(1) + ' 秒'};
   }
 
   function node(tag, cls, content) {
@@ -84,6 +104,27 @@
           <span data-rp="anchor">未设置决策点</span>
           <button type="button" class="rp-text" data-rp="jump" hidden>回到决策点</button>
         </div>
+        <section class="rp-timing" data-rp="timing" hidden>
+          <div class="rp-row">
+            <h3>单防测时</h3>
+            <button type="button" class="rp-text" data-rp="resetTiming">清除打点</button>
+          </div>
+          <p>用原速录制的视频，可慢放。攻方进入公主塔射程或直接落塔时记为零点，守牌部署完成或法术命中时记为生效。</p>
+          <div class="rp-steps">
+            <button type="button" data-rp="stepBack">−0.1 秒</button>
+            <strong data-rp="position" aria-label="当前播放时间"></strong>
+            <button type="button" data-rp="stepForward">+0.1 秒</button>
+          </div>
+          <div class="rp-marks">
+            <button type="button" data-rp="attackMark">记攻方零点<span data-rp="attackTime"></span></button>
+            <button type="button" data-rp="defenseMark">记守牌生效<span data-rp="defenseTime"></span></button>
+          </div>
+          <div class="rp-row">
+            <strong data-rp="interval" role="status"></strong>
+            <button type="button" class="rp-primary" data-rp="applyDelay">应用到单防</button>
+          </div>
+          <p>打点不写入笔记。仅带入 0～4 秒的延迟，不自动识别卡牌，请在单防页手动选择攻守牌。</p>
+        </section>
         <p class="rp-help">视频只在本机播放。记录和导出的 JSON 含文件名、大小、修改时间及决策点，不含视频内容。</p>
         <p class="rp-warning" data-rp="warning" role="status"></p>
       </section>
@@ -147,6 +188,7 @@
     const field = k => form.elements.namedItem(k);
     const click = (k, fn) => { get(k).onclick = fn; };
     let url = null, source = null, ready = false, at = null, editing = null;
+    let attackTime = null, defenseTime = null;
     let records = [], temporary = false, manualRetry = false;
     try {
       const stored = JSON.parse(localStorage.getItem(KEY) ?? '[]');
@@ -179,7 +221,22 @@
         !field(k).validity.valid || r.damage[k] > 0);
     }
 
+    function timingControls() {
+      const active = ready && url && player.currentSrc === url;
+      const result = measureDelay(attackTime, defenseTime);
+      get('timing').hidden = !active;
+      for (const key of ['stepBack','stepForward','attackMark','defenseMark']) get(key).disabled = !active;
+      get('resetTiming').disabled = !active || (attackTime === null && defenseTime === null);
+      get('attackTime').textContent = attackTime === null ? '未标记' : clock(attackTime, 2);
+      get('defenseTime').textContent = defenseTime === null ? '未标记' : clock(defenseTime, 2);
+      get('position').textContent = active ? clock(player.currentTime, 2) : '';
+      get('interval').textContent = result.label;
+      get('interval').className = attackTime !== null && defenseTime !== null && result.delay === null ? 'rp-bad' : '';
+      get('applyDelay').disabled = !active || result.delay === null || typeof window.DuelUI?.applyDelay !== 'function';
+    }
+
     function controls() {
+      timingControls();
       const linked = ready && (!editing || sameFile(editing.video, source));
       for (const k of ['back','forward','rate']) get(k).disabled = !ready;
       get('mark').disabled = !linked;
@@ -255,6 +312,7 @@
     }
     function release() {
       ready = false;
+      attackTime = defenseTime = null;
       source = null;
       player.pause();
       player.removeAttribute('src');
@@ -308,6 +366,31 @@
     };
     click('back', () => seek(player.currentTime - 5));
     click('forward', () => seek(player.currentTime + 5));
+    player.ontimeupdate = player.onseeked = () => {
+      if (ready) get('position').textContent = clock(player.currentTime, 2);
+    };
+    const step = seconds => seek(Math.round((player.currentTime + seconds) * 1e6) / 1e6);
+    click('stepBack', () => step(-0.1));
+    click('stepForward', () => step(0.1));
+    for (const key of ['attackMark','defenseMark']) {
+      click(key, () => {
+        if (!ready || player.currentSrc !== url) return;
+        player.pause();
+        if (key === 'attackMark') attackTime = player.currentTime;
+        else defenseTime = player.currentTime;
+        timingControls();
+      });
+    }
+    click('resetTiming', () => {
+      attackTime = defenseTime = null;
+      timingControls();
+    });
+    click('applyDelay', () => {
+      const {delay} = measureDelay(attackTime, defenseTime);
+      if (!ready || player.currentSrc !== url || delay === null) return;
+      player.pause();
+      window.DuelUI.applyDelay(delay);
+    });
     click('mark', () => {
       player.pause();
       manualRetry = false;
@@ -413,7 +496,7 @@
     stage(false);
     render();
   }
-  const api = {mount, metrics, pause() { current?.player.pause(); }};
+  const api = {mount, metrics, measureDelay, pause() { current?.player.pause(); }};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.ReplayNotes = api;
 })();

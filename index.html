@@ -25,7 +25,7 @@
         <path d="M18 1 34 7V19Q33 30 18 37Q3 30 2 19V7Z" fill="#116951"/>
         <path d="M9 19 16 25 27 12M9 11H17" fill="none" stroke="#e8f5d1" stroke-width="3" stroke-linejoin="round"/>
       </svg>
-      <div>皇室战争防守训练室<small>DEFENSE LAB　/　03</small></div>
+      <div>皇室战争防守训练室<small>DEFENSE LAB　/　04</small></div>
     </div>
     <nav aria-label="训练模式" id="nav">
       <button data-tab="duel" aria-pressed="true">单防计算</button>
@@ -58,9 +58,25 @@
             <label for="duelTowers">公主塔支援</label>
             <select id="duelTowers"><option value="0">无塔火</option><option value="1" selected>单塔</option><option value="2">双塔集火</option></select>
           </div>
-          <div class="duel-top"><label for="duelDelay">守牌生效延迟</label><b id="duelSec"></b></div>
-          <input id="duelDelay" type="range" min="0" max="4" value="0" step="0.1">
-          <div class="duel-top duel-scale"><span>立即生效</span><span>晚 4 秒</span></div>
+          <div class="duel-top timing-step">
+            <label for="duelDelay">守牌生效延迟</label>
+            <div class="timing-control">
+              <button id="duelEarlier" aria-label="提前 0.1 秒">−0.1</button>
+              <label><input id="duelSec" type="number" inputmode="decimal" min="0" max="4" step="0.1" value="0.0" aria-label="延迟秒数">秒</label>
+              <button id="duelLater" aria-label="推迟 0.1 秒">+0.1</button>
+            </div>
+          </div>
+          <div id="duelTimingNote" role="status"></div>
+          <input id="duelDelay" type="range" min="0" max="4" value="0" step="0.1" aria-describedby="duelOrigin">
+          <div class="duel-top duel-scale"><span>立即生效</span><span>4.0 秒</span></div>
+          <div id="duelTiming">
+            <div class="duel-top"><strong>延迟与塔伤</strong><button class="plain" id="duelSweepExport">导出 41 档 CSV</button></div>
+            <div id="duelBars" role="group" aria-label="每格 0.1 秒，点击选择延迟"></div>
+            <div class="duel-top duel-scale"><span>0</span><span>1</span><span>2</span><span>3</span><span>4 秒</span></div>
+            <div id="duelWindows"></div>
+            <div class="duel-top"><button id="duelBefore" class="plain">← 上一处变化</button><button id="duelAfter" class="plain">下一处变化 →</button></div>
+          </div>
+          <p id="duelTimingOff" hidden></p>
           <label class="duel-check"><input id="duelPull" type="checkbox" checked>建筑能成功拉走进攻单位</label>
           <details class="duel-advanced">
             <summary>调整距离、站位和冲锋</summary>
@@ -76,6 +92,7 @@
         <div class="duel-top"><h2>本次推算</h2><span id="duelTag"></span></div>
         <div id="duelHeadline" aria-live="polite"></div>
         <div id="duelStats"></div>
+        <div id="duelNeighbors" role="group" aria-label="相邻延迟的塔伤对比"></div>
         <div id="duelTimeline"></div>
         <div id="duelFindings"></div>
         <details class="duel-details"><summary>查看数值和逐次命中</summary><div id="duelTrace"></div></details>
@@ -97,7 +114,7 @@
     <details class="duel-doc">
       <summary>数据来源与估算方法</summary>
       <p>收录 124 张基础卡，不含进化版、英雄变体和主动技能。11 级面板取自 <a target="_blank" rel="noopener" href="https://crtool.app/en/units/">crtool 12 月 3 日快照</a>，按 <a target="_blank" rel="noopener" href="https://supercell.com/en/games/clashroyale/blog/release-notes/december-2026-balance-changes/">Supercell 2026 年 12 月公告</a> 更新部分数值。首击参考 <a target="_blank" rel="noopener" href="https://www.royaletools.com/cards/stats/first-hit-speed">RoyaleTools</a>。</p>
-      <p>每 0.05 秒结算一次，最多观察 30 秒。同一时刻先算守方法术、塔火、守方单位，再算攻方单位。时间从进入塔射程或落地开始，生效延迟含你反应、部署和法术飞行的总时间。双塔假定全程覆盖，关闭支援时仍保留一座受击目标塔。</p>
+      <p>从 0.0 到 4.0 秒逐档推算，每档相差 0.1 秒。每 0.05 秒结算一次，最多观察 30 秒。同一时刻先算守方法术、塔火、守方单位，再算攻方单位。边界处先手顺序会改变结果，实战请留余量。延迟从进入塔射程或落地开始，包含反应、部署和飞行时间。双塔假定全程覆盖，关闭支援时仍保留一座受击目标塔。</p>
       <p>用接敌距离和到塔时间代替具体摆位。建筑拉扯成功时按额外绕行 1.5 格估算。范围覆盖关掉时每次只取一个目标。未复现寻路、碰撞、弹道、精确换锁和随机落点。费用仅看下牌，不计返费、残兵和反打。局部推算不能确认无伤赚费，建议用录像校准。</p>
     </details>
     <dialog id="duelPicker" aria-labelledby="duelPickerTitle">
@@ -151,7 +168,8 @@
   <div class="modalHead"><h2 id="guideTitle">怎么练这套题</h2><button id="close" aria-label="关闭">×</button></div>
   <div class="info">
     <h3>先用单防计算做对照</h3>
-    <p>点击进攻牌和防守牌，在全卡库中选择。先试单塔，再把生效延迟调晚半秒，对照塔伤和费用。可以替换自己的八张牌，也能在全部卡牌中比较。特殊效果仅部分计入时会标记“需复核”。</p>
+    <p>选择进攻牌和防守牌，拖动滑块、输入秒数或用 ±0.1 按钮逐档比较。点图中的柱子或“下一处变化”查看临界时机。有的牌早放和晚放都能解，中间反而漏伤，留意分开的无伤区间。</p>
+    <p>在录像复盘中标记起点和守牌生效的时间，把间隔带回单防计算。时间从攻方进入塔射程或塔边落地开始，终点是防守单位就位或法术开始生效。按下出牌按钮后，还可能有部署或飞行时间。特殊机制仅部分计入时会标记“需复核”。</p>
     <h3>先做决定，再找证据</h3>
     <p>第一遍先看局面和四张手牌。选定后，比较三种方案各自的代价。第二遍勾选“先口述”，说出第一张牌、落点、时机和追加防守的条件，再展开选项。</p>
     <p>电脑上可以按 1、2、3 选择，按 N 跳到下一题。错题重做时选项会重新排列。首次判断和最近一次表现分别统计。</p>
